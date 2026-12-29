@@ -75,7 +75,7 @@ The paired-animation framework is included, but [its animation packs are not](#w
 Modules check the target bytes before hooking the game. If they are not the expected ones, that part stays off.
 ## OStimGTA support
 
-**OStimGTA**, by charleskleinman, is a separate and **optional** mod. It is not part of TOJI Mods, does not come with it, and is not modified by it.
+**OStimGTA**, by charleskleinman, is a separate and **optional** mod. It is not part of TOJI Mods and does not come with it.
 
 **Official repository: https://github.com/charleskleinman/OStimGTA**
 

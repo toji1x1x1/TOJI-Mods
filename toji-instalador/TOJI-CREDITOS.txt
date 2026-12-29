@@ -1,24 +1,24 @@
-TOJI Mods
+TOJI Mods - Credits
 
-TOJI.dll      baseada em BBC Mods, de Bd105 e colaboradores
-              https://github.com/Bd105/bbc-mods   Licença: GPL-3.0-or-later
-TOJIHook.dll  baseada em BBCVIHook 0.5.9.3, de Bd105 e colaboradores
-              https://github.com/Bd105/BBCVIHook
+fxceless - BBC Mods
+    BBC Mods, Intimacy (VISF) and BBCVIHook, with Bd105 and contributors: what TOJI and Velvet are built on.
+    BBC Mods: GPL-3.0.
+    https://github.com/Bd105/bbc-mods
 
-Mudanças: os nomes, o funcionamento no Native Rendering do Tequila 0.8.2, os mods numa DLL só e
-os ajustes em mods\toji.ini. O TOJIHook só liga quando há algum script ou plugin em mods\TOJIHook.
+toji1x1x1 - TOJI and Velvet
+    Carries on the BBC mods with ideas of their own, integrations and new fixes.
+    https://github.com/toji1x1x1/TOJI-Mods
 
-mods\TOJIHook\compat\ViceHook.dll é a peça original do BBCVIHook 0.5.9.4. Só foram trocados os
-nomes da DLL principal e da pasta que ela procura. As licenças das outras partes estão em mods\TOJIHook.
+FiveNine - TrueKeys
+    TrueKeys: weapon and radio by mouse wheel, and the mouse in the pause menu. GPL-3.0.
+    https://github.com/FiveNine/truekeys
 
-Com o VISE ou o ViceHook instalado, os scripts são dele: ficam nas pastas dele (scripts e plugins).
+Vausito - Persistent Makeup
+    Persistent Makeup: the makeup that stays on. MIT.
+    https://github.com/Vausito/persistent-makeup
 
-A maquiagem que não sai (menu, aba Correções) é o Persistent Makeup 1.0.0, de Vausito, adaptado:
-https://github.com/Vausito/persistent-makeup   Licença: MIT, em mods-src/payload/native/persistent_makeup.LICENSE
+charleskleinman - OStimGTA
+    OStimGTA, a mod of its own that Velvet works side by side with. It is not part of TOJI. GPL-3.0.
+    https://github.com/charleskleinman/OStimGTA
 
-A arma e o rádio pela roda do mouse e o mouse no menu de pausa (menu, aba Correções) vêm do
-TrueKeys 0.6.3, de FiveNine, com pesquisa de Night6767. Só essas três partes foram adaptadas.
-https://github.com/FiveNine/truekeys   Licença: GPL-3.0-only
-Por isso a TOJI.dll, como um todo, segue a GPL-3.0.
-
-As fotos do OBody são lidas dos arquivos do seu jogo com miniz_oxide e texture2ddecoder (licença MIT).
+License of Persistent Makeup: mods-src/payload/native/persistent_makeup.LICENSE

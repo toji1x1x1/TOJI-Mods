@@ -65,10 +65,9 @@ Loads scripts and plugins made for ViceHook and VISE. It is based on BBCVIHook, 
 **Official repository: https://github.com/charleskleinman/OStimGTA**
 
 What TOJI Mods does when it is installed:
-- Velvet pauses while OStimGTA has its menu open or is playing a scene, so the two don't conflict.
-- After an accepted conversation, TOJI can start with a light pose or a kiss. Everything else is chosen by you in OStimGTA's own menu.
+- **While OStimGTA is active, it is responsible for almost all animations.**
 - **TOJI Look:** its interface is drawn in the style and colors of the TOJI menu.
-- **No Constant Washing (Bugfix):** characters who are already clean are no longer washed every second.
+- **No Constant Washing (Bugfix):** works around an issue in OStimGTA, which washes the characters every second during its scenes, even when they are already clean.
 - The makeup fix pauses during a scene and resumes afterwards.
 - A tab in the TOJI menu offers its general settings, such as keys, sound, camera and lighting.
 
@@ -140,8 +139,6 @@ The result is `mods-src\payload\target\release\TOJI.dll`.
 
 ### What is not included
 
-- The code and DLLs of BBCVIHook, because the original project does not state a license.
-- Velvet's animations and other files whose origin or redistribution permission has not been confirmed.
 - Executables, prebuilt DLLs and game files.
 
 This means `TOJI.dll` can be built, but Velvet will not have its animations. The installer only builds with `mods-src\tools\pester-ui-patcher\assets\pester_ui_pack.bin`, which is also left out.
@@ -151,7 +148,6 @@ This means `TOJI.dll` can be built, but Velvet will not have its animations. The
 | Author | Contribution | License |
 |---|---|---|
 | **fxceless**, **[Bd105](https://github.com/Bd105/bbc-mods)** and contributors | BBC Mods and Intimacy (VISF), which TOJI and Velvet are based on | GPL-3.0 |
-| **fxceless**, **[Bd105](https://github.com/Bd105/BBCVIHook)** and contributors | BBCVIHook, which TOJIHook is based on | Not stated |
 | **toji1x1x1** | TOJI Mods and Velvet: continuation, integrations and new fixes | GPL-3.0 |
 | **[FiveNine](https://github.com/FiveNine/truekeys)**, with research by **Night6767** | TrueKeys: mouse wheel and mouse support in the pause menu | GPL-3.0-only |
 | **[Vausito](https://github.com/Vausito/persistent-makeup)** | Persistent Makeup | MIT |

@@ -82,8 +82,6 @@ Modules check the target bytes before hooking the game. If they are not the expe
 What TOJI Mods does when it is installed:
 - **While OStimGTA is active, it is responsible for almost all animations.**
 - **TOJI Look:** its interface is drawn in the style and colors of the TOJI menu.
-- **No Constant Washing (Bugfix):** works around an issue in OStimGTA, which washes the characters every second during its scenes, even when they are already clean.
-- The makeup fix pauses during a scene and resumes afterwards.
 - A tab in the TOJI menu offers its general settings, such as keys, sound, camera and lighting.
 
 ### Installing OStimGTA for TOJI Mods

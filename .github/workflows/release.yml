@@ -1,0 +1,52 @@
+name: Build TOJI.dll
+
+# A tag such as v1.6.2 builds TOJI.dll from this source and puts it in Releases.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the version
+        shell: pwsh
+        run: |
+          $v = [regex]::Match((Get-Content mods-src/ui/Cargo.toml -Raw), '(?m)^version = "([\d.]+)"').Groups[1].Value
+          if ("v$v" -ne $env:GITHUB_REF_NAME) { throw "The tag is $env:GITHUB_REF_NAME, the source is $v" }
+      - name: Test
+        working-directory: mods-src/payload
+        run: cargo test --locked
+      - name: Build
+        working-directory: mods-src/payload
+        run: cargo build --release --locked
+      - name: Package and publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $n = "TOJI-Mods-$($env:GITHUB_REF_NAME.TrimStart('v'))"
+          New-Item -ItemType Directory "$n/mods" | Out-Null
+          Copy-Item mods-src/payload/target/release/TOJI.dll "$n/mods"
+          Copy-Item LICENSE, README.md "$n"
+          Copy-Item toji-instalador/TOJI-CREDITOS.txt "$n"
+          Copy-Item mods-src/payload/native/persistent_makeup.LICENSE "$n"
+          Compress-Archive $n "$n.zip"
+          $notes = @(
+            "Built by GitHub from the source code of this tag.",
+            "",
+            "**Native Rendering only.** The Classic version is untested.",
+            "",
+            "This package contains TOJI.dll only. It does not include TOJIHook, Velvet's animations or the installer.",
+            "",
+            "To install: close the game and Tequila, then copy the ``mods`` folder into your Tequila folder.",
+            "",
+            "SHA-256 of TOJI.dll: ``$((Get-FileHash "$n/mods/TOJI.dll").Hash)``"
+          ) -join "`n"
+          gh release create $env:GITHUB_REF_NAME "$n.zip" --title "TOJI Mods $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes $notes
+          if ($LASTEXITCODE) { exit 1 }

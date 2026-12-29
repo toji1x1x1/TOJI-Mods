@@ -20,7 +20,16 @@ The project carries on the BBC mods with different ideas, integrations and new f
 > **Adults only (18+).** This is a non-profit fan project. It is not affiliated with or endorsed by the owners of the game. You need your own copy of the game: none of its files are distributed here.
 
 > [!NOTE]
-> This repository contains **source code only**. There is no installer to download yet. See [what is not included](#what-is-not-included).
+> The [Releases](https://github.com/toji1x1x1/TOJI-Mods/releases) contain **`TOJI.dll` only**, built by GitHub from this source. There is no installer to download yet. See [what is not included](#what-is-not-included).
+
+## Installation
+
+1. Close the game and Tequila.
+2. Download the latest .zip from [Releases](https://github.com/toji1x1x1/TOJI-Mods/releases) and extract it.
+3. Copy its `mods` folder into your Tequila folder, so that you have `<Tequila folder>\mods\TOJI.dll`.
+4. Start the game in Native Rendering and press **Home**.
+
+TOJIHook, Velvet's animations and the installer are not part of this download.
 
 ## Included mods
 
@@ -73,7 +82,7 @@ What TOJI Mods does when it is installed:
 
 ### Installing OStimGTA for TOJI Mods
 
-Install TOJI Mods first.
+Install TOJI Mods first. The steps below need TOJIHook, which is not in the download yet. Without it, use VISE or ViceHook, as explained at the end of this section.
 
 1. Close the game and Tequila.
 2. Download the latest version from the [OStimGTA releases](https://github.com/charleskleinman/OStimGTA/releases) and extract it.

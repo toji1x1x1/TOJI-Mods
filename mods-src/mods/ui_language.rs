@@ -41,7 +41,7 @@ pub fn tr(text: &str) -> Cow<'_, str> {
     let Some((get, translate)) = exports() else {
         return Cow::Borrowed(text);
     };
-    if !matches!(get(), 1 | 3) {
+    if !matches!(get(), 3 | 4) {
         return Cow::Borrowed(text);
     }
     let mut buf = [0u8; 512];

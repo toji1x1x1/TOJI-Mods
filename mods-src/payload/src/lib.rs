@@ -191,7 +191,7 @@ pub unsafe extern "C" fn bbc_sdk_register_choice(
     bbc_mods::switches::register_c_choice(group, key, label, help, values, get, set);
 }
 
-/// 0 = default (English), 1 = Simplified Chinese, 2 = English, 3 = Brazilian Portuguese.
+/// 0 = default (English), 2 = English, 3 = Brazilian Portuguese, 4 = Spanish.
 #[unsafe(no_mangle)]
 pub extern "C" fn bbc_sdk_ui_language() -> u8 {
     bbc_mods::lang::mode()
@@ -207,7 +207,7 @@ pub extern "C" fn bbc_sdk_ui_language() -> u8 {
 pub unsafe extern "C" fn bbc_sdk_translate_utf8(
     input: *const u8, len: usize, output: *mut u8, capacity: usize,
 ) -> usize {
-    if input.is_null() || len == 0 || len > isize::MAX as usize || !matches!(bbc_mods::lang::mode(), 1 | 3) {
+    if input.is_null() || len == 0 || len > isize::MAX as usize || !matches!(bbc_mods::lang::mode(), 3 | 4) {
         return 0;
     }
     let Ok(original) = std::str::from_utf8(unsafe { std::slice::from_raw_parts(input, len) }) else {
@@ -230,7 +230,7 @@ unsafe fn copy_translation(original: &str, text: &str, output: *mut u8, capacity
 
 #[test]
 fn translation_buffer_does_not_write_partial_utf8_or_overrun() {
-    let label = "模组设置";
+    let label = "Configurações";
     let n = label.len();
     let mut buf = vec![0xffu8; n + 1];
     unsafe {

@@ -879,8 +879,8 @@ impl App {
                 rows.list = list;
                 self.drawn = false;
             } else {
-                let pt = SOURCE.get().is_some_and(|s| (s.portuguese)());
-                self.show(Open::Rows(Rows::new(list, pt)), game);
+                let language = SOURCE.get().map(|s| (s.language)()).unwrap_or_default();
+                self.show(Open::Rows(Rows::new(list, language)), game);
             }
         }
         if let (Some((title, longest)), Some(Open::Rows(rows))) = (ask, &mut self.open) {
@@ -1388,7 +1388,7 @@ pub(crate) fn draw_to_file(sample: Sample, k: f32, path: &std::path::Path) -> Re
         }
         Sample::Dialog(dialog) => Open::Ask(Ask::new(dialog)),
         Sample::List(list, ask) => {
-            let mut rows = Rows::new(list, true);
+            let mut rows = Rows::new(list, crate::Language::Portuguese);
             if let Some(title) = ask {
                 rows.ask(title, 28);
             }

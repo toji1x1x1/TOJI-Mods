@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use crate::paint::*;
 use crate::sound::Sound;
-use crate::{Dialog, Group, Hud, Item, Kind, List, ListEvent, MenuSource, Tag, Toast, Tone};
+use crate::{Dialog, Group, Hud, Item, Kind, Language, List, ListEvent, MenuSource, Tag, Toast, Tone};
 
 pub(crate) mod vk {
     pub const BACK: u32 = 0x08;
@@ -206,7 +206,7 @@ struct Drop {
 
 pub(crate) struct Menu {
     source: MenuSource,
-    pt: bool,
+    language: Language,
     frame: Rect,
     room: [f32; 2],
     groups: Vec<Group>,
@@ -265,7 +265,7 @@ impl Menu {
         let group = groups.iter().position(|g| Some(&g.name) == last.as_ref() && !g.locked).unwrap_or(0);
         Self {
             source,
-            pt: (source.portuguese)(),
+            language: (source.language)(),
             frame: Rect::new(x, y, w, h),
             room: [0.0; 2],
             groups,
@@ -292,8 +292,8 @@ impl Menu {
         }
     }
 
-    fn say(&self, english: &'static str, portuguese: &'static str) -> &'static str {
-        if self.pt { portuguese } else { english }
+    fn say(&self, english: &'static str, portuguese: &'static str, spanish: &'static str) -> &'static str {
+        self.language.say(english, portuguese, spanish)
     }
 
     /// The rows to show: (group, item).
@@ -701,7 +701,7 @@ impl Menu {
         let mut spots = Vec::new();
         p.clipped(area, || {
             if rows.is_empty() {
-                let text = self.say("Nothing found.", "Nada encontrado.");
+                let text = self.say("Nothing found.", "Nada encontrado.", "Sin resultados.");
                 p.middle(text, area, style(14.0, 450, FAINT).align(Align::Center));
             }
             let mut y = area.y - self.scroll;
@@ -931,7 +931,7 @@ impl View for Menu {
         p.sign(Rect::new(orb[0] - 21.0, orb[1] - 21.0, 42.0, 42.0));
         p.text_with("TOJI Mods", Rect::new(70.0, 14.0, 200.0, 40.0), style(23.0, 700, TEXT), Fill::Across(&GOLD));
         p.dot([74.0, 54.5], 2.8, Fill::Plain(ACCENT));
-        p.text(self.say("SETTINGS", "CONFIGURAÇÕES"), Rect::new(83.0, 47.0, 200.0, 20.0), mono(10.0, FAINT));
+        p.text(self.say("SETTINGS", "CONFIGURAÇÕES", "CONFIGURACIÓN"), Rect::new(83.0, 47.0, 200.0, 20.0), mono(10.0, FAINT));
 
         let close = Rect::new(w - 54.0, 20.0, 34.0, 34.0);
         p.fill(close, 17.0, Fill::Plain(rgb(0xFFFFFF, if hover == Some(Spot::Close) { 0.18 } else { 0.08 })));
@@ -948,7 +948,7 @@ impl View for Menu {
         p.stroke([find.x + 21.5, cy + 2.5], [find.x + 25.0, cy + 6.0], 1.7, FAINT);
         let inside = Rect::new(find.x + 34.0, find.y, find.w - 66.0, find.h);
         if self.search.is_empty() && !self.typing {
-            p.middle(self.say("Search a setting…", "Buscar um ajuste…"), inside, style(13.0, 450, FAINT));
+            p.middle(self.say("Search a setting…", "Buscar um ajuste…", "Buscar un ajuste…"), inside, style(13.0, 450, FAINT));
         } else {
             p.middle(&self.search, inside, style(13.0, 500, TEXT));
             if self.typing && self.now / 500 % 2 == 0 {
@@ -972,12 +972,12 @@ impl View for Menu {
         let left = side + 34.0;
         let searching = !self.search.trim().is_empty();
         let name = if searching {
-            self.say("Results", "Resultados").to_owned()
+            self.say("Results", "Resultados", "Resultados").to_owned()
         } else {
             self.groups.get(self.group).map(|g| g.name.clone()).unwrap_or_default()
         };
         let count = self.rows().len();
-        let word = if count == 1 { self.say("SETTING", "AJUSTE") } else { self.say("SETTINGS", "AJUSTES") };
+        let word = if count == 1 { self.say("SETTING", "AJUSTE", "AJUSTE") } else { self.say("SETTINGS", "AJUSTES", "AJUSTES") };
         p.text(&name, Rect::new(left + 2.0, HEAD + 14.0, w - left - 150.0, 30.0), style(19.0, 680, TEXT));
         p.text(&format!("{count} {word}"), Rect::new(w - 160.0, HEAD + 21.0, 136.0, 20.0), mono(10.5, FAINT).align(Align::Right));
         let top = HEAD + 50.0;
@@ -985,11 +985,11 @@ impl View for Menu {
         self.draw_rows(p);
 
         p.stroke([20.0, h - FOOT + 4.0], [w - 20.0, h - FOOT + 4.0], 1.0, rgb(0xFFFFFF, 0.07));
-        let keys = if self.pt {
-            [("HOME", "fechar"), ("↑ ↓", "mover"), ("← →", "alterar"), ("ENTER", "abrir"), ("PGUP PGDN", "trocar de mod")]
-        } else {
-            [("HOME", "close"), ("↑ ↓", "move"), ("← →", "change"), ("ENTER", "open"), ("PGUP PGDN", "other mod")]
-        };
+        let keys = self.language.say(
+            [("HOME", "close"), ("↑ ↓", "move"), ("← →", "change"), ("ENTER", "open"), ("PGUP PGDN", "other mod")],
+            [("HOME", "fechar"), ("↑ ↓", "mover"), ("← →", "alterar"), ("ENTER", "abrir"), ("PGUP PGDN", "trocar de mod")],
+            [("HOME", "cerrar"), ("↑ ↓", "mover"), ("← →", "cambiar"), ("ENTER", "abrir"), ("PGUP PGDN", "otro mod")],
+        );
         let credit = concat!("TOJI Mods ", env!("CARGO_PKG_VERSION"));
         let small = style(11.5, 520, DIM);
         let wide = p.fonts.measure(credit, small, 400.0)[0] + 2.0;
@@ -1050,9 +1050,9 @@ impl View for Menu {
         self.look_again = now + 600;
         let groups = (self.source.groups)();
         // (The language may have been changed right here.)
-        let pt = (self.source.portuguese)();
-        let changed = groups != self.groups || pt != self.pt;
-        self.pt = pt;
+        let language = (self.source.language)();
+        let changed = groups != self.groups || language != self.language;
+        self.language = language;
         if changed {
             self.groups = groups;
             self.group = self.group.min(self.groups.len().saturating_sub(1));
@@ -1303,7 +1303,7 @@ enum Place {
 
 pub(crate) struct Rows {
     pub list: List,
-    pt: bool,
+    language: Language,
     frame: Rect,
     area: Rect,
     focus: usize,
@@ -1323,10 +1323,10 @@ const LIST_ROW: f32 = 50.0;
 const GAP: f32 = 6.0;
 
 impl Rows {
-    pub fn new(list: List, pt: bool) -> Self {
+    pub fn new(list: List, language: Language) -> Self {
         Self {
             list,
-            pt,
+            language,
             frame: Rect::default(),
             area: Rect::default(),
             focus: 0,
@@ -1389,7 +1389,7 @@ impl Rows {
         let inside = Rect::new(field.x + 16.0, field.y, field.w - 32.0, field.h);
         let s = style(16.0, 550, TEXT);
         if n.text.is_empty() {
-            let hint = if self.pt { "Digite um nome…" } else { "Type a name…" };
+            let hint = self.language.say("Type a name…", "Digite um nome…", "Escribe un nombre…");
             p.middle(hint, inside, Style { color: FAINT, ..s });
         } else {
             p.middle(&n.text, inside, s);
@@ -1399,11 +1399,11 @@ impl Rows {
             p.stroke([x, field.y + 15.0], [x, field.bottom() - 15.0], 1.5, ACCENT);
         }
         let save = Rect::new(a.x, field.bottom() + 16.0, a.w - 6.0, 50.0);
-        big_button(p, save, if self.pt { "Salvar predefinição  →" } else { "Save preset  →" }, true);
+        big_button(p, save, self.language.say("Save preset  →", "Salvar predefinição  →", "Guardar preajuste  →"), true);
         spots.push((save, Place::Save));
         let cancel = Rect::new(a.x, save.bottom() + 12.0, a.w - 6.0, 40.0);
         let lit = self.spot() == Some(Place::Cancel);
-        p.middle(if self.pt { "Cancelar" } else { "Cancel" }, cancel, style(14.0, 550, if lit { TEXT } else { DIM }).align(Align::Center));
+        p.middle(self.language.say("Cancel", "Cancelar", "Cancelar"), cancel, style(14.0, 550, if lit { TEXT } else { DIM }).align(Align::Center));
         spots.push((cancel, Place::Cancel));
     }
 }
@@ -1451,7 +1451,7 @@ impl View for Rows {
         let foot = Rect::new(20.0, h - 34.0, w - 100.0, 20.0);
         if self.naming.is_some() {
             self.draw_naming(p, &mut spots);
-            let keys = if self.pt { [("ENTER", "salvar"), ("ESC", "cancelar")] } else { [("ENTER", "save"), ("ESC", "cancel")] };
+            let keys = self.language.say([("ENTER", "save"), ("ESC", "cancel")], [("ENTER", "salvar"), ("ESC", "cancelar")], [("ENTER", "guardar"), ("ESC", "cancelar")]);
             hints(p, foot, &keys);
             self.spots = spots;
             return;
@@ -1472,7 +1472,7 @@ impl View for Rows {
             for (i, row) in self.list.rows.iter().enumerate() {
                 let r = Rect::new(area.x, area.y + self.top(i) - self.scroll, area.w - 8.0, LIST_ROW);
                 if first == Some(i) && self.has_two_parts() {
-                    let title = if self.pt { "PREDEFINIÇÕES" } else { "PRESETS" };
+                    let title = self.language.say("PRESETS", "PREDEFINIÇÕES", "PREAJUSTES");
                     p.text(title, Rect::new(r.x + 4.0, r.y - 21.0, r.w, 20.0), mono(10.5, FAINT));
                 }
                 if r.bottom() < area.y || r.y > area.bottom() {
@@ -1504,7 +1504,7 @@ impl View for Rows {
             p.fill(Rect::new(area.right() - 1.0, at, 4.0, high), 2.0, Fill::Plain(rgb(0xFFE9A8, 0.40)));
             spots.push((Rect::new(area.right() - 5.0, at, 14.0, high), Place::Bar));
         }
-        let keys = if self.pt { [("↑ ↓", "mover"), ("ENTER", "usar"), ("ESC", "fechar")] } else { [("↑ ↓", "move"), ("ENTER", "use"), ("ESC", "close")] };
+        let keys = self.language.say([("↑ ↓", "move"), ("ENTER", "use"), ("ESC", "close")], [("↑ ↓", "mover"), ("ENTER", "usar"), ("ESC", "fechar")], [("↑ ↓", "mover"), ("ENTER", "usar"), ("ESC", "cerrar")]);
         hints(p, foot, &keys);
         if count > 0 {
             let small = mono(11.5, FAINT).plain();
@@ -1760,7 +1760,7 @@ mod tests {
                 ]
             },
             set: |key, value| SET.lock().unwrap().push((key.into(), value)),
-            portuguese: || true,
+            language: || Language::Portuguese,
             load_place: || None,
             save_place: |_| {},
             load_tab: || LAST_TAB.with_borrow(Clone::clone),
@@ -1896,7 +1896,7 @@ mod tests {
     fn the_list_picks_by_id_and_takes_a_name() {
         let row = |id, action| Row { id, label: id.to_string(), tag: String::new(), look: Tag::Plain, action };
         let list = List { rows: vec![row(1, true), row(7, false), row(8, false)], ..List::default() };
-        let mut l = Rows::new(list, true);
+        let mut l = Rows::new(list, Language::Portuguese);
         l.place(&Fonts::new().unwrap(), [1920.0, 1080.0]);
         l.event(Event::Key(vk::DOWN));
         l.event(Event::Key(vk::ENTER));

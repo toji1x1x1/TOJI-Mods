@@ -34,7 +34,7 @@ fn main() {
     let menu = MenuSource {
         groups,
         set: |_, _| {},
-        portuguese: || false,
+        language: || Language::English,
         load_place: || None,
         save_place: |_| {},
         load_tab: || None,

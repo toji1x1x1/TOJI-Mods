@@ -1,0 +1,1782 @@
+Enable Body Studio	Activar Body Studio
+Auto-load custom body morphs & presets onto Mandy, Vicky, Lucia, and Jason.	Carga automáticamente cuerpos y preajustes personalizados en Mandy, Vicky, Lucia y Jason.
+Apply To World & VISF NPCs	Aplicar al mundo y a los NPC de VISF
+Also apply assigned presets onto world, cutscene, and VISF NPCs.	Aplica también los preajustes asignados a los NPC del mundo, de las escenas y de VISF.
+Mandy Auto-Load Preset	Preajuste automático de Mandy
+Female body preset automatically loaded onto Mandy.	Preajuste de cuerpo femenino que se carga automáticamente en Mandy.
+Vicky Auto-Load Preset	Preajuste automático de Vicky
+Female body preset automatically loaded onto Vicky.	Preajuste de cuerpo femenino que se carga automáticamente en Vicky.
+Lucia Auto-Load Preset	Preajuste automático de Lucia
+Female body preset automatically loaded onto Lucia.	Preajuste de cuerpo femenino que se carga automáticamente en Lucia.
+Jason Body Presets	Preajustes de cuerpo de Jason
+Turn off to keep Jason's in-game physique and muscle level. His saved preset stays selected and face edits still apply.	Desactívalo para conservar el físico y el nivel muscular que Jason tiene en el juego. Su preajuste guardado sigue seleccionado y los cambios del rostro se siguen aplicando.
+Jason Auto-Load Preset	Preajuste automático de Jason
+Applied when Jason Body Presets is on. Vanilla Stock keeps his in-game muscle level.	Se aplica cuando Preajustes de cuerpo de Jason está activado. Original del juego conserva su nivel muscular.
+Sculpt Target Character	Personaje a esculpir
+Which character the Body slider tabs below edit live.	Qué personaje editan en vivo las pestañas de cuerpo de abajo.
+Skin Normal / Abs Tier	Nivel de piel / abdominales
+Select Smooth, Athletic, Six-Pack Abs, or Heavy sculpted skin normals.	Elige una piel lisa, atlética, con abdominales marcados o muy esculpida.
+Uncapped Slider Limits	Deslizadores sin límite
+Allow extreme slider ranges for this preset.	Permite valores extremos en este preajuste.
+Save / Reset Sculpt Draft	Guardar / restablecer borrador
+Step Right to save & auto-load your sculpted sliders for the active target character.	Pulsa a la derecha para guardar y cargar automáticamente tus ajustes en el personaje activo.
+Breasts / Bust Size	Pechos / tamaño del busto
+Cleavage Push	Realce del escote
+Inner chest cleavage depth (gccleavage).	Profundidad interior del escote (gccleavage).
+Native glute projection & fullness (gcbutt).	Proyección y volumen de los glúteos (gcbutt).
+Hip & hourglass width (gchipwidth).	Ancho de cadera y silueta (gchipwidth).
+Hip curve vertical height (gchipheight).	Altura de la curva de la cadera (gchipheight).
+Multiplicative BM_L/R_Breast bone scale (100% = stock).	Escala multiplicativa del hueso BM_L/R_Breast (100% = original).
+Multiplicative BM/MH_L/R_Butt bone scale (100% = stock).	Escala multiplicativa del hueso BM/MH_L/R_Butt (100% = original).
+Abs / Abdomen Muscle	Músculo abdominal
+Sculpted abs & core definition (gcmusclebelly).	Definición de abdominales y torso (gcmusclebelly).
+Athletic lifted glute muscle (gcmusclebutt).	Glúteo atlético y levantado (gcmusclebutt).
+Athletic thigh & quad definition (gcmusclethigh).	Definición atlética de muslos y cuádriceps (gcmusclethigh).
+Athletic calf muscle definition (gcmusclecalf).	Definición atlética de las pantorrillas (gcmusclecalf).
+Chest / Pec Muscle	Músculo del pecho / pectorales
+Upper chest / pec muscle volume (gcmusclechest).	Volumen muscular del pecho superior (gcmusclechest).
+Biceps Muscle	Músculo de los bíceps
+Upper arm biceps volume (gcmusclebiceps).	Volumen de los bíceps (gcmusclebiceps).
+Deltoid & shoulder width (gcmuscleshoulder).	Ancho de deltoides y hombros (gcmuscleshoulder).
+Waist / Belly Weight	Peso de cintura / vientre
+Midriff & belly fullness (negative = slimmer waist).	Volumen del abdomen y el vientre (negativo = cintura más fina).
+Love Handles / Muffin	Rollitos laterales
+Side waist fullness (negative = tighter hourglass).	Volumen lateral de la cintura (negativo = silueta más ceñida).
+Soft hip curve fullness (gcweighthip).	Volumen suave de la cadera (gcweighthip).
+Thick soft thighs (gcweightthigh).	Muslos gruesos y suaves (gcweightthigh).
+Lower-leg calf fullness & thickness (gcweightcalf).	Volumen y grosor de las pantorrillas (gcweightcalf).
+Plush glute volume (gcweightbutt).	Volumen suave de los glúteos (gcweightbutt).
+Soft chest & bust weight (gcweightchest).	Peso suave del pecho y el busto (gcweightchest).
+Waist Hyper Bone	Hueso de cintura (hiper)
+Multiplicative BM_Stomach bone scale (100% = stock).	Escala multiplicativa del hueso BM_Stomach (100% = original).
+Thigh Hyper Bone	Hueso de muslo (hiper)
+Multiplicative BM_L/R_Thigh bone scale (100% = stock).	Escala multiplicativa del hueso BM_L/R_Thigh (100% = original).
+Calf Hyper Bone	Hueso de pantorrilla (hiper)
+Multiplicative BM_L/R_Calf radial bone scale (100% = stock).	Escala radial multiplicativa del hueso BM_L/R_Calf (100% = original).
+Multiplicative MH_C_Penis shaft length (composes on top of VISF).	Longitud multiplicativa de MH_C_Penis (se suma a la de VISF).
+Multiplicative MH_C_Penis girth / thickness.	Grosor multiplicativo de MH_C_Penis.
+Multiplicative MH_C_PenisHead scale.	Escala multiplicativa de MH_C_PenisHead.
+Multiplicative MH_C_Scrotum & testicles scale.	Escala multiplicativa de MH_C_Scrotum y testículos.
+Cellulite	Celulitis
+Native lower-body cellulite normal-map dimpling (0-100%).	Celulitis nativa en la parte inferior del cuerpo (0-100%).
+Stretchmark Area	Zona de estrías
+Stretchmarks Strength	Intensidad de las estrías
+Stretchmark normal-map intensity (0-100%).	Intensidad del mapa de estrías (0-100%).
+Tanlines Style	Estilo de marcas de bronceado
+Native chromophore tanline / sunburn silhouette (Bikini, Halter, Tank & Shorts, Crop, Sunburn).	Silueta nativa de bronceado o quemadura solar (Bikini, Halter, Camiseta y shorts, Top corto, Quemadura).
+Tanlines Strength	Intensidad de las marcas de bronceado
+Tanline / sunburn intensity (0-100%).	Intensidad del bronceado o la quemadura solar (0-100%).
+Body Sweat	Sudor corporal
+Native the Xbox title glistening sweat & anatomical Mode 9 sweat sheen (0-100%, updates live).	Sudor nativo del juego con brillo anatómico, modo 9 (0-100%, se actualiza en vivo).
+Body Oil	Aceite corporal
+Native the Xbox title Mode 7 glossy body oil film across torso, arms, legs & light neck/face blend (0-100%, skin only).	Película brillante de aceite nativa del juego, modo 7, en torso, brazos, piernas y un poco en cuello y rostro (0-100%, solo piel).
+Facepaint Style	Estilo de pintura facial
+Native the Xbox title head decoration facepaint (renders cleanly under all native makeup across all 15 styles).	Pintura facial nativa del juego (queda por debajo de todo el maquillaje nativo en los 15 estilos).
+Facepaint Color	Color de la pintura facial
+Live RGB tint override for facepaint (Default, White, Porcelain, Black, Red, Pink, Gold, Green, Cyan, Blue, Purple, Silver).	Color RGB en vivo para la pintura facial (Predeterminado, Blanco, Porcelana, Negro, Rojo, Rosa, Dorado, Verde, Cian, Azul, Morado, Plateado).
+Facepaint Finish	Acabado de la pintura facial
+Facepaint Opacity	Opacidad de la pintura facial
+Native facepaint opacity (0-100%).	Opacidad nativa de la pintura facial (0-100%).
+Pubic Hair Style	Estilo del vello púbico
+Native 3D strand pubic hair density (Default, Shaved, Light, Natural, Full Bush).	Densidad del vello púbico 3D nativo (Predeterminado, Depilado, Ligero, Natural, Abundante).
+Pubic Hair Color	Color del vello púbico
+native in-game hair colour set override for pubic hair.	Color de pelo nativo del juego para el vello púbico.
+Armpit Hair Style	Estilo del vello de las axilas
+Native 3D strand armpit hair density (Default, Shaved, Stubble, Light, Regular, Thick).	Densidad del vello 3D nativo de las axilas (Predeterminado, Depilado, Incipiente, Ligero, Normal, Abundante).
+Armpit Hair Color	Color del vello de las axilas
+native in-game hair colour set override for armpit hair.	Color de pelo nativo del juego para el vello de las axilas.
+Jason Chest Hair	Vello del pecho de Jason
+Show or hide Jason's 3D chest hair independently of arm hair.	Muestra u oculta el vello 3D del pecho de Jason, aparte del de los brazos.
+Jason Arm Hair	Vello de los brazos de Jason
+Show or hide Jason's 3D arm hair independently of chest hair.	Muestra u oculta el vello 3D de los brazos de Jason, aparte del del pecho.
+Enable OBody NPC Switcher	Activar el selector de NPC de OBody
+Stare at any female NPC and press your keybind to open the native CBBE preset list window.	Mira a cualquier NPC femenina y pulsa tu tecla para abrir la lista nativa de preajustes CBBE.
+Keyboard Keybind	Tecla del teclado
+Key to open the live OBody preset list while staring at an NPC (default: O).	Tecla que abre la lista de preajustes de OBody mientras miras a un NPC (predeterminada: O).
+Controller Combo	Combinación del mando
+Controller button combo to open OBody live (default: LB + D-Pad Down).	Botones del mando que abren OBody en vivo (predeterminado: LB + cruceta abajo).
+Hold Targeted NPC Still	Mantener quieto al NPC elegido
+Pause the targeted NPC's walking while you browse CBBE presets so she stays in front of you.	Detiene al NPC mientras exploras los preajustes CBBE para que siga delante de ti.
+Max Stare Range	Distancia máxima de la mirada
+Maximum distance in meters for staring at an NPC to target her.	Distancia máxima en metros para elegir a un NPC mirándolo.
+World Auto-Distribution (Female NPCs)	Reparto automático en el mundo (NPC femeninas)
+Optional OBody NG style random CBBE preset distribution across spawned female street & club NPCs.	Reparto aleatorio opcional de preajustes CBBE, al estilo OBody NG, entre las NPC femeninas de calles y clubes.
+Clear Saved NPC Models	Borrar modelos de NPC guardados
+Step Right to clear all persistent 'Save Preset For This NPC Model' overrides.	Pulsa a la derecha para borrar todos los preajustes guardados con 'Guardar preajuste para este modelo de NPC'.
+Retain Salon Hair & Makeup	Conservar peinado y maquillaje del salón
+Automatically retain and reapply your salon hairstyle, hair color, facial hair, and makeup after sleeping, showering, freshening up, or getting dressed.	Conserva y vuelve a aplicar tu peinado, color de pelo, vello facial y maquillaje después de dormir, ducharte, asearte o vestirte.
+All Styles at Every Salon	Todos los estilos en todos los salones
+Unlock all hairstyles, hair colors, makeup, and facial hair styles offered across Leonida at every salon, hair salon, and barbershop.	Desbloquea en cada salón y barbería todos los peinados, colores de pelo, maquillajes y vello facial de Leonida.
+Enable Lucia Emotes Tab	Activar la pestaña de Lucia Emotes
+Adds a native EMOTES tab to the loadout wheel (WEAPONS | ITEMS | EMOTES | CLOTHES via Q / RB) for Lucia and female character swaps.	Añade una pestaña EMOTES a la rueda de equipo (ARMAS | OBJETOS | EMOTES | ROPA con Q / RB) para Lucia y los cambios de personaje femeninos.
+Facial Expression Mood	Expresión facial
+Native FaceEngine expression layered on Lucia during emotes and poses (also cycleable live with X).	Expresión nativa de FaceEngine sobre Lucia durante los emotes y las poses (también se cambia en vivo con X).
+Enable Facial Expressions	Activar expresiones faciales
+Layers seductive FaceEngine expressions (Flirty Smile, Lip Bite, Kissy Face, Sultry Gaze) while emoting.	Añade expresiones de FaceEngine (Sonrisa coqueta, Morderse el labio, Cara de beso, Mirada seductora) durante los emotes.
+Move to Cancel Emote	Moverse para cancelar el emote
+Automatically blends out of any active emote or pose when you press WASD or push the left stick.	Termina suavemente cualquier emote o pose al pulsar WASD o mover el stick izquierdo.
+Custom .panim Jiggle Strength	Rebote en poses .panim personalizadas
+Reload Custom .panim Poses	Recargar poses .panim personalizadas
+Hot-reloads all solo .panim files from mods\lucia_emotes\poses\ right away.	Recarga al momento todos los archivos .panim individuales de mods\lucia_emotes\poses\.
+Controller Rumble	Vibración del mando
+DualSense HD Haptics	Hápticos HD de DualSense
+DualSense Adaptive Triggers	Gatillos adaptativos de DualSense
+Enable BBCVIHook on launch	Activar BBCVIHook al iniciar
+Load third-party scripts on the next game start. Only use trusted mods.	Carga scripts de terceros en el próximo inicio del juego. Usa solo mods de confianza.
+First person view	Vista en primera persona
+Adds first person as camera view 4, on foot and in vehicles: hold D-pad down + X to change camera, or F4.	Añade la primera persona como cuarta vista de cámara, a pie y en vehículos: mantén cruceta abajo + X para cambiar de cámara, o F4.
+Free combat	Combate libre
+Guns work everywhere: no-weapon areas, calm zones and protected targets no longer stop you.	Las armas funcionan en todas partes: las zonas sin armas, las zonas tranquilas y los objetivos protegidos ya no te detienen.
+Steal any car	Robar cualquier coche
+Steal any vehicle using vanilla the Xbox title break-in/minigame mechanics, including neighborhood and locked cars (also active with Free combat).	Roba cualquier vehículo con las mecánicas originales del juego, incluidos los del vecindario y los cerrados (también activo con Combate libre).
+Kill essential characters	Matar personajes esenciales
+With Free combat: the other protagonist, companions and story characters can be hurt and killed.	Con Combate libre: el otro protagonista, los acompañantes y los personajes de la historia pueden ser heridos y morir.
+Kill mission allies	Matar aliados de misión
+With Free combat: allies on your side in a mission can be targeted too.	Con Combate libre: también puedes apuntar a los aliados de tu bando en una misión.
+Free karma	Karma libre
+No negative reputation or relationship changes from what you do.	Lo que haces no cambia para mal tu reputación ni tus relaciones.
+Reset karma & relationship to positive max	Restablecer karma y relación al máximo positivo
+Maxes Jason & Lucia's relationship (100/100) and resets all reputation/temperament stats to positive max immediately and on save load.	Lleva al máximo la relación de Jason y Lucia (100/100) y pone toda la reputación y el temperamento en el máximo positivo, al momento y al cargar la partida.
+Mandy & Vicki Wardrobe Tab	Pestaña de armario de Mandy y Vicki
+Adds a 'Mandy and Vicki' mix-and-match tab with 33 outfits & pieces to Lucia/Mandy/Vicki's safehouse wardrobe.	Añade la pestaña 'Mandy y Vicki' con 33 conjuntos y prendas combinables al armario del refugio de Lucia/Mandy/Vicki.
+Enable paired animation framework (F7 after Mandy's sink, F8 replay near Mandy/NPC, [ ] stages, F6 camera, F10 exit).	Activa las animaciones en pareja (F7 tras el fregadero de Mandy, F8 repite cerca de Mandy o un NPC, [ ] etapas, F6 cámara, F10 salir).
+Ambient NPC Propositions	Propuestas de NPC en el ambiente
+Off by default. In free roam, men can approach Lucia in clubs or on the street. Women can approach Jason in clubs.	Desactivado de forma predeterminada. En juego libre, los hombres pueden acercarse a Lucia en clubes o en la calle. Las mujeres pueden acercarse a Jason en clubes.
+Clock in at Jack of Hearts, Delights Cabaret or NINE1NINE. Return to Floor keeps your shift active. Clock Out ends it.	Empieza tu turno en Jack of Hearts, Delights Cabaret o NINE1NINE. Volver a la sala mantiene tu turno activo. Terminar turno lo acaba.
+Hold X on Xbox or B on the keyboard to accept a private dance offer. At Jack of Hearts, spend down to $250. At Delights and NINE1NINE, four tips make the offer free. Reads small areas of the game HUD locally.	Mantén X en Xbox o B en el teclado para aceptar un baile privado. En Jack of Hearts, gasta hasta quedarte con $250. En Delights y NINE1NINE, cuatro propinas hacen gratis la oferta. Lee localmente pequeñas zonas de la pantalla del juego.
+Lucia Fappages Mode	Modo Fappages de Lucia
+Mandy Sink Mission Hook	Misión del fregadero de Mandy
+Offer to stay with Mandy after fixing her sink (COM_KBOS_NEIGHB) instead of Jason rejecting her.	Ofrece quedarte con Mandy tras arreglar su fregadero (COM_KBOS_NEIGHB) en vez de que Jason la rechace.
+Mandy Phone Contact (Bootycall)	Contacto de Mandy en el teléfono
+Add Mandy to Jason's native Contacts & WhatUp! apps after Pipework (COM_KBOS_NEIGHB) so you can text her anytime in free-roam.	Añade a Mandy a los Contactos y a WhatUp! de Jason tras Pipework (COM_KBOS_NEIGHB) para escribirle cuando quieras en juego libre.
+Free Scene Movement	Movimiento libre de la escena
+Allow whole-scene movement through walls, furniture and floors. Use Reset Position to return. Off by default.	Permite mover toda la escena a través de paredes, muebles y suelos. Usa Restablecer posición para volver. Desactivado de forma predeterminada.
+Jason & Lucia Prompts	Avisos de Jason y Lucia
+Show Spend Time, furniture, wall and car prompts between Jason and Lucia. Turning this off keeps Send Home, manual shortcuts and other contacts available.	Muestra los avisos de pasar tiempo, muebles, paredes y coches entre Jason y Lucia. Al desactivarlo siguen disponibles Enviar a casa, los atajos manuales y los demás contactos.
+Apartment Furniture Prompts	Avisos de muebles del apartamento
+Pose Jason's embedded MH_C_PenisBase..Tip bones upright during active scenes (Numpad 1/3 adjusts angle live).	Coloca los huesos MH_C_PenisBase..Tip de Jason durante las escenas activas (el teclado numérico 1/3 ajusta el ángulo en vivo).
+Booty Jiggle Strength	Rebote de los glúteos
+Auto Size & Clip Alignment	Alineación automática de tamaño
+Live VICBBE/OBody-aware torso/limb clearance, vaginal/oral shaft aiming, and anti-protrusion depth guard.	Separación en vivo de torso y extremidades según VICBBE/OBody, con alineación y límite de profundidad.
+Scene Orbit & POV Camera	Cámara orbital y subjetiva
+Allow F6 / L1+R1 / LB+RB to cycle Free Orbit, Jason POV, Mandy POV, and Close-Up camera angles during scenes.	Permite que F6 / L1+R1 / LB+RB alterne entre órbita libre, vista de Jason, vista de Mandy y primer plano durante las escenas.
+Scene Status Notifications	Avisos de estado de la escena
+Show on-screen popups when starting a scene or switching stage, camera/POV, speed, or outfit (turn OFF for a clean HUD).	Muestra avisos al empezar una escena o cambiar de etapa, cámara, velocidad o ropa (desactívalo para una pantalla limpia).
+Vocal Intensity	Intensidad de las voces
+Soft keeps the original voices. Normal adds occasional screams and grunts as scenes heat up. Wild adds them early and more often.	Suave conserva las voces originales. Normal añade gritos y gemidos ocasionales a medida que sube la intensidad. Salvaje los añade antes y más a menudo.
+Club & Street Flirting (Jason & Lucia)	Coqueteo en clubes y calles (Jason y Lucia)
+Strangers (Jason's Phone)	Desconocidas (teléfono de Jason)
+Save contacts after Jason flirts. Takes one portrait from the game window only. Stored on this PC. Turn off to hide the app and stop saving.	Guarda contactos después de que Jason coquetee. Toma un retrato solo de la ventana del juego. Se guarda en este PC. Desactívalo para ocultar la app y dejar de guardar.
+Flirt Rejection Chance	Probabilidad de rechazo
+Adjust how often club & street women reject Jason's flirting (Pester dating app matches NEVER reject).	Ajusta con qué frecuencia las mujeres de clubes y calles rechazan a Jason (las coincidencias de Pester NUNCA rechazan).
+Flirt Rejection Chance (Lucia)	Probabilidad de rechazo (Lucia)
+Adjust how often club & street men reject Lucia's flirting.	Ajusta con qué frecuencia los hombres de clubes y calles rechazan a Lucia.
+Vibration strength (Off / Low / Medium / High) for thrust impacts, scene start, stage switches, and Flirt accepts across DualSense, Xbox, and Bluetooth controllers.	Fuerza de la vibración (Desactivada / Baja / Media / Alta) en impactos, inicio de escena, cambios de etapa y coqueteos aceptados, en mandos DualSense, Xbox y Bluetooth.
+Dismiss All Followers	Despedir a todos los seguidores
+Immediately dismiss your active companion and remove ALL NPC followers from the player's group.	Despide al momento a tu acompañante y quita a TODOS los NPC del grupo del jugador.
+Strength of 48 kHz DualSense USB voice-coil haptic feedback synced to scene rhythm and stage transitions.	Fuerza de la respuesta háptica USB de 48 kHz de DualSense, sincronizada con el ritmo de la escena y los cambios de etapa.
+Animation Pack	Paquete de animaciones
+Show Keybinds	Mostrar controles
+KB+M Preset	Preajuste de teclado y ratón
+Controller Preset	Preajuste del mando
+Switch all VISF controller binds at once (Standard L1/LB Actions & R1/RB Move, Swapped R1/RB Actions & L1/LB Move, or Custom in BBC Mod Manager). Supports Xbox and PlayStation DualSense.	Cambia a la vez todos los controles de VISF en el mando (Estándar L1/LB acciones y R1/RB mover, Invertido R1/RB acciones y L1/LB mover, o Personalizado en BBC Mod Manager). Compatible con Xbox y PlayStation DualSense.
+Pad: Spend Time (Partner)	Mando: Pasar tiempo (pareja)
+Pad: Dismiss Partner	Mando: Despedir a la pareja
+Pad: Quick Start	Mando: Inicio rápido
+Pad: End Scene	Mando: Terminar escena
+Controller combo to end an active scene and restore outfits & camera.	Botones que terminan la escena activa y restauran la ropa y la cámara.
+Pad: Choice Dialog	Mando: Ventana de elección
+Optional controller combo to open the native Choice Dialog.	Botones opcionales que abren la ventana nativa de elección.
+Pad: Next Stage	Mando: Etapa siguiente
+Controller combo to advance to the next animation stage.	Botones que pasan a la siguiente etapa de la animación.
+Pad: Previous Stage	Mando: Etapa anterior
+Controller combo to go back to the previous animation stage.	Botones que vuelven a la etapa anterior de la animación.
+Pad: Speed Up	Mando: Más velocidad
+Controller combo to increase scene playback speed.	Botones que aumentan la velocidad de la escena.
+Pad: Speed Down	Mando: Menos velocidad
+Controller combo to decrease scene playback speed.	Botones que reducen la velocidad de la escena.
+Pad: Cycle Camera	Mando: Cambiar cámara
+Controller combo to cycle Orbit / POV / Close-Up camera angles.	Botones que alternan entre órbita, vista subjetiva y primer plano.
+Pad: Cycle Outfit	Mando: Cambiar ropa
+Tap to cycle presets or reset custom clothes. Hold for individual clothing controls for each actor.	Toca para alternar preajustes o restablecer la ropa. Mantén para controlar cada prenda de cada actor.
+Pad: Next Pack	Mando: Paquete siguiente
+Controller combo to jump to the next animation pack mid-scene.	Botones que pasan al siguiente paquete de animaciones durante la escena.
+Pad: Previous Pack	Mando: Paquete anterior
+Controller combo to jump to the previous animation pack mid-scene.	Botones que vuelven al paquete de animaciones anterior durante la escena.
+Pad: Move Scene (Hold)	Mando: Mover escena (mantener)
+Controller button held with sticks/D-pad to move, lift, and rotate the whole scene.	Botón que se mantiene junto con los sticks o la cruceta para mover, elevar y girar toda la escena.
+KB+M: Spend Time (Partner)	Teclado: Pasar tiempo (pareja)
+KB+M: Dismiss Partner	Teclado: Despedir a la pareja
+KB+M: Quick Start	Teclado: Inicio rápido
+KB+M: End Scene	Teclado: Terminar escena
+KB+M key, combo, or mouse button to end an active scene and restore outfits & camera.	Tecla, combinación o botón del ratón que termina la escena activa y restaura la ropa y la cámara.
+KB+M: Choice Dialog	Teclado: Ventana de elección
+KB+M: Next Stage	Teclado: Etapa siguiente
+KB+M key, combo, mouse button, or scroll wheel to advance to the next animation stage.	Tecla, combinación, botón o rueda del ratón que pasa a la siguiente etapa de la animación.
+KB+M: Previous Stage	Teclado: Etapa anterior
+KB+M key, combo, mouse button, or scroll wheel to go back to the previous animation stage.	Tecla, combinación, botón o rueda del ratón que vuelve a la etapa anterior de la animación.
+KB+M: Speed Up	Teclado: Más velocidad
+KB+M key, combo, or scroll wheel to increase scene playback speed.	Tecla, combinación o rueda del ratón que aumenta la velocidad de la escena.
+KB+M: Speed Down	Teclado: Menos velocidad
+KB+M key, combo, or scroll wheel to decrease scene playback speed.	Tecla, combinación o rueda del ratón que reduce la velocidad de la escena.
+KB+M: Cycle Camera	Teclado: Cambiar cámara
+KB+M key, combo, or mouse button to cycle Orbit / POV / Close-Up camera angles.	Tecla, combinación o botón del ratón que alterna entre órbita, vista subjetiva y primer plano.
+KB+M: Cycle Outfit	Teclado: Cambiar ropa
+KB+M: Next Pack	Teclado: Paquete siguiente
+KB+M key, combo, or mouse button to jump to the next animation pack mid-scene.	Tecla, combinación o botón del ratón que pasa al siguiente paquete de animaciones durante la escena.
+KB+M: Previous Pack	Teclado: Paquete anterior
+KB+M key, combo, or mouse button to jump to the previous animation pack mid-scene.	Tecla, combinación o botón del ratón que vuelve al paquete de animaciones anterior durante la escena.
+KB+M: Move Scene (Hold)	Teclado: Mover escena (mantener)
+Optional KB+M modifier (Alt, Ctrl, Shift, RMB, Mouse4/5) held with WASD / E / Q + mouse drag to move, lift, and rotate the whole scene.	Modificador opcional (Alt, Ctrl, Shift, botón derecho, Mouse4/5) que se mantiene con WASD / E / Q y se arrastra el ratón para mover, elevar y girar toda la escena.
+KB+M: Reset Position	Teclado: Restablecer posición
+KB+M key, combo, or mouse button to reset scene & actor alignment offsets.	Tecla, combinación o botón del ratón que restablece la alineación de la escena y los actores.
+Mod Settings	Ajustes de mods
+Car Trunk Wardrobe	Armario en el maletero
+Enable Car Trunk Wardrobe	Activar el armario en el maletero
+Show a native 3D Wardrobe prompt at the back of your Personal Vehicle or last-driven car to open the game's Safehouse Wardrobe.	Muestra un aviso 3D nativo de armario detrás de tu vehículo personal o del último que condujiste para abrir el armario del refugio.
+Classic Mode	Modo clásico
+First Person	Primera persona
+OBody: NPC Switcher	OBody: selector de NPC
+Body: Abs & Curves	Cuerpo: abdominales y curvas
+Body: Jason Anatomy	Cuerpo: anatomía de Jason
+Body: Skin & Hair	Cuerpo: piel y vello
+Skin & Hair	Piel y vello
+Body: Chest & Hips	Cuerpo: pecho y caderas
+Body: Weight & Bones	Cuerpo: peso y huesos
+Interface Language	Idioma de la interfaz
+Choose the interface language.	Elige el idioma de la interfaz.
+Default (English)	Predeterminado (inglés)
+Keep Outfits	Conservar ropa
+Keep Outfit	Conservar conjunto
+Save Outfit	Guardar conjunto
+Saved Outfits	Conjuntos guardados
+Enable	Activar
+Enabled	Activado
+Disabled	Desactivado
+On	Sí
+Off	No
+Default	Predeterminado
+Vanilla Stock	Original del juego
+Stock	Original
+Custom	Personalizado
+Low	Bajo
+Medium	Medio
+High	Alto
+Normal	Normal
+Soft	Suave
+Wild	Salvaje
+Smooth	Liso
+Athletic	Atlético
+Heavy	Fuerte
+None	Ninguno
+Back	Volver
+Confirm	Confirmar
+Cancel	Cancelar
+Reset	Restablecer
+Save	Guardar
+Choose	Elegir
+Apply	Aplicar
+Hair	Pelo
+Hair Color	Color de pelo
+Face Preset	Preajuste de rostro
+Body Preset	Preajuste de cuerpo
+Body	Cuerpo
+Head	Cabeza
+Face	Rostro
+Skin	Piel
+Makeup	Maquillaje
+Eyes	Ojos
+Mouth	Boca
+Nose	Nariz
+Lips	Labios
+Lashes	Pestañas
+Brows	Cejas
+Brow Color	Color de cejas
+Hair Style	Peinado
+Lip Gloss	Brillo de labios
+Eye Shadow	Sombra de ojos
+Nose Piercing	Piercing de nariz
+Face Preset (Save One First)	Preajuste de rostro (guarda uno primero)
+Keyboard & Mouse	Teclado y ratón
+Controller	Mando
+Use existing settings	Usar los ajustes actuales
+Reload	Recargar
+Music	Música
+Free Orbit	Órbita libre
+Jason POV	Vista de Jason
+Mandy POV	Vista de Mandy
+Close-Up	Primer plano
+Body: Shape & Weight	Cuerpo: forma y peso
+Breasts	Pechos
+Hip Width	Ancho de cadera
+Hip Height	Altura de cadera
+Glute Muscle	Músculo de glúteos
+Thigh Muscle	Músculo de muslos
+Calf Muscle	Músculo de pantorrillas
+Shoulders	Hombros
+Hip Weight	Peso de cadera
+Thigh Weight	Peso de muslos
+Calf Weight	Peso de pantorrillas
+Chest Weight	Peso del pecho
+Show or hide	Mostrar u ocultar
+Clothes	Ropa
+Outfits	Conjuntos
+Accessories	Accesorios
+Shoes	Zapatos
+Top	Parte de arriba
+Bottoms	Parte de abajo
+Underwear	Ropa interior
+Clothing	Ropa
+Smooth cosmetic surface finish for facepaint (Glossy, Wet Gloss, Satin, Matte - zero powdery grain).	Acabado liso para la pintura facial (Brillante, Brillo húmedo, Satinado, Mate; sin grano de polvo).
+Show native Flirt prompts in Vice City clubs & on the streets - Jason flirts with women, Lucia with men. Smooth or bold lines with real rejection odds; take them home if they're into you!	Muestra avisos nativos de coqueteo en los clubes y calles de Vice City: Jason coquetea con mujeres y Lucia con hombres. Frases suaves o atrevidas con probabilidad real de rechazo; llévalos a casa si les gustas.
+Show native Flirt prompts in Vice City clubs & on the streets — Jason flirts with women, Lucia with men. Smooth or bold lines with real rejection odds; take them home if they're into you!	Muestra avisos nativos de coqueteo en los clubes y calles de Vice City: Jason coquetea con mujeres y Lucia con hombres. Frases suaves o atrevidas con probabilidad real de rechazo; llévalos a casa si les gustas.
+Language	Idioma
+Adds a dedicated CLOTHES tab at the top of the loadout wheel (WEAPONS | ITEMS | CLOTHES, cycled with RB / Q) with fixed slots for Top, Bra / Pasties, Bottoms, Underwear, Shoes, and Accessories.	Añade una pestaña ROPA arriba en la rueda de equipo (ARMAS | OBJETOS | ROPA, se cambia con RB / Q) con espacios fijos para parte de arriba, sujetador / pezoneras, parte de abajo, ropa interior, zapatos y accesorios.
+Enable Clothes Tab	Activar la pestaña Ropa
+Clothes Tab	Pestaña Ropa
+Enabled on launch	Activado al iniciar
+English	Inglés
+Chinese	Chino
+Auto	Automático
+Presets	Preajustes
+Character Swap	Cambio de personaje
+Face, Skin & Eyes	Rostro, piel y ojos
+Hair, Brows & Lashes	Pelo, cejas y pestañas
+Makeup, Lips & Nails	Maquillaje, labios y uñas
+Piercings & Grills	Piercings y grills
+Tattoos	Tatuajes
+Body Shape & Morphs	Forma del cuerpo
+Skin Details & Body Hair	Detalles de la piel y vello corporal
+Character Face	Rostro del personaje
+Character Hair	Pelo del personaje
+Character Body	Cuerpo del personaje
+Abs / Core	Abdominales
+Abs / Core Sculpt	Esculpido de abdominales
+Abs Muscle	Músculo abdominal
+ACTIVE	ACTIVO
+Active Player (Auto)	Jugador activo (automático)
+African	Africano
+All numbered names are taken. Choose a different preset name.	Todos los nombres numerados están en uso. Elige otro nombre para el preajuste.
+Amber / Honey	Ámbar / miel
+Aqua / Sea Green	Aguamarina / verde mar
+Ash Brown	Castaño ceniza
+Athletic / Toned	Atlético / tonificado
+Auburn Red	Rojo caoba
+Auto (From Sliders)	Automático (según los deslizadores)
+Back / Lats Muscle	Músculo de la espalda / dorsales
+Back Fullness	Volumen de la espalda
+Back Tattoo	Tatuaje de espalda
+Beach Nose Zinc	Protector solar en la nariz
+Beach Sunburn	Quemadura de playa
+Beard	Barba
+Belly (Neg=Flat, Pos=Full)	Vientre (neg = plano, pos = lleno)
+Belly / Waist	Vientre / cintura
+Biceps Peak	Pico del bíceps
+Bikini	Bikini
+Bleach Blonde	Rubio decolorado
+Blood Splatter	Salpicadura de sangre
+Blush	Rubor
+Boardshorts	Bañador largo
+Body Hair	Vello corporal
+Bodybuilder / Steroid (Lv5)	Culturista / esteroides (nv. 5)
+Bombshell Voluptuous	Bombshell voluptuosa
+Bright Yellow	Amarillo vivo
+Bronze	Bronce
+Brow	Ceja
+Brow Bar	Barra en la ceja
+Brow Hoop	Aro en la ceja
+Brow L	Ceja izq.
+Brow R	Ceja der.
+Brow Tone	Tono de cejas
+Brown	Castaño
+built-in starter presets cannot be renamed	los preajustes incluidos no se pueden renombrar
+Burgundy Red	Rojo burdeos
+Calf Fullness	Volumen de pantorrillas
+Calf Volume	Volumen de pantorrilla
+CAMERA	CÁMARA
+Caucasian	Caucásico
+CBBE Curvy Hourglass	CBBE silueta de reloj de arena
+Charcoal	Carbón
+Cheek V-Stripe	Raya en V en las mejillas
+Chest / Pecs Muscle	Músculo del pecho / pectorales
+Chest / Stomach Tattoo	Tatuaje de pecho / abdomen
+Chest Fullness	Volumen del pecho
+Chest Fullness / Volume	Plenitud / volumen del pecho
+Chest Hair	Vello del pecho
+Chest Height	Altura del pecho
+Chest Muscle	Músculo del pecho
+Chest Tattoo	Tatuaje de pecho
+Chestnut Brown	Castaño rojizo
+Classic CBBE curvy silhouette: fuller bust, snatched waist, wide hips & lifted glutes.	Silueta curvilínea clásica CBBE: busto más lleno, cintura ceñida, caderas anchas y glúteos levantados.
+Clean Shaven	Bien afeitado
+Clear All Makeup (Remove)	Quitar todo el maquillaje
+Clear All Saved NPC Models	Borrar todos los modelos de NPC guardados
+Cleavage	Escote
+Cleavage / Push-Up	Escote / realce
+Color	Color
+Cool	Frío
+Copper Brown	Castaño cobrizo
+Counter	Encimera
+Crimson Red	Rojo carmesí
+Crop & Bikini	Top corto y bikini
+Cupid's Bow	Arco de Cupido
+Current	Actual
+Custom (In-Game)	Personalizado (del juego)
+Custom face & head look preset.	Preajuste personalizado de rostro y cabeza.
+Dark Blonde	Rubio oscuro
+Dark Blood Red	Rojo sangre oscuro
+Dark Brown	Castaño oscuro
+Dark Chestnut	Castaño rojizo oscuro
+Deep Ebony	Ébano profundo
+Deep Espresso	Espresso profundo
+Deep Purple	Morado profundo
+Default (Preset)	Predeterminado (preajuste)
+Default (Stock)	Predeterminado (original)
+Delete	Eliminar
+Delete Custom Preset (Select Custom)	Eliminar preajuste (elige uno personalizado)
+Delete Face Preset (Select Saved)	Eliminar preajuste de rostro (elige uno guardado)
+Earring	Pendiente
+East Asian	Asiático oriental
+Electric Blue	Azul eléctrico
+Electric Cyan	Cian eléctrico
+Emerald Green	Verde esmeralda
+Eyebrow Color	Color de cejas
+Eyebrow Piercing (L)	Piercing de ceja (izq.)
+Eyebrow Piercing (R)	Piercing de ceja (der.)
+Eyelash Color	Color de pestañas
+Face Makeup	Maquillaje facial
+face preset name cannot be empty	el nombre del preajuste de rostro no puede estar vacío
+Facial Hair	Vello facial
+Facial Hair Color	Color del vello facial
+Female Jacked Bodybuilder	Culturista femenina musculosa
+Fingernails	Uñas de las manos
+Finish	Acabado
+Fit Athletic Six-Pack	Atlética con abdominales marcados
+Forearm Fullness	Volumen del antebrazo
+Forearm Muscle	Músculo del antebrazo
+Forearms	Antebrazos
+Forearms Muscle	Músculo de los antebrazos
+Full & Plump	Llenos y carnosos
+Full Body (Belly+Hips)	Cuerpo entero (vientre + caderas)
+Full Body Hair	Vello en todo el cuerpo
+Full Face (Lip-Safe)	Rostro completo (respeta los labios)
+Full Face (Smeared)	Rostro completo (corrido)
+Full Thick Bush	Vello abundante
+Full Thick Hair	Vello muy abundante
+Full-Face Mask	Máscara completa
+Full-figured curvy preset using the game's heavy female morphs & normal maps cleanly.	Preajuste curvilíneo y con volumen que usa las formas pesadas femeninas y los mapas del juego.
+Ginger / Orange	Pelirrojo / naranja
+Glossy	Brillante
+Glute Muscle / Lift	Músculo / elevación de glúteos
+Glutes Muscle	Músculo de los glúteos
+Gold	Dorado
+Gold Stud	Bolita dorada
+Golden	Dorado
+Golden Blonde	Rubio dorado
+Grills	Grills
+Halter Bikini	Bikini halter
+Hand / Finger Tattoo	Tatuaje de mano / dedos
+Hand Tattoo	Tatuaje de mano
+Hazel	Avellana
+Head / Neck Tattoo	Tatuaje de cabeza / cuello
+Head Scale	Escala de la cabeza
+Head Tattoo	Tatuaje de cabeza
+Heart-Shaped	En forma de corazón
+Heavy Filler	Relleno marcado
+Helix Bar	Barra en el hélix
+Helix Hoop	Aro en el hélix
+Helix Stud	Bolita en el hélix
+High Gloss	Brillo intenso
+Hip Curves / Volume	Curvas / volumen de cadera
+Hip Fullness	Volumen de cadera
+Hip Muscle	Músculo de cadera
+Hips & Thighs	Caderas y muslos
+Hispanic / Latino	Hispano / latino
+Hot Pink	Rosa intenso
+Ice Blue	Azul hielo
+Imported from Skyrim (CBBE 3BBB Body Amazing)	Importado de Skyrim (CBBE 3BBB Body Amazing)
+ITEMS	OBJETOS
+Jason Heavy Brawler	Jason luchador corpulento
+Jason Hung Alpha	Jason Hung Alpha
+Jason Lean Runner	Jason corredor delgado
+Jason Muscular Bulk	Jason musculoso
+Jason Shredded Athletic	Jason atlético definido
+Jason Steroid Bodybuilder (Lv5)	Jason culturista con esteroides (nv. 5)
+Jaw & Chin	Mandíbula y mentón
+Jet Black	Negro azabache
+Lash Tone	Tono de pestañas
+Left Arm Tattoo	Tatuaje del brazo izquierdo
+Left Leg Tattoo	Tatuaje de la pierna izquierda
+Leg Hair	Vello de las piernas
+Light	Ligero
+Light Brown	Castaño claro
+Light Hair	Vello ligero
+Light Stubble	Barba incipiente
+Light Trimmed	Recortado ligero
+Lime Green	Verde lima
+Liner	Delineador
+Lip	Labio
+Lip Hoop	Aro en el labio
+Lip Liner	Delineador de labios
+Lip Piercing	Piercing de labio
+Lip Shade	Tono de labios
+Loading...	Cargando...
+Look directly at a female NPC (or play as Lucia/Mandy/Vicky) and press O.	Mira directamente a una NPC (o juega como Lucia/Mandy/Vicky) y pulsa O.
+Love Handles	Rollitos laterales
+Lower Face	Parte inferior del rostro
+Lucia Steroid Bodybuilder (Lv5)	Lucia culturista con esteroides (nv. 5)
+Magenta	Magenta
+Makeup Brow	Cejas (maquillaje)
+Makeup Lash	Pestañas (maquillaje)
+Makeup Preset	Preajuste de maquillaje
+Male Lips	Labios masculinos
+Manicure	Manicura
+Match Ethnicity	Según la etnia
+Match Head Hair	Igual que el pelo
+Matte	Mate
+Medium Brown	Castaño medio
+Middle Eastern	Medio Oriente
+Mud Splatter	Salpicadura de barro
+Nails	Uñas
+Natural	Natural
+Natural (Stock)	Natural (original)
+Natural Black	Negro natural
+Natural Bush	Vello natural
+Natural Hairy	Velludo natural
+Navy Blue	Azul marino
+Neck / Traps	Cuello / trapecios
+Neck / Traps Muscle	Músculo del cuello / trapecios
+Neck Thickness	Grosor del cuello
+Neon Green	Verde neón
+Neon Orange	Naranja neón
+Neon Red	Rojo neón
+Neutral baseline	Base neutra
+Neutral baseline - preserves character stock shape.	Base neutra: conserva la forma original del personaje.
+New Body Preset	Nuevo preajuste de cuerpo
+New Face Preset	Nuevo preajuste de rostro
+no complete outfit available to restore	no hay un conjunto completo para restaurar
+no face preset selected	ningún preajuste de rostro seleccionado
+No persistent model key for this target	Este objetivo no tiene una clave de modelo permanente
+None (Clear All)	Ninguno (quitar todo)
+None (Keep Current)	Ninguno (mantener el actual)
+Nose Bridge Stripe	Raya en el puente nasal
+Nose Hoop	Aro de nariz
+Nose Multi	Nariz múltiple
+Nose Stud	Bolita de nariz
+NPC Hair	Pelo del NPC
+Obliques / Side Abs	Oblicuos / abdominales laterales
+Obliques Muscle	Músculo de los oblicuos
+Ocean Blue	Azul océano
+Off (Shaved)	No (depilado)
+Olive	Oliva
+Olive / Medium	Oliva / medio
+ON (Extreme)	SÍ (extremo)
+Option	Opción
+OUTFIT	CONJUNTO
+Parlor Hoop	Aro de estudio
+Pastel Pink	Rosa pastel
+Pecs / Chest Muscle	Músculo pectoral / del pecho
+Platinum	Platino
+Player	Jugador
+Porcelain / Pale	Porcelana / pálido
+Porcelain Fair	Porcelana claro
+Pouty / Doll	Carnosos / muñeca
+Preparing...	Preparando...
+preset name cannot be empty	el nombre del preajuste no puede estar vacío
+Pure White	Blanco puro
+Random Installed CBBE Preset	Preajuste CBBE instalado al azar
+Ready	Listo
+Remove All Body Hair (Smooth)	Quitar todo el vello corporal (liso)
+Rename Body Preset (Select Custom)	Renombrar preajuste de cuerpo (elige uno personalizado)
+Rename Face Preset (Save One First)	Renombrar preajuste de rostro (guarda uno primero)
+Reset Sliders to Stock	Restablecer deslizadores
+Restoring...	Restaurando...
+Retry restore	Reintentar la restauración
+Rich	Intenso
+Rich Brown	Castaño intenso
+Right Arm Tattoo	Tatuaje del brazo derecho
+Right Leg Tattoo	Tatuaje de la pierna derecha
+Ripped / Shredded (Lv4)	Muy definido (nv. 4)
+ROLL	GIRAR
+Rose Pink	Rosa
+Rosy	Rosado
+Royal Blue	Azul rey
+Sage Grey-Green	Verde grisáceo salvia
+Satin	Satinado
+Save & Auto-Load Now	Guardar y cargar automáticamente
+Save as New Preset	Guardar como preajuste nuevo
+Save New Body Preset (Type Name)	Guardar preajuste de cuerpo nuevo (escribe el nombre)
+Save New Face Preset (Type Name)	Guardar preajuste de rostro nuevo (escribe el nombre)
+Save New Preset (Type Name)	Guardar preajuste nuevo (escribe el nombre)
+Save or select a Face Preset first before renaming.	Guarda o elige un preajuste de rostro antes de renombrarlo.
+SAVED	GUARDADO
+Select or create a custom body preset first before renaming.	Elige o crea un preajuste de cuerpo personalizado antes de renombrarlo.
+Shadow	Sombra
+Shaved / Bare	Depilado
+Shaved / Smooth	Depilado / liso
+Sheen	Lustre
+Shoulder / Deltoid Muscle	Músculo del hombro / deltoides
+Shoulder Width	Ancho de hombros
+Shoulder Width / Mass	Ancho / masa de hombros
+Shoulders Muscle	Músculo de los hombros
+Shredded Six-Pack Abs	Abdominales muy definidos
+Silver	Plateado
+Silver / Gray	Plateado / gris
+Skin Tone	Tono de piel
+Slate Grey	Gris pizarra
+Slim Petite	Delgada y menuda
+Slender, petite frame with light curves and narrow waist.	Figura delgada y menuda, con curvas ligeras y cintura estrecha.
+Slim, wiry athletic build for Jason with clean tone and zero excess bulk.	Complexión atlética, delgada y fibrosa para Jason, con tono limpio y sin exceso de volumen.
+Smooth / Vanilla	Liso / original
+Soft / Heavy Curves	Suave / curvas marcadas
+Soot / Grunge Face	Hollín / rostro sucio
+South Asian	Surasiático
+state not initialized	estado no inicializado
+Style	Estilo
+Subtle	Sutil
+Subtle / Thin	Sutil / fino
+Sunburn Bikini	Quemadura de bikini
+SWAP	CAMBIO
+Swim Trunks	Bañador
+T-Shirt (Farmer's)	Camiseta (de campo)
+Tactical Camo	Camuflaje táctico
+Tan	Bronceado
+Tank & Shorts	Camiseta sin mangas y shorts
+target ped is no longer live	el personaje elegido ya no está presente
+Tattoo	Tatuaje
+Teal	Verde azulado
+Teeth / Grills	Dientes / grills
+Thick & Soft Curves	Curvas gruesas y suaves
+Thigh / Quad Muscle	Músculo del muslo / cuádriceps
+Thigh Fullness	Volumen de muslos
+Thigh Thickness / Curves	Grosor / curvas de muslos
+Toenails	Uñas de los pies
+Tone	Tono
+Toned athletic physique with defined six-pack abs, firm glutes & lean waist.	Físico atlético tonificado con abdominales marcados, glúteos firmes y cintura fina.
+Tribal Face	Rostro tribal
+Triceps	Tríceps
+Triceps Definition	Definición de tríceps
+TYPE	TIPO
+Under-Eye Stripes	Rayas bajo los ojos
+Upper Arm Fullness	Volumen del brazo
+Upper Arm Muscle	Músculo del brazo
+Upper Ear (Left)	Oreja superior (izquierda)
+Upper Ear (Right)	Oreja superior (derecha)
+Upper Ear L	Oreja sup. izq.
+Upper Ear R	Oreja sup. der.
+Vanilla Stock (Off)	Original del juego (desactivado)
+Vanilla Stock (Reset)	Original del juego (restablecer)
+VI OBody Saved	VI OBody guardado
+Vicky Custom	Vicky personalizada
+Waist / Belly	Cintura / vientre
+Waist Width (Neg=Snatched)	Ancho de cintura (neg = ceñida)
+War Paint	Pintura de guerra
+Wardrobe	Armario
+Warm	Cálido
+Warm Chocolate	Chocolate cálido
+Warm Golden	Dorado cálido
+Wet Gloss	Brillo húmedo
+White	Blanco
+Wide & Full	Anchos y llenos
+Dangle A	Colgante A
+Dangle B	Colgante B
+Dangle C	Colgante C
+Double Hoop A	Aro doble A
+Double Hoop B	Aro doble B
+Double Hoop C	Aro doble C
+Drop A	Gota A
+Drop B	Gota B
+Drop C	Gota C
+Helix Multi A	Hélix múltiple A
+Helix Multi B	Hélix múltiple B
+Helix Multi C	Hélix múltiple C
+Helix Stud A	Bolita hélix A
+Helix Stud B	Bolita hélix B
+Hoop A	Aro A
+Hoop B	Aro B
+Hoop C	Aro C
+Hoop D	Aro D
+Large Hoop A	Aro grande A
+Large Hoop B	Aro grande B
+Lip Multi A	Labio múltiple A
+Lip Multi B	Labio múltiple B
+Long Drop A	Gota larga A
+Long Drop B	Gota larga B
+Multi Ear A	Oreja múltiple A
+Multi Ear B	Oreja múltiple B
+Multi Ear C	Oreja múltiple C
+Multi Ear D	Oreja múltiple D
+Multi Ear E	Oreja múltiple E
+Multi Ear F	Oreja múltiple F
+Nose Hoop A	Aro de nariz A
+Nose Hoop B	Aro de nariz B
+Nose Hoop C	Aro de nariz C
+Nose Hoop D	Aro de nariz D
+Nose Multi A	Nariz múltiple A
+Nose Multi B	Nariz múltiple B
+Stud A	Bolita A
+Stud B	Bolita B
+Thick Hoop A	Aro grueso A
+Thick Hoop B	Aro grueso B
+Fappages > My Listing	Fappages > Mi anuncio
+SIREN  |  DANCERS	SIREN  |  BAILARINAS
+Siren > Dancers	Siren > Bailarinas
+SIREN  |  DATES	SIREN  |  CITAS
+Siren > Dates	Siren > Citas
+SIREN  |  MEET WOMEN	SIREN  |  CONOCER MUJERES
+Accept	Aceptar
+Decline	Rechazar
+Reject	Rechazar
+Invite	Invitar
+Close	Cerrar
+Book	Reservar
+Go Online	Conectarse
+Go Offline	Desconectarse
+ONLINE	EN LÍNEA
+OFFLINE	DESCONECTADO
+ON A DATE	EN UNA CITA
+Dates	Citas
+Dancers	Bailarinas
+Meet Women	Conocer mujeres
+My Listing	Mi anuncio
+My Profile	Mi perfil
+Client	Cliente
+Wallet	Cartera
+Put On	Ponerse
+Remove	Quitar
+Take Off	Quitarse
+Wear	Vestir
+Paired	En pareja
+Paused	En pausa
+Pause	Pausar
+Resume	Reanudar
+Sleep	Dormir
+Chair	Silla
+Couch	Sofá
+Table	Mesa
+Be Bold	Ser directo
+FLIRT	COQUETEAR
+FEMALE	MUJER
+MALE	HOMBRE
+NORMAL MODE	MODO NORMAL
+Auto (30s)	Automático (30s)
+Auto (60s)	Automático (60s)
+Mood:	Expresión:
+Speed:	Velocidad:
+Name:	Nombre:
+Level	Nivel
+Preset	Preajuste
+SAVED:	GUARDADO:
+Stock (	Original (
+to Stock	al original
+I'm ready!	¡Ya estoy listo!
+I'm ready.	Ya estoy listo.
+Pick me up at	Recógeme en
+pick me up!	¡recógeme!
+pull up!	¡ven!
+pull up.	ven.
+swing by.	pasa por aquí.
+scoop me up.	ven a buscarme.
+you up?	¿despierto?
+Great	Genial
+Home	Inicio
+Profile	Perfil
+Messages	Mensajes
+Send Message	Enviar mensaje
+Call	Llamar
+Contact	Contacto
+Contacts	Contactos
+Nearby	Cerca
+Free	Gratis
+Available	Disponible
+Busy	Ocupado
+Next	Siguiente
+Previous	Anterior
+Open	Abrir
+Select	Seleccionar
+Done	Listo
+Yes	Sí
+No	No
+Hey Lucia, it's 	Hola Lucia, soy
+Want to meet up tonight?	¿Quieres que nos veamos esta noche?
+You and Valeria matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Valeria coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Imani matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Imani coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Kira matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Kira coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Chloe matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Chloe coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Brianna matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Brianna coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Camila matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Camila coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Bailey matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Bailey coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Kat matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Kat coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Andy matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Andy coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Priya matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Priya coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Mei matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Mei coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Elena matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Elena coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Nia matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Nia coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Sofia matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Sofia coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Gabriela matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Gabriela coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Skylar matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Skylar coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Tasha matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Tasha coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Zoe matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Zoe coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Monique matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Monique coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Aanya matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Aanya coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Nicky matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Nicky coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Tessa matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Tessa coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Marisol matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Marisol coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Lola matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Lola coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Sienna matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Sienna coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Amara matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Amara coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Hailey matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Hailey coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Naomi matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Naomi coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Yuki matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Yuki coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Carmen matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Carmen coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Isabella matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Isabella coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Hannah matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Hannah coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Hana matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Hana coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Mina matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Mina coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Roxy matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Roxy coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Bae-Luxe matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Bae-Luxe coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Cerise matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Cerise coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Giselle matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Giselle coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Sora matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Sora coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Bianca matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Bianca coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Amber matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Amber coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Simone matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Simone coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Raven matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Raven coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Jade matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Jade coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Kendra matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Kendra coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Nyla matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Nyla coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Paloma matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Paloma coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Celeste matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Celeste coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Chanel matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Chanel coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Audrey matched on Pester! Press X / A / Enter to message her on WhatUp!	¡Tú y Audrey coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Mateo matched on Pester! Press X / A / Enter to message him on WhatUp!	¡Tú y Mateo coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Devon matched on Pester! Press X / A / Enter to message him on WhatUp!	¡Tú y Devon coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Luke matched on Pester! Press X / A / Enter to message him on WhatUp!	¡Tú y Luke coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Rafa matched on Pester! Press X / A / Enter to message him on WhatUp!	¡Tú y Rafa coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Darius matched on Pester! Press X / A / Enter to message him on WhatUp!	¡Tú y Darius coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Kenji matched on Pester! Press X / A / Enter to message him on WhatUp!	¡Tú y Kenji coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Cole matched on Pester! Press X / A / Enter to message him on WhatUp!	¡Tú y Cole coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Santi matched on Pester! Press X / A / Enter to message him on WhatUp!	¡Tú y Santi coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Marcus matched on Pester! Press X / A / Enter to message him on WhatUp!	¡Tú y Marcus coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Nico matched on Pester! Press X / A / Enter to message him on WhatUp!	¡Tú y Nico coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Tariq matched on Pester! Press X / A / Enter to message him on WhatUp!	¡Tú y Tariq coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+You and Dylan matched on Pester! Press X / A / Enter to message him on WhatUp!	¡Tú y Dylan coincidieron en Pester! ¡Pulsa X / A / Enter para escribirle por WhatUp!
+Private bookings  |  $180 - $350	Reservas privadas  |  $180 - $350
+Meet women nearby  |  Free	Conoce mujeres cerca  |  Gratis
+Private bookings	Reservas privadas
+Meet women nearby	Conoce mujeres cerca
+YOUR AD IS PAUSED	TU ANUNCIO ESTÁ EN PAUSA
+YOUR AD IS ACTIVE	TU ANUNCIO ESTÁ ACTIVO
+Request:	Petición:
+Incoming	Entrante
+Fappages > My Listing > Clients	Fappages > Mi anuncio > Clientes
+My Listing > Clients	Mi anuncio > Clientes
+Clients	Clientes
+YOUR AD IS LIVE	TU ANUNCIO ESTÁ ACTIVO
+Show me your favorite place to watch the city lights. I'll bring snacks.	Enséñame tu lugar favorito para ver las luces de la ciudad. Yo llevo algo de picar.
+I know every pool in the city. Got a favorite I might have missed?	Conozco todas las piscinas de la ciudad. ¿Tienes una favorita que se me haya escapado?
+My favorite moments never make it onto my feed.	Mis mejores momentos nunca llegan a mis redes.
+Out of costume and in my favorite jeans. Where are we going?	Sin disfraz y con mis vaqueros favoritos. ¿Adónde vamos?
+I dance under a spotlight. My favorite dates happen in the dark.	Bailo bajo los focos. Mis citas favoritas pasan a oscuras.
+Last call is my favorite time of night. Everything gets honest.	La última ronda es mi hora favorita de la noche. Todo se vuelve sincero.
+I have sea legs and a terrible sense of direction. Pick me up?	Me muevo bien en el mar y fatal en tierra. ¿Me recoges?
+I can book any table in town. Tonight I just want takeout for two.	Puedo reservar cualquier mesa de la ciudad. Esta noche solo quiero comida para llevar, para dos.
+I'm done with the guest list. Tonight I only need one name.	Se acabó la lista de invitados. Esta noche solo necesito un nombre.
+Studio all afternoon, club all night. Want to hear the demo?	Toda la tarde en el estudio, toda la noche en el club. ¿Quieres oír la maqueta?
+I've got a new verse stuck in my head. Give me a reason to change it.	Tengo un verso nuevo en la cabeza. Dame un motivo para cambiarlo.
+Best part of my job is knowing exactly when to leave the party.	Lo mejor de mi trabajo es saber exactamente cuándo irse de la fiesta.
+Pilates at dawn, dancing after dark. I have a weakness for a crooked smile.	Pilates al amanecer, baile al anochecer. Tengo debilidad por las sonrisas torcidas.
+Salt in my hair, sand in the car. Want to stay out past sunset?	Sal en el pelo, arena en el coche. ¿Nos quedamos hasta después del atardecer?
+I can get us into the pool party.	Puedo colarnos en la fiesta de la piscina.
+One more birthday party and I'm going to scream. Take me for a drive.	Un cumpleaños más y me pongo a gritar. Llévame a dar una vuelta.
+I came for the music. I'm staying for a chance to meet you.	Vine por la música. Me quedo por la posibilidad de conocerte.
+Portuguese (Brazil)	Portugués (Brasil)
+Keyboard & Mouse Keybinds	Controles de teclado y ratón
+CONTROLLER KEYBINDS	CONTROLES DEL MANDO
+KEYBINDS	CONTROLES
+Spend Time	Pasar tiempo
+Send Home	Enviar a casa
+Send Vice City Date Home	Enviar a casa a la cita de Vice City
+Send Club Date Home	Enviar a casa a la cita del club
+Spend Time With Vice City Date	Pasar tiempo con la cita de Vice City
+Spend Time With Club Date	Pasar tiempo con la cita del club
+Vice City Date is heading home. Hit him up again anytime.	Tu cita de Vice City se va a casa. Escríbele cuando quieras.
+Vice City Date is heading home. Hit her up again anytime.	Tu cita de Vice City se va a casa. Escríbele cuando quieras.
+Club Date is heading home. Hit him up again anytime.	Tu cita del club se va a casa. Escríbele cuando quieras.
+Club Date is heading home. Hit her up again anytime.	Tu cita del club se va a casa. Escríbele cuando quieras.
+You left Vice City Date behind.	Dejaste atrás a tu cita de Vice City.
+You left Club Date behind.	Dejaste atrás a tu cita del club.
+VICE CITY DATE	CITA DE VICE CITY
+CLUB DATE	CITA DEL CLUB
+Quick Start	Inicio rápido
+Send	Enviar
+Reply	Responder
+Settings	Ajustes
+Rename	Renombrar
+Phone	Teléfono
+Phone Apps	Apps del teléfono
+New Message	Mensaje nuevo
+Incoming Message	Mensaje recibido
+Message	Mensaje
+Match	Coincidencia
+Last song of the night is always mine. Tell me what you want to hear.	La última canción de la noche siempre es mía. Dime qué quieres escuchar.
+You can call me Mona. If you pick the music, I get to pick the next song.	Puedes llamarme Mona. Si tú eliges la música, yo elijo la siguiente canción.
+I'm off the floor early tonight. Want to steal me away from the club?	Hoy salgo temprano de la pista. ¿Me robas del club?
+The heels stay on until I hear a song worth dancing barefoot to.	Los tacones se quedan hasta que oiga una canción que merezca bailar descalza.
+I take requests. Especially if you ask me in Spanish.	Acepto peticiones. Sobre todo si me las haces en español.
+I have an hour free after my set and a playlist I've been saving.	Tengo una hora libre después de mi número y una lista que estaba guardando.
+I like a quiet room, a loud stereo and a woman who knows what she likes.	Me gusta una sala tranquila, un equipo a todo volumen y una mujer que sabe lo que quiere.
+Come get me after the last set. I'll bring the glitter.	Ven por mí después del último número. Yo llevo la purpurina.
+Downtown gets old fast. Let's have a little party of our own.	El centro cansa rápido. Hagamos nuestra propia fiestecita.
+I spot people all day. Tonight I want someone to catch me looking at her.	Me paso el día fijándome en la gente. Esta noche quiero que alguien me pille mirándola.
+I can get us into the pool party. I'd rather slip out the back with you.	Puedo colarnos en la fiesta de la piscina. Pero prefiero escaparme por detrás contigo.
+I spend all week on the water. Take me somewhere with a jukebox.	Paso toda la semana en el agua. Llévame a un sitio con rocola.
+My perfect date starts with iced coffee and ends with a missed alarm.	Mi cita perfecta empieza con café helado y termina con una alarma ignorada.
+I make a mean playlist. Let me have the aux for ten minutes.	Hago unas listas buenísimas. Déjame la música diez minutos.
+Race you to the corner. Loser buys the first round.	Te echo una carrera hasta la esquina. Quien pierda paga la primera ronda.
+I'll teach you the steps if you promise to lead the second dance.	Te enseño los pasos si prometes llevar tú el segundo baile.
+I can lift twice my weight and still get shy around pretty women.	Levanto el doble de mi peso y aún me pongo tímida con las mujeres guapas.
+My next class got canceled. You free for a little trouble?	Cancelaron mi próxima clase. ¿Tienes tiempo para un poco de lío?
+I'm always in front of a camera. Let's leave our phones in the car.	Siempre estoy delante de una cámara. Dejemos los teléfonos en el coche.
+Looking for a girl who will split fries with me after leg day.	Busco una chica que comparta papas fritas conmigo después del día de pierna.
+I'll trade you a salsa lesson for a ride along the coast.	Te cambio una clase de salsa por un paseo por la costa.
+I know a beach where you can still see the stars.	Conozco una playa donde aún se ven las estrellas.
+I set the pace at work. Tonight you pick the destination.	En el trabajo marco yo el ritmo. Esta noche eliges tú el destino.
+Sneakers over heels. Thrift stores over malls. Late nights over brunch.	Zapatillas antes que tacones. Tiendas de segunda mano antes que centros comerciales. Trasnochar antes que el brunch.
+I collect old records and terrible jokes. Give me your worst one.	Colecciono discos viejos y chistes malísimos. Dame el peor que tengas.
+Tell me about the scar and I'll tell you about the tattoo.	Cuéntame lo de la cicatriz y te cuento lo del tatuaje.
+I spend all night making plans for other people. Surprise me.	Paso la noche haciendo planes para los demás. Sorpréndeme.
+The penthouse view is pretty. I'm hoping the company is prettier.	La vista del ático es bonita. Espero que la compañía lo sea más.
+Just wrapped a pool shoot. My hair is a mess and I feel fantastic.	Acabo de terminar una sesión en la piscina. Tengo el pelo hecho un desastre y me siento fantástica.
+Off the clock. I'll make us something cold if you find the lime.	Fuera de servicio. Preparo algo frío si encuentras la lima.
+Everyone knows me up on the roof. Let's go somewhere nobody does.	En la azotea me conoce todo el mundo. Vamos a un sitio donde no nos conozca nadie.
+My last track is playing. Come find me before the lights come on.	Suena mi último tema. Ven a buscarme antes de que enciendan las luces.
+I can tie six kinds of knots. Still can't tie a decent bikini bow.	Sé hacer seis tipos de nudos. Y sigo sin atar bien el lazo de un bikini.
+I saved the best cabana for two. Or we could get out of here.	Guardé la mejor cabaña para dos. O podríamos irnos de aquí.
+I design swimwear. Somehow I still borrow all my girlfriends' clothes.	Diseño trajes de baño. No sé cómo, pero sigo tomando prestada la ropa de mis amigas.
+I can open champagne with a sword. Let's start with a soda.	Sé abrir champán con una espada. Empecemos por un refresco.
+I know a little place by the water that stays open until dawn.	Conozco un lugar junto al agua que abre hasta el amanecer.
+No stage tonight. Just me, a change of shoes and a girl I like.	Esta noche no hay escenario. Solo yo, otros zapatos y una chica que me gusta.
+I make a living turning heads. I like it when someone turns mine.	Vivo de hacer girar cabezas. Me gusta cuando alguien hace girar la mía.
+My shift just ended. Tell me you're still up.	Acabo de salir del turno. Dime que sigues despierta.
+I don't do small talk. What's the wildest thing you've done this week?	No me van las charlas vacías. ¿Qué es lo más loco que has hecho esta semana?
+I can fix your eyeliner in a moving car. Tested that one last night.	Puedo arreglarte el delineado en un coche en marcha. Lo comprobé anoche.
+I know the people at the door. We can skip the line or the whole club.	Conozco a los de la puerta. Podemos saltarnos la fila o el club entero.
+Text me anytime you want some company ;)	Escríbeme cuando quieras compañía ;)
+Hell yes. Come pick me up ;)	Claro que sí. Ven a recogerme ;)
+Hey Jason, thanks again for fixing my sink. Text me anytime you want some company ;)	Hola Jason, gracias otra vez por arreglar mi fregadero. Escríbeme cuando quieras compañía ;)
+Want to come over to my place?	¿Quieres venir a mi casa?
+Hell yes. Come pick me up, or I'll head right over ;)	Claro que sí. Ven a recogerme, o voy yo directo ;)
+Mandy is typing...	Mandy está escribiendo...
+Still down to come over?	¿Sigues con ganas de venir?
+Strangers	Desconocidas
+INVITED GUESTS	INVITADOS
+Pair	Pareja
+Trio	Trío
+Not Now	Ahora no
+Walk Away	Irse
+Never Mind	Olvídalo
+She catches your eye. How do you play it?	Ella te llama la atención. ¿Qué haces?
+Smooth Flirt (Safer)	Coqueteo suave (más seguro)
+Bold Invite Home (Riskier)	Invitar a casa sin rodeos (más arriesgado)
+Clock In (Keep Current Outfit)	Empezar turno (con la ropa actual)
+Text to Book	Escribir para reservar
+Invite for Free	Invitar gratis
+I'd love to. Let's meet up.	Me encantaría. Veámonos.
+Give me a few minutes. See you at yours!	Dame unos minutos. ¡Nos vemos en tu casa!
+Want to hang out again?	¿Quieres que nos veamos otra vez?
+Sounds good. Let's book tonight.	Suena bien. Reservemos para esta noche.
+Perfect. I'm on my way to your place.	Perfecto. Voy de camino a tu casa.
+Book again	Reservar de nuevo
+Fappages > Vice City > Men	Fappages > Vice City > Hombres
+Pester > Matches	Pester > Coincidencias
+All-white fit, thigh-high boots, and Vice Beach nightlife. Swipe right if you know how to treat a queen.	Conjunto todo blanco, botas altas y la noche de Vice Beach. Desliza a la derecha si sabes tratar a una reina.
+Crimson thigh-high boots, fishnets, and zero chill. Message me if you can keep up past 3 AM.	Botas altas carmesí, medias de red y cero calma. Escríbeme si aguantas el ritmo después de las 3.
+Crosstown boxer with heavy hands and a soft spot for Latina trouble. Let's skip the small talk.	Boxeador de Crosstown con manos pesadas y debilidad por las latinas peligrosas. Dejemos la charla.
+Endless stamina and always down for spontaneous nights. Message me first ;)	Resistencia infinita y siempre con ganas de noches espontáneas. Escríbeme tú primero ;)
+Fiery orange waves, loud music, and zero filter. Come scoop me from Crosstown and let's get wild.	Melena naranja fuego, música alta y cero filtros. Ven por mí a Crosstown y hagamos locuras.
+High cadence, loud playlists, and zero patience for boring guys. Swipe right if you like a girl with attitude.	Ritmo alto, listas a todo volumen y cero paciencia con los aburridos. Desliza a la derecha si te gustan las chicas con carácter.
+I pour stiff drinks and I don't miss. Swipe right if you want to get spoiled tonight.	Sirvo copas fuertes y nunca fallo. Desliza a la derecha si quieres que te mimen esta noche.
+Long braids, fitted denim, and zero drama. Let's ditch the loud bass at The Vault and go somewhere quieter.	Trenzas largas, vaqueros ajustados y cero drama. Dejemos los bajos de The Vault y vamos a un sitio más tranquilo.
+Morning waves, sunset drinks, and late-night company. Swipe right if you don't mind saltwater and strong hands.	Olas por la mañana, copas al atardecer y compañía hasta tarde. Desliza a la derecha si no te molestan el agua salada y las manos fuertes.
+Pink hair, ocean breeze, and ridiculous flexibility. Looking for someone spontaneous tonight.	Pelo rosa, brisa marina y una flexibilidad ridícula. Busco a alguien espontáneo esta noche.
+Running guest lists at the Rico Huxley all day, looking for a Vice City guy worth sneaking off shift for.	Todo el día con las listas de invitados del Rico Huxley, buscando a un chico de Vice City por el que valga la pena escaparse del turno.
+Spinning house sets by the infinity pool all afternoon. Looking for a handsome distraction after my set.	Toda la tarde pinchando house junto a la piscina infinita. Busco una distracción guapa después de mi sesión.
+Styled a pool shoot all morning and now I'm bored. Come rescue me from these tourists and take me home.	Toda la mañana con el estilismo de una sesión en la piscina y ahora me aburro. Rescátame de estos turistas y llévame a casa.
+Sun-tanned, laid-back, and off shift at sundown. Looking for a fiery Vice City local to show me around.	Bronceado, tranquilo y libre al atardecer. Busco a una chica fogosa de Vice City que me enseñe la ciudad.
+Sun, adrenaline, and zero strings attached. Tell me where to meet and I'm there.	Sol, adrenalina y sin compromisos. Dime dónde nos vemos y allí estaré.
+Tattoos, heavy lifts, and late-night drives through Vice City. Come see if you can out-lift me.	Tatuajes, pesas y paseos nocturnos por Vice City. Ven a ver si levantas más que yo.
+Work hard, lift heavy, play harder. Let's grab a drink or head straight back to your place.	Trabajo duro, entreno duro y me divierto más. Tomemos algo o vamos directo a tu casa.
+Fitness Coach  |  Ajax Gym (Vice Beach)	Coach de fitness  |  Ajax Gym (Vice Beach)
+Pilates & Glute Coach  |  Venus Fitness	Coach de pilates y glúteos  |  Venus Fitness
+Personal Trainer  |  Zenith Gym	Entrenadora personal  |  Zenith Gym
+Swimwear Model  |  Ocean Beach	Modelo de baño  |  Ocean Beach
+Poolside Promoter  |  Vice Beach	Promotora de piscina  |  Vice Beach
+Yacht Hostess  |  Vice Marina	Azafata de yates  |  Vice Marina
+Yoga & Wellness  |  Venus Fitness	Yoga y bienestar  |  Venus Fitness
+Spin Instructor  |  Zenith Gym	Instructora de spinning  |  Zenith Gym
+Cross-Training  |  Dynamix Fitness	Cross-training  |  Dynamix Fitness
+Dance Cardio  |  Dynamix Fitness	Cardio con baile  |  Dynamix Fitness
+Strength Coach  |  Zenith Gym	Coach de fuerza  |  Zenith Gym
+HIIT Trainer  |  Ajax Gym (Vice Beach)	Entrenadora HIIT  |  Ajax Gym (Vice Beach)
+Athletic Model  |  Venus Fitness	Modelo atlética  |  Venus Fitness
+Leg-Day Regular  |  Ajax Gym (Vice Beach)	Fiel al día de pierna  |  Ajax Gym (Vice Beach)
+Zumba & Sculpt  |  Venus Fitness	Zumba y tonificación  |  Venus Fitness
+Beach Yoga  |  Ocean Beach	Yoga en la playa  |  Ocean Beach
+Bootcamp Coach  |  Dynamix Fitness	Coach de bootcamp  |  Dynamix Fitness
+Streetwear & Fitness  |  Ajax Gym	Moda urbana y fitness  |  Ajax Gym
+Powerlifting  |  Dynamix Fitness	Powerlifting  |  Dynamix Fitness
+Physio & Pilates  |  Zenith Gym	Fisio y pilates  |  Zenith Gym
+VIP Coordinator  |  Rico Huxley Hotel	Coordinadora VIP  |  Rico Huxley Hotel
+VIP Hostess  |  Rico Huxley Penthouse	Azafata VIP  |  Rico Huxley Penthouse
+Poolside Model  |  Rico Huxley	Modelo de piscina  |  Rico Huxley
+Cabana Bartender  |  Rico Huxley	Camarera de cabañas  |  Rico Huxley
+Rooftop Promoter  |  Rico Huxley	Promotora de azotea  |  Rico Huxley
+Dayclub DJ  |  Rico Huxley Pool	DJ de día  |  Rico Huxley Pool
+Yacht Crew  |  Rico Huxley Marina	Tripulación de yate  |  Rico Huxley Marina
+VIP Bottle Host  |  Rico Huxley	Anfitriona de botellas VIP  |  Rico Huxley
+Swimwear Stylist  |  Rico Huxley	Estilista de baño  |  Rico Huxley
+Poolside Hostess  |  Rico Huxley	Azafata de piscina  |  Rico Huxley
+Charter Hostess  |  Rico Huxley	Azafata de chárter  |  Rico Huxley
+Luxury Concierge  |  Rico Huxley	Conserje de lujo  |  Rico Huxley
+Influencer  |  Rico Huxley Rooftop	Influencer  |  Rico Huxley Rooftop
+Event Producer  |  Rico Huxley	Productora de eventos  |  Rico Huxley
+VIP Host  |  The Vault	Anfitriona VIP  |  The Vault
+Bottle Service  |  Doigt d'Or (VYB)	Servicio de botellas  |  Doigt d'Or (VYB)
+VIP Concierge  |  Shore Club	Conserje VIP  |  Shore Club
+VIP Dancer  |  Delights Cabaret	Bailarina VIP  |  Delights Cabaret
+VIP Entertainer  |  Delights Cabaret	Artista VIP  |  Delights Cabaret
+VIP Hostess  |  Jack of Hearts	Azafata VIP  |  Jack of Hearts
+Late-Night Host  |  The Vault	Anfitriona nocturna  |  The Vault
+Nightlife Stylist  |  NINE1NINE	Estilista nocturna  |  NINE1NINE
+Club Promoter  |  Shore Club	Promotora de clubes  |  Shore Club
+VIP Party Girl  |  Jack of Hearts	Chica de fiesta VIP  |  Jack of Hearts
+VIP Dancer  |  Jack of Hearts	Bailarina VIP  |  Jack of Hearts
+Go-Go Dancer  |  Doigt d'Or (VYB)	Go-gó  |  Doigt d'Or (VYB)
+VIP Bottle Girl  |  Doigt d'Or (VYB)	Chica de botellas VIP  |  Doigt d'Or (VYB)
+Lounge Hostess  |  Doigt d'Or (VYB)	Azafata del lounge  |  Doigt d'Or (VYB)
+Surf Instructor  |  Ocean Beach	Instructor de surf  |  Ocean Beach
+Personal Trainer  |  Ajax Gym	Entrenador personal  |  Ajax Gym
+Lifeguard  |  South Beach	Socorrista  |  South Beach
+Boxing Coach  |  Dynamix Fitness	Entrenador de boxeo  |  Dynamix Fitness
+Music Producer  |  Downtown	Productor musical  |  Downtown
+Yacht Captain  |  Vice Beach	Capitán de yate  |  Vice Beach
+Jet Ski Guide  |  South Beach	Guía de motos de agua  |  South Beach
+Club Promoter  |  Vice Beach	Promotor de clubes  |  Vice Beach
+Bartender  |  Crosstown	Barman  |  Crosstown
+Model & Photographer  |  Ocean Beach	Modelo y fotógrafo  |  Ocean Beach
+Architect  |  Downtown	Arquitecto  |  Downtown
+Pro Wakeboarder  |  Vice Beach	Wakeboarder profesional  |  Vice Beach
+Naked	Sin ropa
+Naked [Equipped]	Sin ropa [Equipado]
+Keep Dancing	Seguir bailando
+Wave Him Off	Decirle que no
+Pause My Listing (Offline)	Pausar mi anuncio (desconectado)
+MATEO (31) - PRIVATE POLE SHOW AT YOUR APT (+$250 + TIPS)	MATEO (31) - SHOW PRIVADO DE BARRA EN TU APARTAMENTO (+$250 + PROPINAS)
+MATEO (31) — PRIVATE POLE SHOW AT YOUR APT (+$250 + TIPS)	MATEO (31) - SHOW PRIVADO DE BARRA EN TU APARTAMENTO (+$250 + PROPINAS)
+Blonde waves, sheer dresses, and late-night Vice City drives. Skip the dinner reservation and come get me.	Melena rubia, vestidos transparentes y paseos nocturnos por Vice City. Olvida la reserva para cenar y ven por mí.
+Curly crown, pearl choker, and serious curves. Swipe right if you can keep up with a real Vice City baddie.	Corona de rizos, gargantilla de perlas y curvas de verdad. Desliza a la derecha si aguantas a una auténtica chica de Vice City.
+Gold jewelry, sun-kissed melanin, and white bikinis. Looking for a confident guy who doesn't waste time.	Joyas de oro, piel besada por el sol y bikinis blancos. Busco a un chico seguro que no pierda el tiempo.
+Great with my hands and even better company after hours. Swipe right if you need some tension relieved.	Buena con las manos y aún mejor compañía fuera de horario. Desliza a la derecha si necesitas aliviar tensiones.
+Heavy squats, thick hips, and sweet smile. Looking for a real one who loves curves and late nights.	Sentadillas pesadas, caderas anchas y sonrisa dulce. Busco a alguien auténtico que adore las curvas y trasnochar.
+In Vice City for the week and looking for a gorgeous woman to keep me busy.	En Vice City por una semana y buscando a una mujer preciosa que me mantenga ocupado.
+Late studio nights, fast cars, and zero drama. Swipe right if you want a real man who knows how to please you.	Noches de estudio, coches rápidos y cero drama. Desliza a la derecha si quieres a un hombre de verdad que sepa complacerte.
+Leopard print, full curves, and Vice City nightlife energy. Looking for a real man who appreciates thickness.	Estampado de leopardo, curvas y energía de la noche de Vice City. Busco a un hombre de verdad que las aprecie.
+Loud bass, stacked curves, and VIP tables in Crosstown. Swipe right if you can handle real Vice City energy.	Bajos fuertes, curvas y mesas VIP en Crosstown. Desliza a la derecha si aguantas la auténtica energía de Vice City.
+Never skip leg day. Looking for a strong Vice City guy who can spot my squats and keep up with my cardio after dark.	Nunca me salto el día de pierna. Busco a un chico fuerte de Vice City que me ayude con las sentadillas y siga mi cardio de noche.
+Off the boat early and looking for trouble. Curves, ink, and zero filter - message me if you can handle it.	Dejé el barco temprano y busco líos. Curvas, tinta y cero filtros: escríbeme si puedes con ello.
+Red curls, gold hoops, and zero chill. Down to ride around Vice City or go straight back to yours.	Rizos rojos, aros dorados y cero calma. Lista para dar vueltas por Vice City o ir directo a tu casa.
+Spent all day on the bay, now looking for somebody to spend the night with. Good vibes only.	Todo el día en la bahía y ahora busco con quién pasar la noche. Solo buena onda.
+Strawberry-blonde waves, neon cyan sets, and zero shyness. Swipe right if you want an unforgettable night.	Melena rubia fresa, conjuntos cian neón y cero timidez. Desliza a la derecha si quieres una noche inolvidable.
+Sun hat on the boat, troublemaker off the boat. Let's ditch the marina crowd and head back to yours.	Sombrero de sol en el barco, problemas fuera de él. Dejemos a la gente del puerto y vamos a tu casa.
+Sun visor on, inhibitions off. Looking for a strong Vice City local to take me out of this cabana tonight.	Visera puesta, inhibiciones fuera. Busco a un chico fuerte de Vice City que me saque de esta cabaña esta noche.
+Sun, saltwater, and terrible decisions in Vice City. Swipe right if you've got AC at your place and strong hands.	Sol, agua salada y pésimas decisiones en Vice City. Desliza a la derecha si tienes aire acondicionado y manos fuertes.
+Tan lines, white lace swimwear, and Vice City heat. Swipe right if you've got strong hands and a fast car.	Marcas de bronceado, bikini de encaje blanco y el calor de Vice City. Desliza a la derecha si tienes manos fuertes y un coche rápido.
+Thigh-high boots, champagne splits, and zero interest in boring small talk. Swipe right if you can keep up.	Botas altas, champán y cero interés en charlas aburridas. Desliza a la derecha si me sigues el ritmo.
+YOUR AD IS PAUSED - LUCIA'S INCALL LISTING (OFFLINE)	TU ANUNCIO ESTÁ EN PAUSA - LUCIA RECIBE EN CASA (DESCONECTADO)
+YOUR AD IS PAUSED — LUCIA'S INCALL LISTING (OFFLINE)	TU ANUNCIO ESTÁ EN PAUSA - LUCIA RECIBE EN CASA (DESCONECTADO)
+YOUR AD IS LIVE - LUCIA'S INCALL LISTING (STANDARD $250-$450)	TU ANUNCIO ESTÁ ACTIVO - LUCIA RECIBE EN CASA (ESTÁNDAR $250-$450)
+YOUR AD IS LIVE — LUCIA'S INCALL LISTING (STANDARD $250-$450)	TU ANUNCIO ESTÁ ACTIVO - LUCIA RECIBE EN CASA (ESTÁNDAR $250-$450)
+YOUR AD IS LIVE - LUCIA'S VIP INCALL LISTING ($400-$750)	TU ANUNCIO ESTÁ ACTIVO - LUCIA VIP RECIBE EN CASA ($400-$750)
+YOUR AD IS LIVE — LUCIA'S VIP INCALL LISTING ($400-$750)	TU ANUNCIO ESTÁ ACTIVO - LUCIA VIP RECIBE EN CASA ($400-$750)
+PAUSED  |  Incoming Alerts Off  |  Press A to Go Online	EN PAUSA  |  Avisos desactivados  |  Pulsa A para conectarte
+PAUSED | Incoming Alerts Off | Press A to Go Online	EN PAUSA | Avisos desactivados | Pulsa A para conectarte
+ONLINE (VIP RATES)  |  High-Roller Clients  |  Press A to Manage	EN LÍNEA (TARIFAS VIP)  |  Clientes de alto nivel  |  Pulsa A para gestionar
+MANAGE LISTING	GESTIONAR ANUNCIO
+Incoming Alerts Off	Avisos desactivados
+Press A to Go Online	Pulsa A para conectarte
+Press A to Manage	Pulsa A para gestionar
+VICE CITY FLIRT	COQUETEO EN VICE CITY
+CLUB FLIRT	COQUETEO EN EL CLUB
+She walks up to you with a smile. How do you respond?	Ella se acerca con una sonrisa. ¿Cómo respondes?
+Play It Smooth - Offer Her a Drink	Con calma — Ofrecerle una copa
+Be Bold - Invite Her Back to Yours	Sin rodeos — Invitarla a tu casa
+She catches your eye across the club floor. How do you make your move?	Ella te mira desde el otro lado del club. ¿Cómo das el paso?
+Smooth Line - Offer a Drink & Invite Her Out	Frase suave — Ofrecerle una copa e invitarla a salir
+Bold Move - Ask to Take Her Straight Home	Jugada atrevida — Proponerle ir directo a casa
+You catch her eye on the street. Shoot your shot:	Cruzas miradas con ella en la calle. Inténtalo:
+Smooth Compliment - Spit Game & Invite Her	Cumplido suave — Coquetear e invitarla
+Bold Move - Invite Her Straight Back to Yours	Jugada atrevida — Invitarla directo a tu casa
+He catches your eye across the club floor. How do you make your move?	Él te mira desde el otro lado del club. ¿Cómo das el paso?
+Smooth Line - Let Him Buy You a Drink & Invite Him Out	Frase suave — Dejar que te invite a una copa e invitarlo a salir
+Bold Move - Ask Him to Come Straight Home With You	Jugada atrevida — Proponerle ir directo a casa contigo
+You catch his eye on the street. Shoot your shot:	Cruzas miradas con él en la calle. Inténtalo:
+Smooth Compliment - Flirt a Little & Invite Him	Cumplido suave — Coquetear un poco e invitarlo
+Bold Move - Invite Him Straight Back to Yours	Jugada atrevida — Invitarlo directo a tu casa
+Smooth Compliment - Flirt a Little & Invite Him Over	Cumplido suave — Coquetear un poco e invitarlo a casa
+BOLD MOVE — INVITE HIM STRAIGHT BACK TO YOURS	JUGADA ATREVIDA — INVITARLO DIRECTO A TU CASA
+SMOOTH COMPLIMENT — FLIRT A LITTLE & INVITE HIM OVER	CUMPLIDO SUAVE — COQUETEAR UN POCO E INVITARLO A CASA
+native in-game breast size morph (gcbreasts).	Tamaño del pecho nativo del juego (gcbreasts).
+Breast Height / Perk	Altura del pecho
+Vertical breast lift & fullness (gcbreastheight).	Elevación vertical y volumen del pecho (gcbreastheight).
+Breast Spacing	Separación del pecho
+Horizontal breast spacing (gcbreastspacing).	Separación horizontal del pecho (gcbreastspacing).
+Breast Roundness	Redondez del pecho
+High-set round breast shape (gcplasticbreasts).	Forma redonda y alta del pecho (gcplasticbreasts).
+Breast Hyper Bone	Hueso del pecho (hiper)
+Butt Hyper Bone	Hueso de glúteos (hiper)
+Jason Dick Length	Longitud del pene de Jason
+Jason Dick Girth	Grosor del pene de Jason
+Jason Glans / Head Size	Tamaño del glande de Jason
+Jason Scrotum / Balls	Escroto de Jason
+Native pure-normal stretchmarks on hips/thighs, butt, or full body.	Estrías nativas en caderas y muslos, glúteos o todo el cuerpo.
+Live spring-damper breast and buttock physics strength during Custom .panim solo poses (0% = off, 100% = default, 200% = max).	Fuerza de la física de pechos y glúteos en las poses .panim individuales (0% = no, 100% = predeterminado, 200% = máximo).
+Intimacy Framework	Sistema Intimacy
+Pole Dance & Street Twerk (Lucia)	Barra y baile callejero (Lucia)
+Let Lucia/Mandy/Vicki dance on real stripper poles ([Y/E]) and twerk anywhere on foot (T / LB+D-Pad Down).	Permite que Lucia/Mandy/Vicki bailen en barras reales ([Y/E]) y hagan twerk en cualquier lugar a pie (T / LB + cruceta abajo).
+Street Escort Solicitation	Clientes en la calle
+When Lucia dances outdoors, a man on foot nearby can come over and offer to pay for a date. Nobody comes out of a vehicle.	Cuando Lucia baila al aire libre, un hombre que pase a pie puede acercarse y ofrecer pagarle una cita. Nadie baja de un vehículo.
+Strip Club Job (Lucia)	Trabajo en el club de striptease (Lucia)
+Strip Club VIP Happy Ending (Jason)	Final feliz VIP en el club (Jason)
+Choose whether Lucia's Fappages app lists her as an escort/dancer taking paying apartment incall clients (earn cash + 3D tips) or hires male escorts (pay cash).	Elige si la app Fappages de Lucia la anuncia como escort/bailarina que recibe clientes en su apartamento (gana dinero y propinas) o contrata acompañantes masculinos (paga).
+Show contextual intimacy prompts on apartment & safehouse beds, couches, chairs, tables, counters, and walls (turn OFF to keep only Spend Time, cars/outdoors, and native bed/couch/TV prompts).	Muestra avisos íntimos en camas, sofás, sillas, mesas, encimeras y paredes de apartamentos y refugios (desactívalo para dejar solo pasar tiempo, coches/exteriores y los avisos nativos de cama/sofá/TV).
+Auto Undress Actors	Desvestir automáticamente
+Automatically strip clothing layers defined by each stage, add Mandy's nude body pieces, and restore original outfits on exit.	Quita automáticamente las prendas que define cada etapa, añade las piezas del cuerpo de Mandy y restaura la ropa original al salir.
+Male Genital Rig Posing	Pose de los genitales masculinos
+Ejaculate & Climax Effects	Eyaculación y efectos de clímax
+Enable native ejaculation spurts, facial/pelvic aftermath drips, rhythmic shaft pulses, climax expressions, and peak moans (trigger mid-scene with C / LB+RS).	Activa los efectos nativos de eyaculación, los restos posteriores, las expresiones y los gemidos del clímax (se inicia en la escena con C / LB+RS).
+Ejaculate Intensity	Intensidad de la eyaculación
+Control climax burst volume & contraction pulse count (Subtle = 4 pulses, Standard = 5 pulses, Heavy = 6 pulses).	Controla el volumen y el número de pulsos del clímax (Sutil = 4 pulsos, Estándar = 5 pulsos, Fuerte = 6 pulsos).
+Auto-Climax Timer	Temporizador de clímax automático
+Trigger climax manually anytime (C / LB+RS) or also fire automatically every 30s / 60s during active scenes.	Inicia el clímax a mano cuando quieras (C / LB+RS) o también automáticamente cada 30s / 60s durante las escenas activas.
+End Scene After Climax	Terminar la escena tras el clímax
+When OFF (default), returns smoothly to the animation loop after cumming so you can keep going or switch stages. Turn ON to end the scene automatically after climax.	Desactivado (predeterminado): vuelve suavemente a la animación tras el clímax para seguir o cambiar de etapa. Activado: la escena termina automáticamente después.
+Breast Jiggle Strength	Rebote del pecho
+Real-time 3D spring-damper physics strength on female breast bones (0% = off, 100% = default, 200% = max).	Fuerza de la física 3D en tiempo real en los huesos del pecho femenino (0% = no, 100% = predeterminado, 200% = máximo).
+Real-time 3D spring-damper physics strength on female butt and pelvis bones (0% = off, 100% = default, 200% = max).	Fuerza de la física 3D en tiempo real en los huesos de glúteos y pelvis femeninos (0% = no, 100% = predeterminado, 200% = máximo).
+Drives L2/R2 adaptive trigger feedback during active Intimacy scenes on PlayStation DualSense controllers.	Controla los gatillos adaptativos L2/R2 durante las escenas de Intimacy en mandos PlayStation DualSense.
+Choose which drop-in animation pack from mods/intimacy/packs/ plays when a scene starts.	Elige qué paquete de animaciones de mods/intimacy/packs/ se usa al empezar una escena.
+Shows only keyboard & mouse binds or only controller binds. Does not change presets or intimacy-keys.ini.	Muestra solo los controles de teclado y ratón o solo los del mando. No cambia los preajustes ni intimacy-keys.ini.
+Switch all VISF keyboard & mouse binds at once (Default Full KB, TKL/60% without Numpad, VODKA-Safe without F7/F10, or Custom in intimacy-keys.ini / BBC Mod Manager).	Cambia a la vez todos los controles de teclado y ratón de VISF (Teclado completo, TKL/60% sin teclado numérico, compatible con VODKA sin F7/F10, o Personalizado en intimacy-keys.ini / BBC Mod Manager).
+Optional custom controller combo for 'Spend Time With Mandy / Escort' at a safehouse.	Botones opcionales para 'Pasar tiempo con Mandy / acompañante' en un refugio.
+Optional custom controller combo to Send Mandy / Escort Home anytime during a hangout.	Botones opcionales para enviar a casa a Mandy / acompañante en cualquier momento.
+Controller combo to quick-start or replay a scene near Mandy or an escort (saved in intimacy-keys.ini).	Botones para iniciar o repetir una escena cerca de Mandy o de un acompañante (se guarda en intimacy-keys.ini).
+Pad: Climax / Ejaculate	Mando: Clímax / eyaculación
+Controller combo to trigger ejaculation & climax effects mid-scene (default LB+RS, or RB+RS when swapped).	Botones que inician la eyaculación y los efectos de clímax en la escena (predeterminado LB+RS, o RB+RS si está invertido).
+Native keycap KB+M bind (e.g. Game Prompt F, E, Ctrl+E, Q+E) for 'Spend Time With Mandy / Escort' at a safehouse.	Tecla nativa (p. ej. aviso del juego F, E, Ctrl+E, Q+E) para 'Pasar tiempo con Mandy / acompañante' en un refugio.
+Native keycap KB+M bind (e.g. Game Prompt Space, Ctrl+R, Shift+R, Q+R) to Send Mandy / Escort Home.	Tecla nativa (p. ej. aviso del juego Espacio, Ctrl+R, Shift+R, Q+R) para enviar a casa a Mandy / acompañante.
+KB+M key, combo, or mouse button to quick-start or replay a scene near Mandy or an escort (saved in intimacy-keys.ini).	Tecla, combinación o botón del ratón para iniciar o repetir una escena cerca de Mandy o de un acompañante (se guarda en intimacy-keys.ini).
+KB+M key or combo to open the native Choice Dialog (saved in intimacy-keys.ini).	Tecla o combinación que abre la ventana nativa de elección (se guarda en intimacy-keys.ini).
+KB+M: Climax / Ejaculate	Teclado: Clímax / eyaculación
+KB+M key, combo, or mouse button to trigger ejaculation & climax effects mid-scene (default C).	Tecla, combinación o botón del ratón que inicia la eyaculación y los efectos de clímax en la escena (predeterminado C).
+KB+M: Erection Up	Teclado: Erección arriba
+KB+M key or combo to angle male genital pose upward during active scenes.	Tecla o combinación que sube el ángulo de la pose masculina durante las escenas activas.
+KB+M: Erection Down	Teclado: Erección abajo
+KB+M key or combo to angle male genital pose downward during active scenes.	Tecla o combinación que baja el ángulo de la pose masculina durante las escenas activas.
+Undress	Desvestir
+Butt	Glúteos
+Also Show in the Pause Menu	Mostrar también en el menú de pausa
+Keeps the Mod Settings entry in the game's own pause menu, besides this window (Home).	Mantiene la entrada Ajustes de mods en el menú de pausa del juego, además de esta ventana (Home).
+You	Tú
+Current body:	Cuerpo actual:
+Random Preset	Preajuste al azar
+Save New Preset	Guardar preajuste nuevo
+Preset Name	Nombre del preajuste
+Switch To	Cambiar a
+INTEREST 1 / 4	INTERÉS 1 / 4
+INTEREST 2 / 4	INTERÉS 2 / 4
+INTEREST 3 / 4	INTERÉS 3 / 4
+REJECTED	RECHAZO
+REJECTED AT THE CLUB	RECHAZO EN EL CLUB
+SHE'S INTERESTED	ELLA ESTÁ INTERESADA
+A woman is walking over to you...	Una mujer se acerca a ti...
+She's into you — she's leaving the club with you! Take her back to your place.	Le gustas: ¡se va del club contigo! Llévala a tu casa.
+Smooth work! She's following you out of the club — head to your car or crib.	¡Bien hecho! Te sigue fuera del club: ve a tu coche o a tu casa.
+You charmed her right off the floor — lead her outside and take her home.	La conquistaste en plena pista. Sácala del club y llévala a casa.
+Smooth rizz! She's coming with you — take her back to your place (or find a quiet car/wall).	¡Qué labia! Viene contigo: llévala a tu casa (o busca un coche o una pared tranquila).
+She's all yours — lead her to your car and head back to your crib.	Es toda tuya. Llévala a tu coche y vuelve a casa.
+Clean pickup! She's following you now — GPS set to your nearest safehouse.	¡Conquista limpia! Ya te sigue. GPS puesto en tu refugio más cercano.
+"Not tonight, honey. Save the lines for someone else."	"Esta noche no, cariño. Guarda las frases para otra."
+She rolls her eyes and waves you off across the club floor.	Pone los ojos en blanco y te despacha desde el otro lado de la pista.
+"Nice try, big guy. I'm not leaving the club with you."	"Buen intento, grandullón. No me voy del club contigo."
+Rejected! She laughs you off and turns back to the music.	¡Rechazo! Se ríe de ti y vuelve a la música.
+"Keep walking, pal. Not interested."	"Sigue caminando, amigo. No me interesa."
+She scoffs, shakes her head, and brushes right past you.	Resopla, niega con la cabeza y pasa de largo.
+"Seriously? Try that line on someone else."	"¿En serio? Prueba esa frase con otra."
+Curved! She waves you off and keeps moving down the block.	¡Ni caso! Te despacha con la mano y sigue por la calle.
+"Wow. Try that again, slower."	"Vaya. Prueba otra vez, más despacio."
+"Straight to that? You'll have to do better."	"¿Directo a eso? Tendrás que esforzarte más."
+"Cute. But it's not going to be that easy."	"Qué mono. Pero no va a ser tan fácil."
+"Hm. Not sold yet. What else you got?"	"Mm. Aún no me convences. ¿Qué más tienes?"
+"That line? Really? Okay, talk to me."	"¿Esa frase? ¿De verdad? Vale, háblame."
+She smiles. That landed.	Sonríe. Eso funcionó.
+She laughs. Keep going.	Se ríe. Sigue así.
+She steps a little closer.	Se acerca un poco más.
+She looks away. Wrong move.	Aparta la mirada. Mal movimiento.
+"Uh... okay." That didn't land.	"Eh... vale." Eso no funcionó.
+She checks her phone. You're losing her.	Mira el teléfono. La estás perdiendo.
+He's into you — he's leaving the club with you! Take him back to your place.	Le gustas: ¡se va del club contigo! Llévalo a tu casa.
+Smooth work! He's following you out of the club — head to your car or crib.	¡Bien hecho! Te sigue fuera del club: ve a tu coche o a tu casa.
+You had him from the first look — lead him outside and take him home.	Lo tuviste desde la primera mirada. Sácalo del club y llévalo a casa.
+Smooth rizz! He's coming with you — take him back to your place (or find a quiet car/wall).	¡Qué labia! Viene contigo: llévalo a tu casa (o busca un coche o una pared tranquila).
+He's all yours — lead him to your car and head back to your crib.	Es todo tuyo. Llévalo a tu coche y vuelve a casa.
+Clean pickup! He's following you now — GPS set to your nearest safehouse.	¡Conquista limpia! Ya te sigue. GPS puesto en tu refugio más cercano.
+"Not tonight, sweetheart. I'm here with my boys."	"Esta noche no, cariño. Vine con mis amigos."
+He shakes his head and turns back to the bar.	Niega con la cabeza y se vuelve hacia la barra.
+"Nice try, mami. I'm not leaving the club with you."	"Buen intento, mami. No me voy del club contigo."
+Rejected! He laughs it off and goes back to the music.	¡Rechazo! Se lo toma a risa y vuelve a la música.
+"Keep walking, lady. Not interested."	"Siga caminando, señora. No me interesa."
+He scoffs, shakes his head, and brushes right past you.	Resopla, niega con la cabeza y pasa de largo.
+"Seriously? Try that on someone else."	"¿En serio? Prueba eso con otro."
+Curved! He waves you off and keeps moving down the block.	¡Ni caso! Te despacha con la mano y sigue por la calle.
+"Damn. Slow down, I don't even know your name."	"Uf. Más despacio, ni siquiera sé tu nombre."
+"Straight to that? Buy me a drink first."	"¿Directo a eso? Invítame primero a una copa."
+"Okay, I'm listening. Not sold yet."	"Vale, te escucho. Aún no me convences."
+"Hm. That's it? What else you got?"	"Mm. ¿Eso es todo? ¿Qué más tienes?"
+"That line? Really? Alright, talk to me."	"¿Esa frase? ¿De verdad? Bueno, háblame."
+He grins. That landed.	Sonríe de lado. Eso funcionó.
+He laughs. Keep going.	Se ríe. Sigue así.
+He steps a little closer.	Se acerca un poco más.
+He looks away. Wrong move.	Aparta la mirada. Mal movimiento.
+He checks his phone. You're losing him.	Mira el teléfono. Lo estás perdiendo.
+"Let me guess, you say that to every girl out here."	"A ver si adivino: se lo dices a todas."
+"Only the ones who'd call me out on it."	"Solo a las que me lo echarían en cara."
+"Yeah, and it usually works."	"Sí, y suele funcionar."
+"I've had a really long day. I'm not in the mood for games."	"He tenido un día larguísimo. No estoy para juegos."
+"Fair. Want to tell me about it?"	"Es justo. ¿Quieres contármelo?"
+"Come on, smile a little."	"Vamos, sonríe un poco."
+"So what do you even do?" She sounds actually curious.	"¿Y tú a qué te dedicas?" Suena realmente curiosa.
+"Odd jobs. Nothing I'd brag about."	"Trabajillos. Nada de lo que presumir."
+"I'm kind of a big deal around here."	"Por aquí soy alguien importante."
+"Okay, make me laugh. You've got one shot."	"Vale, hazme reír. Tienes una oportunidad."
+"I practiced this in the mirror. It went better there."	"Lo practiqué frente al espejo. Allí salió mejor."
+"I'm not really the funny type."	"No soy de los graciosos."
+She looks you up and down. "You always dress like that?"	Te mira de arriba abajo. "¿Siempre te vistes así?"
+"This is me making an effort."	"Este soy yo esforzándome."
+"You're one to talk."	"Mira quién habla."
+"My friends are waiting for me, you know."	"Mis amigas me están esperando, ¿sabes?"
+"Then I'll be quick. One minute, and you decide."	"Entonces seré breve. Un minuto y tú decides."
+"Forget them, they can wait."	"Olvídalas, que esperen."
+"My ex had that same confidence. Didn't end well."	"Mi ex tenía esa misma seguridad. No acabó bien."
+"Then let's go slow. No pressure."	"Entonces vamos despacio. Sin presión."
+"Sounds like he couldn't handle you."	"Parece que no pudo contigo."
+"I just moved here. I barely know the city."	"Acabo de mudarme. Apenas conozco la ciudad."
+"What made you pick Vice City?"	"¿Por qué elegiste Vice City?"
+"It's easy. Just stick with me."	"Es fácil. Quédate conmigo."
+She tries not to smile. "You don't give up, do you?"	Intenta no sonreír. "No te rindes, ¿eh?"
+"Say the word and I'm gone. But you're smiling."	"Dilo y me voy. Pero estás sonriendo."
+"Never. I always get what I want."	"Nunca. Siempre consigo lo que quiero."
+"I like people who do crazy stuff. You look kind of safe."	"Me gusta la gente que hace locuras. Tú pareces muy formal."
+"Give me a day and I'll ruin that opinion."	"Dame un día y te cambio esa opinión."
+"Safe is good. I'm in bed by ten."	"Ser formal está bien. A las diez estoy en la cama."
+"I hate when guys only talk about themselves."	"Odio que los hombres solo hablen de sí mismos."
+"Then your turn. What are you into?"	"Entonces te toca. ¿Qué te gusta?"
+"Same. Like this one time, I..."	"Igual que yo. Una vez, yo..."
+"You seem nervous." She says it kindly.	"Pareces nervioso." Lo dice con dulzura.
+"A little. You're kind of intimidating."	"Un poco. Intimidas bastante."
+"Me? Nervous? Please."	"¿Yo? ¿Nervioso? Por favor."
+"Women like you don't just walk up to guys like me. What's the catch?"	"Las mujeres como tú no se acercan a tipos como yo. ¿Dónde está el truco?"
+"No catch. I liked what I saw."	"No hay truco. Me gustó lo que vi."
+"Maybe I need a driver. Kidding. Mostly."	"Quizá necesito un chófer. Es broma. Casi."
+"Long shift. I'm dead on my feet."	"Turno largo. No me tengo en pie."
+"Then sit with me a minute. Tell me about it."	"Entonces siéntate conmigo un minuto. Cuéntame."
+"Wake up, papi. I'm right here."	"Despierta, papi. Estoy aquí mismo."
+"So what do you do?" He sounds actually curious.	"¿Y tú a qué te dedicas?" Suena realmente curioso.
+"A little of this, a little of that. Nothing I'd put on a resume."	"Un poco de esto, un poco de aquello. Nada para el currículum."
+"Way more than you could handle."	"Mucho más de lo que podrías aguantar."
+"Go on then. Impress me."	"Adelante. Impresióname."
+"I don't do impressions. I do the real thing."	"No hago imitaciones. Yo soy la auténtica."
+"I shouldn't have to. Look at me."	"No debería hacer falta. Mírame."
+He looks you up and down. "You always this direct?"	Te mira de arriba abajo. "¿Siempre eres tan directa?"
+"Only when it's worth it."	"Solo cuando vale la pena."
+"Only with guys who look desperate."	"Solo con los que parecen desesperados."
+"My boys are waiting on me, you know."	"Mis amigos me están esperando, ¿sabes?"
+"Then I'll be quick. One drink, and you decide."	"Entonces seré breve. Una copa y tú decides."
+"Ditch them. They'll live."	"Déjalos. Sobrevivirán."
+"Last girl who talked to me like this stole my car."	"La última que me habló así me robó el coche."
+"Keep your keys. I've got my own ride."	"Quédate tus llaves. Tengo mi propio coche."
+"Sounds like you deserved it."	"Parece que te lo merecías."
+"I'm not from around here. This city's a lot."	"No soy de por aquí. Esta ciudad es demasiado."
+"Where are you from? What brought you down here?"	"¿De dónde eres? ¿Qué te trajo hasta aquí?"
+"Stick with me and you'll be fine."	"Quédate conmigo y te irá bien."
+He can't hide the grin. "You're not gonna let this go, huh?"	No puede ocultar la sonrisa. "No lo vas a dejar, ¿verdad?"
+"Tell me to walk and I'm gone. But you're smiling."	"Dime que me vaya y me voy. Pero estás sonriendo."
+"Nope. I always get what I want."	"No. Siempre consigo lo que quiero."
+"I like a girl with a little danger in her. You seem sweet."	"Me gustan las chicas con algo de peligro. Tú pareces dulce."
+"Sweet? Give me one night to fix that."	"¿Dulce? Dame una noche para arreglar eso."
+"Sweet's good. I'm in bed by ten."	"Ser dulce está bien. A las diez estoy en la cama."
+"Most girls in here just want someone to pay their tab."	"La mayoría aquí solo quiere que les paguen la cuenta."
+"First round's on me, then."	"Entonces la primera ronda la pago yo."
+"Smart girls. What are you drinking?"	"Chicas listas. ¿Qué estás tomando?"
+"You seem nervous." He says it kindly.	"Pareces nerviosa." Lo dice con dulzura.
+Lucia plays as	Lucia juega como
+Lucia (herself)	Lucia (ella misma)
+Play as this character: their face, body and hair, with the lead's own moves, phone and missions. They wear the lead's clothes from the wardrobe and shops; Undress takes them off.	Juega como este personaje: su rostro, cuerpo y pelo, con los movimientos, el teléfono y las misiones de la protagonista. Lleva la ropa de la protagonista del armario y las tiendas; Desvestir se la quita.
+NSFW ACTS	ACTOS NSFW
+Do you really want to start NSFW acts with the marked person?	¿Seguro que quieres empezar actos NSFW con la persona marcada?
+Yes, start	Sí, empezar
+The scene begins right here	La escena empieza aquí mismo
+No, go back	No, volver
+Nothing happens	No pasa nada
+Credits	Créditos
+TOJI and Velvet	TOJI y Velvet
+Velvet Start Key	Tecla de inicio de Velvet
+If OStimGTA uses F8 for its menu, the start key of Velvet becomes F11. Both can be changed.	Si OStimGTA usa F8 para su menú, la tecla de inicio de Velvet pasa a ser F11. Ambas se pueden cambiar.
+Velvet rests while OStimGTA has its menu open or plays a scene, and goes on afterwards.	Velvet descansa mientras OStimGTA tiene su menú abierto o muestra una escena, y sigue después.
+BBC Mods, Intimacy (VISF) and BBCVIHook, with Bd105 and contributors: what TOJI and Velvet are built on. GPL-3.0.	BBC Mods, Intimacy (VISF) y BBCVIHook, con Bd105 y colaboradores: la base de TOJI y Velvet. GPL-3.0.
+Carries on the BBC mods with ideas of their own, integrations and new fixes.	Continúa los mods BBC con ideas propias, integraciones y nuevas correcciones.
+TrueKeys: weapon and radio by mouse wheel, and the mouse in the pause menu. GPL-3.0.	TrueKeys: arma y radio con la rueda del ratón, y el ratón en el menú de pausa. GPL-3.0.
+Persistent Makeup: the makeup that stays on. MIT.	Persistent Makeup: el maquillaje que no se va. MIT.
+OStimGTA, a mod of its own that Velvet works side by side with. It is not part of TOJI. GPL-3.0.	OStimGTA, un mod aparte con el que Velvet funciona en paralelo. No forma parte de TOJI. GPL-3.0.
+Change the position	Cambiar la posición
+Change the animation set	Cambiar el grupo de animaciones
+Slower or faster	Más lento o más rápido
+Change the camera	Cambiar la cámara
+Change the clothes	Cambiar la ropa
+Climax	Clímax
+Hold to move the scene	Mantén para mover la escena
+End the scene	Terminar la escena
+Hide or show this panel	Ocultar o mostrar este panel
+Partial	Parcial
+Original Outfits	Ropa original
+Top Off	Sin parte de arriba
+Completely Nude	Totalmente sin ropa
+Game Camera	Cámara del juego
+Scene Free Orbit	Órbita libre de la escena
+Ending scene...	Terminando la escena...
+Scene position reset	Posición de la escena restablecida
+Actor position reset	Posición del actor restablecida
+Scene Panel	Panel de la escena
+Shows a panel during a scene with what is going on and what each key does. The quick start key (F8) hides and shows it.	Muestra durante la escena un panel con lo que ocurre y lo que hace cada tecla. La tecla de inicio rápido (F8) lo oculta y lo muestra.
+Only Scene Keys During a Scene	Solo teclas de escena durante una escena
+During a scene the keyboard and the controller do nothing but what the scene panel says. Home still opens this menu.	Durante una escena, el teclado y el mando solo hacen lo que dice el panel de la escena. Home sigue abriendo este menú.
+Fixes	Correcciones
+Compatibility	Compatibilidad
+Menu Color	Color del menú
+The color of this menu, of the flirt and scene panels and of OBody.	El color de este menú, de los paneles de coqueteo y de escena, y de OBody.
+Radio by the Mouse Wheel (TrueKeys)	Radio con la rueda del ratón (TrueKeys)
+In a car the wheel changes the station. Tequila already has this. Turn it on only if that does not work for you.	En un coche, la rueda cambia la emisora. Tequila ya lo incluye. Actívalo solo si no te funciona.
+Weapon by the Mouse Wheel (TrueKeys)	Arma con la rueda del ratón (TrueKeys)
+On foot the wheel changes the weapon. Tequila already has this. Turn it on only if that does not work for you.	A pie, la rueda cambia el arma. Tequila ya lo incluye. Actívalo solo si no te funciona.
+Lucia's Makeup Stays	El maquillaje de Lucia se mantiene
+Her makeup no longer wears off with water, sweat or time, nor comes off in the shower or in bed. Persistent Makeup by Vausito.	Su maquillaje ya no se va con el agua, el sudor o el tiempo, ni en la ducha o la cama. Persistent Makeup de Vausito.
+Steadier Hair with DLSS (Experimental)	Pelo más estable con DLSS (experimental)
+For hair that flickers or breaks up with DLSS. Needs a restart of the game, and may leave trails behind sparks and smoke. FSR has no such setting: there, a higher quality mode helps most.	Para el pelo que parpadea o se rompe con DLSS. Requiere reiniciar el juego y puede dejar estelas tras chispas y humo. FSR no tiene este ajuste: ahí ayuda más un modo de mayor calidad.
+Click the Options of the Pause Menu with the Mouse (TrueKeys)	Usar las opciones del menú de pausa con el ratón (TrueKeys)
+Not available	No disponible
+Detected	Detectado
+Not installed	No instalado
+Compatible with TOJIHook.	Compatible con TOJIHook.
+Cinematic Close-Up	Primer plano cinematográfico
+Lucia POV	Vista de Lucia
+Climax (Oral / Facial)	Clímax (oral / facial)
+Climax (Internal)	Clímax (interno)
+In the game's own menu (Esc), point at an option and click it. The right button goes back.	En el menú del juego (Esc), apunta a una opción y haz clic. El botón derecho vuelve atrás.
+Restart the game	Reinicia el juego
+Not active	No activo
+HE'S INTERESTED	ÉL ESTÁ INTERESADO
+A guy noticed you and is walking over to talk.	Un chico se fijó en ti y viene a hablarte.
+STREET CLIENT	CLIENTE DE LA CALLE
+He walks up to you with an offer. Set your rate.	Se acerca con una oferta. Pon tu tarifa.
+The driver rolls down his window and asks what you're offering. Set your rate:	El conductor baja la ventanilla y pregunta qué ofreces. Pon tu tarifa:
+Session (Keep Outfit) - $200	Sesión (con ropa) - $200
+Session (Naked) - $350	Sesión (sin ropa) - $350
+Car Session (Keep Outfit) - $200	Sesión en el coche (con ropa) - $200
+Car Session (Naked) - $350	Sesión en el coche (sin ropa) - $350
+CLIENT READY	CLIENTE LISTO
+Press [Y/E] to negotiate, or [X/G] to wave him off.	Pulsa [Y/E] para negociar o [X/G] para decirle que no.
+Deal agreed ($200, Keep Outfit). He's following you - find a quiet spot!	Trato hecho ($200, con ropa). Te sigue: ¡busca un lugar tranquilo!
+Deal agreed ($350, Naked). He's following you - find a quiet spot!	Trato hecho ($350, sin ropa). Te sigue: ¡busca un lugar tranquilo!
+hold	mantener
+Move them	Moverlos
+Lower, raise, turn	Bajar, subir, girar
+Who moves, put back	Quién se mueve, volver a su sitio
+Angle	Ángulo
+Turn and zoom the camera	Girar y acercar la cámara
+You took too long to answer. The client is leaving.	Tardaste demasiado en responder. El cliente se va.
+Invite a patron to a ~COLOR_MISSION_SIDE~private dance~s~.	Invita a un cliente a un ~COLOR_MISSION_SIDE~baile privado~s~.
+Clock In at NINE1NINE	Empezar turno en NINE1NINE
+Clock In at Delights Cabaret	Empezar turno en Delights Cabaret
+Clock In at Jack of Hearts	Empezar turno en Jack of Hearts
+Clock In (Strip Club)	Empezar turno (club de striptease)
+Clock Out	Terminar turno
+Offer Private Dance	Ofrecer baile privado
+Perform on Stage Pole	Actuar en la barra del escenario
+Dance on Pole	Bailar en la barra
+Next Pole Move	Siguiente movimiento en la barra
+Strip Top	Quitarse la parte de arriba
+Strip Naked	Quitarse toda la ropa
+Put Outfit Back On	Volver a vestirse
+Next Dance Style	Siguiente estilo de baile
+Finish Show	Terminar el show
+Next Twerk Style	Siguiente estilo de twerk
+Stop Twerking	Dejar de hacer twerk
+Dance on Pole for Client	Bailar en la barra para el cliente
+Negotiate with Client	Negociar con el cliente
+Wave Client Off	Decirle que no al cliente
+Get In Passenger Seat	Subir al asiento del pasajero
+Tell Client to Park Here	Pedir al cliente que estacione aquí
+Truck Bed with Client	Caja de la camioneta con el cliente
+Backseat with Client	Asiento trasero con el cliente
+Front Seat with Client	Asiento delantero con el cliente
+Use Car Hood with Client	Usar el capó con el cliente
+Use Car Trunk with Client	Usar el maletero con el cliente
+Use Truck Bed with Client	Usar la caja de la camioneta con el cliente
+Use Car Side with Client	Usar el lateral del coche con el cliente
+Use Wall with Client	Usar la pared con el cliente
+Use Bed with Client	Usar la cama con el cliente
+Use Couch with Client	Usar el sofá con el cliente
+Use Chair with Client	Usar la silla con el cliente
+Use Table with Client	Usar la mesa con el cliente
+Use Counter with Client	Usar la encimera con el cliente
+Start with Client	Empezar con el cliente
+Cancel & Send Client Away	Cancelar y despedir al cliente
+Dance on Stage	Bailar en el escenario
+Return to Floor	Volver a la sala
+Start Cage Show	Empezar el show en la jaula
+Next Cage Dance	Siguiente baile en la jaula
+Leave Private Booth	Salir de la cabina privada
+Another Private Dance	Otro baile privado
+Next Lap Move	Siguiente movimiento
+VIP Happy Ending / Strip	Final feliz VIP / quitarse la ropa
+Finish Dance	Terminar el baile
+Finish Dance (Collect Cash)	Terminar el baile (cobrar)
+Finish Dance (+$150)	Terminar el baile (+$150)
+Strip Top (Topless)	Quitarse la parte de arriba (topless)
+Strip Completely Nude	Quitarse toda la ropa
+Restore Outfit	Recuperar la ropa
+Restore Stage Outfit	Recuperar la ropa de escenario
+Strip / Restore Outfit	Quitarse / recuperar la ropa
+Stop Dancing	Dejar de bailar
+Ready to clock in for your stripper shift? Choose your stage outfit:	¿Lista para empezar tu turno de stripper? Elige tu ropa de escenario:
+Clock In (Stage Lingerie)	Empezar turno (lencería de escenario)
+PRIVATE DANCE	BAILE PRIVADO
+Invite this patron to a VIP booth? Set your offer:	¿Invitar a este cliente a una cabina VIP? Pon tu oferta:
+Standard Lap Dance - $150	Baile privado estándar - $150
+VIP Happy Ending - $400	Final feliz VIP - $400
+VIP BOOTH	CABINA VIP
+Offer Happy Ending (+$250)	Ofrecer final feliz (+$250)
+Strip / Tease Layer	Quitarse una prenda / provocar
+SHIFT STARTED	TURNO INICIADO
+SHIFT COMPLETE	TURNO TERMINADO
+VIP PAYOUT	PAGO VIP
+VIP TEASE	PROVOCACIÓN VIP
+Top removed!	¡Fuera la parte de arriba!
+Fully nude!	¡Sin ropa!
+Outfit restored	Ropa recuperada
+Stage outfit restored	Ropa de escenario recuperada
+DANCE TIP	PROPINA POR BAILE
+POLE TIP	PROPINA EN LA BARRA
+STAGE TIP	PROPINA DEL ESCENARIO
+PRIVATE DANCE PAYOUT	PAGO DEL BAILE PRIVADO
+POLE SHOW PAYOUT	PAGO DEL SHOW DE BARRA
+LAP DANCE PAYOUT	PAGO DEL BAILE EN EL REGAZO
+LAP DANCE	BAILE EN EL REGAZO
+PRIVATE LAP DANCE	BAILE PRIVADO EN EL REGAZO
+DELIGHTS CAGE	JAULA DE DELIGHTS
+Could not find both cage performers.	No se encontró a las dos artistas de la jaula.
+PRIVATE VIP BOOTH	CABINA VIP PRIVADA
+BACK ON THE FLOOR	DE VUELTA EN LA SALA
+Returned to the main club floor.	Volviste a la sala principal del club.
+The client did not get into the booth. Invite somebody again.	El cliente no llegó a entrar en la cabina. Invita a otra persona.
+No private VIP booth seat found nearby right now.	Ahora mismo no hay ningún asiento de cabina VIP cerca.
+Work the ~COLOR_MISSION_SIDE~stage pole~s~ for tips or invite a patron to a ~COLOR_MISSION_SIDE~private dance~s~.	Trabaja en la ~COLOR_MISSION_SIDE~barra del escenario~s~ por propinas o invita a un cliente a un ~COLOR_MISSION_SIDE~baile privado~s~.
+Jump onto the ~COLOR_MISSION_SIDE~stage~s~ to work the pole for tips, or invite a patron to a ~COLOR_MISSION_SIDE~private dance~s~.	Sube al ~COLOR_MISSION_SIDE~escenario~s~ para bailar en la barra por propinas, o invita a un cliente a un ~COLOR_MISSION_SIDE~baile privado~s~.
+Perform on the ~COLOR_MISSION_SIDE~stage pole~s~ to hype the crowd and earn ~COLOR_MONEY~cash tips~s~.	Actúa en la ~COLOR_MISSION_SIDE~barra del escenario~s~ para animar al público y ganar ~COLOR_MONEY~propinas~s~.
+You're in the ~COLOR_MISSION_SIDE~private VIP booth~s~. Press [Y/E] to ~COLOR_MISSION_SIDE~leave the booth~s~ and return to the club floor.	Estás en la ~COLOR_MISSION_SIDE~cabina VIP privada~s~. Pulsa [Y/E] para ~COLOR_MISSION_SIDE~salir de la cabina~s~ y volver a la sala.
+Enjoy the ~COLOR_MISSION_SIDE~private lap dance~s~... or offer a ~COLOR_MONEY~VIP Happy Ending~s~.	Disfruta del ~COLOR_MISSION_SIDE~baile privado~s~... u ofrece un ~COLOR_MONEY~final feliz VIP~s~.
+Give your ~COLOR_MISSION_SIDE~client~s~ a private lap dance... or offer a ~COLOR_MONEY~VIP Happy Ending~s~.	Dale a tu ~COLOR_MISSION_SIDE~cliente~s~ un baile privado... u ofrece un ~COLOR_MONEY~final feliz VIP~s~.
+SHE'S IMPRESSED	ELLA ESTÁ IMPRESIONADA
+She's impressed - finish the dance for a special offer.	Está impresionada: termina el baile para una oferta especial.
+SHE'S OFFERING	ELLA TE OFRECE
+She's offering you a FREE VIP Happy Ending after those tips!	¡Te ofrece un final feliz VIP GRATIS después de esas propinas!
+VIP HAPPY ENDING	FINAL FELIZ VIP
+FREE VIP HAPPY ENDING	FINAL FELIZ VIP GRATIS
+Hold for Happy Ending (Free)	Mantén para el final feliz (gratis)
+Hold X (Xbox) or B (keyboard) to accept.	Mantén X (Xbox) o B (teclado) para aceptar.
+No safe return. Start a new dance from the main floor.	No hay un regreso seguro. Empieza un baile nuevo desde la sala principal.
+Could not start scene. No payment taken.	No se pudo iniciar la escena. No se cobró nada.
+FAPPAGES — MY ESCORT LISTING	FAPPAGES - MI ANUNCIO DE ESCORT
+FAPPAGES - MY ESCORT LISTING	FAPPAGES - MI ANUNCIO DE ESCORT
+Manage your Lucia incall listing on Fappages. Clients will message you for private apartment pole shows, couch lap dances, and full VIP sessions.	Gestiona el anuncio de Lucia en Fappages. Los clientes te escribirán para shows de barra privados en el apartamento, bailes en el sofá y sesiones VIP completas.
+Go Online — Standard Rates ($250-$450)	Conectarse - Tarifas estándar ($250-$450)
+Go Online - Standard Rates ($250-$450)	Conectarse - Tarifas estándar ($250-$450)
+Go Online — VIP Rates ($400-$750)	Conectarse - Tarifas VIP ($400-$750)
+Go Online - VIP Rates ($400-$750)	Conectarse - Tarifas VIP ($400-$750)
+APARTMENT CLIENT	CLIENTE EN EL APARTAMENTO
+Give Private Lap Dance (Bonus Show)	Hacer un baile privado (show extra)
+Private Twerk & Strip Show (+3D Tips)	Show privado de twerk y striptease (+propinas)
+Mandy opens the cigar box in the kitchen and leans in close. How do you want to spend time with her?	Mandy abre la caja de puros en la cocina y se acerca mucho. ¿Cómo quieres pasar el tiempo con ella?
+Mandy leans in close. How do you want to spend time with her?	Mandy se acerca mucho. ¿Cómo quieres pasar el tiempo con ella?
+She leans in close. How do you want to spend time with her?	Ella se acerca mucho. ¿Cómo quieres pasar el tiempo con ella?
+Have Sex (Her Bikini)	Tener sexo (con su bikini)
+Have Sex (Her Outfit)	Tener sexo (con su ropa)
+Have Sex (Keep Outfits)	Tener sexo (con ropa)
+Have Sex (Completely Nude)	Tener sexo (sin ropa)
+Spend Time With Mandy	Pasar tiempo con Mandy
+Send Mandy Home	Enviar a Mandy a casa
+Use Bed with Mandy	Usar la cama con Mandy
+Use Front Seat with Mandy	Usar el asiento delantero con Mandy
+Use Backseat with Mandy	Usar el asiento trasero con Mandy
+Use Furniture	Usar el mueble
+Use Car	Usar el coche
+Use Backseat	Usar el asiento trasero
+Default (Full KB)	Predeterminado (teclado completo)
+TKL / 60% (No Numpad)	TKL / 60% (sin teclado numérico)
+Normal (40% Club / 50% Street Reject)	Normal (rechazo 40% club / 50% calle)
+Easy (20% Club / 25% Street Reject)	Fácil (rechazo 20% club / 25% calle)
+Hard (60% Club / 70% Street Reject)	Difícil (rechazo 60% club / 70% calle)
+Always Yes (0% Rejection)	Siempre sí (0% de rechazo)
+Standard (L1/LB Actions / R1/RB Move)	Estándar (L1/LB acciones / R1/RB mover)
+Swapped (R1/RB Actions / L1/LB Move)	Invertido (R1/RB acciones / L1/LB mover)
+Soft (moans only)	Suave (solo gemidos)
+Normal (screams build up)	Normal (los gritos aumentan)
+Wild (frequent screams)	Salvaje (gritos frecuentes)
+Manual Only (C / LB+A)	Solo manual (C / LB+A)
+Game Prompt (Default)	Aviso del juego (predeterminado)
+Take Paying Clients (Earn Cash)	Recibir clientes que pagan (ganar dinero)
+Hire Male Escorts (Pay Cash)	Contratar acompañantes masculinos (pagar)
+Ready (Step Right to Dismiss)	Listo (derecha para despedir)
+Dismissing All Followers...	Despidiendo a todos los seguidores...
+Whole Scene (Both)	Toda la escena (ambos)
+Player (Lucia)	Jugador (Lucia)
+Player (Jason)	Jugador (Jason)
+POSITION	POSICIÓN
+Pole dance position reset	Posición del baile en barra restablecida
+Lap dance position reset	Posición del baile privado restablecida
+No partner NPC nearby	No hay ningún NPC cerca
+No partner NPC nearby (within 8m)	No hay ningún NPC cerca (a menos de 8m)
+Bring both guests closer and try again.	Acerca a los dos invitados e inténtalo de nuevo.
+Could not start with the selected guests.	No se pudo empezar con los invitados elegidos.
+Mandy's Bikini	Bikini de Mandy
+Partner's Outfit	Ropa de la pareja
+Climax effects are OFF (enable in Mod Settings > Velvet)	Los efectos de clímax están DESACTIVADOS (actívalos en Ajustes de mods > Velvet)
+Scene ended - outfits & controls restored	Escena terminada: ropa y controles restaurados
+Follow the ~COLOR_MISSION_SIDE~client~s~ back to his car and press [Y/E] to get in.	Sigue al ~COLOR_MISSION_SIDE~cliente~s~ hasta su coche y pulsa [Y/E] para subir.
+Lead the ~COLOR_MISSION_SIDE~client~s~ to a wall, parked car, or quiet spot and press [Y/E].	Lleva al ~COLOR_MISSION_SIDE~cliente~s~ a una pared, un coche estacionado o un lugar tranquilo y pulsa [Y/E].
+Lead the ~COLOR_MISSION_SIDE~client~s~ to the car hood, a wall, or any street spot and press [Y/E].	Lleva al ~COLOR_MISSION_SIDE~cliente~s~ al capó del coche, a una pared o a cualquier lugar de la calle y pulsa [Y/E].
+Start inside the car, or step out and lead the ~COLOR_MISSION_SIDE~client~s~ to a spot (hood, wall, or street).	Empieza dentro del coche, o baja y lleva al ~COLOR_MISSION_SIDE~cliente~s~ a otro lugar (capó, pared o calle).
+Start in the car, or step out so he follows you to the hood, a wall, or the street!	¡Empieza en el coche, o baja para que te siga al capó, a una pared o a la calle!
+Drive to a ~COLOR_MISSION_SIDE~secluded spot~s~ and park.	Conduce hasta un ~COLOR_MISSION_SIDE~lugar apartado~s~ y estaciona.
+Ride with the ~COLOR_MISSION_SIDE~client~s~ to a secluded spot.	Ve con el ~COLOR_MISSION_SIDE~cliente~s~ a un lugar apartado.
+Talk to the ~COLOR_MISSION_SIDE~client~s~ to negotiate.	Habla con el ~COLOR_MISSION_SIDE~cliente~s~ para negociar.
+Twerk by the street to attract a ~COLOR_MISSION_SIDE~client~s~.	Haz twerk junto a la calle para atraer a un ~COLOR_MISSION_SIDE~cliente~s~.
+A ~COLOR_MISSION_SIDE~client~s~ noticed you. Wait for him to pull over.	Un ~COLOR_MISSION_SIDE~cliente~s~ se fijó en ti. Espera a que se detenga.
+A ~COLOR_MISSION_SIDE~client~s~ pulled over and is walking over to you.	Un ~COLOR_MISSION_SIDE~cliente~s~ se detuvo y camina hacia ti.
+A guy spotted you and is pulling over!	¡Un chico te vio y se está deteniendo!
+A guy stopped his car and is walking over to talk to you!	¡Un chico paró el coche y viene a hablar contigo!
+Keep twerking to attract a client. Stripping helps you get noticed faster.	Sigue bailando para atraer a un cliente. Quitarte ropa ayuda a que se fijen antes.
+You called it off. The client is leaving.	Lo cancelaste. El cliente se va.
+You can't look for clients while you're on a date.	No puedes buscar clientes mientras estás en una cita.
+Parking for your session...	Estacionando para tu sesión...
+Twerking! [Y/E] Next Style, [B] Stop	¡Haciendo twerk! [Y/E] Siguiente estilo, [B] Parar
+Dancing on the pole! [Y/E] Next Move, [X/G] Strip, [B] Stop | RB+Sticks: Move	¡Bailando en la barra! [Y/E] Siguiente movimiento, [X/G] Quitarse ropa, [B] Parar | RB+Sticks: Mover
+Dancing for your client! [Y/E] Next Dance, [X/G] Strip, [B] Finish & Collect Cash	¡Bailando para tu cliente! [Y/E] Siguiente baile, [X/G] Quitarse ropa, [B] Terminar y cobrar
+[Y/E] Next Move  |  [X/G] VIP Happy Ending (+$250)  |  [B] Finish (after 15 s)  |  RB+Sticks: Move	[Y/E] Siguiente movimiento  |  [X/G] Final feliz VIP (+$250)  |  [B] Terminar (tras 15 s)  |  RB+Sticks: Mover
+CLIENT APPROACHING	CLIENTE ACERCÁNDOSE
+CLIENT PULLED OVER	CLIENTE DETENIDO
+ESCORT PAYOUT	PAGO DE ESCORT
+PRIVATE DANCE SHOW	SHOW DE BAILE PRIVADO
+SECLUDED SPOT	LUGAR APARTADO
+STREET SOLICITING	TRABAJO EN LA CALLE
+STRIPPER POLE	BARRA DE STRIPTEASE
+TWERK	TWERK
+FOLLOWERS	SEGUIDORES
+Front Seat	Asiento delantero
+Car Hood	Capó
+Car Trunk	Maletero
+Car Side	Lateral del coche
+Truck Bed	Caja de la camioneta
+Could not find a continuous floor under the group.	No se encontró un suelo continuo bajo el grupo.
+The group would cross a step or ledge.	El grupo cruzaría un escalón o un borde.
+A wall, ceiling or object is in the way.	Hay una pared, un techo o un objeto en medio.
+A vehicle is in the way.	Hay un vehículo en medio.
+Flirty Smile	Sonrisa coqueta
+Lip Bite	Morderse el labio
+Kissy Face	Cara de beso
+Preset no longer available	El preajuste ya no está disponible
+Preset incompatible with this character	Preajuste incompatible con este personaje
+Custom Preset	Preajuste personalizado
+Private Pole Show	Show privado de barra
+Private Couch Lap Dance	Baile privado en el sofá
+Full VIP Incall	Sesión VIP completa en casa
+ONLINE — Standard Rates ($250-$450)	EN LÍNEA - Tarifas estándar ($250-$450)
+ONLINE - Standard Rates ($250-$450)	EN LÍNEA - Tarifas estándar ($250-$450)
+ONLINE — VIP High-Roller Rates ($400-$750)	EN LÍNEA - Tarifas VIP de alto nivel ($400-$750)
+ONLINE - VIP High-Roller Rates ($400-$750)	EN LÍNEA - Tarifas VIP de alto nivel ($400-$750)
+PAUSED — Listing Offline	EN PAUSA - Anuncio desconectado
+PAUSED - Listing Offline	EN PAUSA - Anuncio desconectado
+Stock (Default)	Original (predeterminado)
+Jason (himself)	Jason (él mismo)
+He's hooked on your dance. Take it further right here in the VIP booth?	Está enganchado a tu baile. ¿Vas más allá aquí mismo, en la cabina VIP?
+Client Refusal Chance	Probabilidad de rechazo del cliente
+How often a client in the club turns down a private dance, or a happy ending.	Con qué frecuencia un cliente del club rechaza un baile privado o un final feliz.
+Normal (30% Dance / 45% Happy Ending)	Normal (30% baile / 45% final feliz)
+Easy (15% Dance / 25% Happy Ending)	Fácil (15% baile / 25% final feliz)
+Hard (50% Dance / 65% Happy Ending)	Difícil (50% baile / 65% final feliz)
+Always Yes (0% Refusal)	Siempre sí (0% de rechazo)
+He isn't interested right now. Try somebody else.	Ahora mismo no le interesa. Prueba con otra persona.
+He only wants the dance, nothing more.	Solo quiere el baile, nada más.
+He already said no. The dance goes on.	Ya dijo que no. El baile continúa.
+He doesn't want to go any further. The dance goes on.	No quiere ir más allá. El baile continúa.
+You walked away. He took it as a no.	Te alejaste. Lo tomó como un no.
+OStimGTA Menu Key	Tecla del menú de OStimGTA
+Opens the menu of OStimGTA. With F8 here, the start key of Velvet becomes F11.	Abre el menú de OStimGTA. Con F8 aquí, la tecla de inicio de Velvet pasa a ser F11.
+OStimGTA Language	Idioma de OStimGTA
+The language of the menu of OStimGTA.	El idioma del menú de OStimGTA.
+Show Key Hints	Mostrar ayuda de teclas
+Shows on the screen which keys OStimGTA uses.	Muestra en pantalla qué teclas usa OStimGTA.
+Search Distance for People	Distancia de búsqueda de personas
+How far OStimGTA looks for somebody near you.	Hasta qué distancia busca OStimGTA a alguien cerca de ti.
+Search Distance for Furniture	Distancia de búsqueda de muebles
+How far OStimGTA looks for furniture.	Hasta qué distancia busca muebles OStimGTA.
+Use Furniture by Itself	Usar muebles automáticamente
+Chooses furniture near you without asking.	Elige muebles cercanos sin preguntar.
+No Police During a Scene	Sin policía durante una escena
+The wanted level rests while a scene of OStimGTA runs.	El nivel de búsqueda descansa mientras hay una escena de OStimGTA.
+Back to the Place Before	Volver al lugar anterior
+At the end everybody returns to where they were.	Al final, todos vuelven adonde estaban.
+Dress Again at the End	Vestirse al final
+At the end everybody has their clothes back.	Al final, todos recuperan su ropa.
+OStimGTA Sound	Sonido de OStimGTA
+All the sounds of OStimGTA.	Todos los sonidos de OStimGTA.
+OStimGTA Volume	Volumen de OStimGTA
+The volume of all its sounds.	El volumen de todos sus sonidos.
+Eye Contact	Contacto visual
+People look at each other.	Las personas se miran entre sí.
+Start with the Free Camera	Empezar con la cámara libre
+The free camera is on from the start.	La cámara libre está activa desde el principio.
+Free Camera Speed	Velocidad de la cámara libre
+How fast the free camera moves.	Qué tan rápido se mueve la cámara libre.
+Free Camera Field of View	Campo de visión de la cámara libre
+A smaller angle brings the picture closer.	Un ángulo menor acerca la imagen.
+Start with the Cinematic Camera	Empezar con la cámara cinematográfica
+The camera changes its place by itself from the start.	La cámara cambia de lugar por sí sola desde el principio.
+Time Between Cuts	Tiempo entre cortes
+How long the cinematic camera stays in one place.	Cuánto tiempo se queda la cámara cinematográfica en un lugar.
+Handheld Camera Sway	Balanceo de cámara en mano
+How much the cinematic camera sways.	Cuánto se balancea la cámara cinematográfica.
+Keep the Camera Out of Walls	Mantener la cámara fuera de las paredes
+The cinematic camera comes closer where a wall is in the way.	La cámara cinematográfica se acerca cuando hay una pared en medio.
+Extra Light	Luz adicional
+Lights of its own. Automatic: at night and indoors.	Luces propias. Automático: de noche y en interiores.
+Always On	Siempre activada
+Color of the Light	Color de la luz
+The color of the extra light.	El color de la luz adicional.
+Neutral	Neutro
+Warm Sunset	Atardecer cálido
+Vice Neon	Neón Vice
+Moonlight	Luz de luna
+Candle	Vela
+Strength of the Light	Intensidad de la luz
+How bright the extra light is.	Qué tan brillante es la luz adicional.
+Blurred Background	Fondo desenfocado
+Blurs what is far away in photo mode and with the free camera.	Desenfoca lo que está lejos en el modo foto y con la cámara libre.
+Strength of the Blur	Intensidad del desenfoque
+How much the background is blurred.	Cuánto se desenfoca el fondo.
+OStimGTA with a Controller	OStimGTA con mando
+Lets OStimGTA be used with a controller.	Permite usar OStimGTA con un mando.
+Controller Buttons for the Menu	Botones del mando para el menú
+The buttons that open the menu of OStimGTA together.	Los botones que, juntos, abren el menú de OStimGTA.
+Camera Stick Sensitivity	Sensibilidad del stick de la cámara
+For the cameras of OStimGTA.	Para las cámaras de OStimGTA.
+Invert the Camera Stick	Invertir el stick de la cámara
+Up and down the other way round, for the cameras of OStimGTA.	Arriba y abajo al revés, para las cámaras de OStimGTA.
+Other	Otros
+Optional mod (add-on), installed apart from TOJI. Install OStimGTA if you want to enjoy a more immersive experience.	Mod opcional (add-on), se instala aparte de TOJI. Instala OStimGTA si quieres disfrutar de una experiencia más inmersiva.
+Optional mod (add-on), installed apart from TOJI.	Mod opcional (add-on), se instala aparte de TOJI.
+What is changed here counts from the next start of the game. All its other settings are in its own menu.	Lo que cambies aquí vale desde el próximo inicio del juego. El resto de sus ajustes está en su propio menú.
+TOJI Look	Aspecto TOJI
+Shows the menu and the panels of OStimGTA in the look and the color of TOJI Mods. Lighter for the game too.	Muestra el menú y los paneles de OStimGTA con el aspecto y el color de TOJI Mods. También es más ligero para el juego.
+Date Goes Home Afterwards	La cita se va a casa después
+No Constant Washing (Bugfix)	Sin lavado constante (Bugfix)
+OStimGTA washes everybody in a scene once a second, which may make their clothes load again and again. On: only those who are dirty are washed. OStimGTA itself is not changed.	OStimGTA lava a todos los de una escena una vez por segundo, lo que puede recargar su ropa una y otra vez. Activado: solo se lava a quien está sucio. OStimGTA no se modifica.
+When a scene of OStimGTA is over, the person you flirted with leaves, as with "Send Vice City Date Home".	Cuando termina una escena de OStimGTA, la persona con la que coqueteaste se va, igual que con "Enviar a casa a la cita de Vice City".
+Use OStimGTA	Usar OStimGTA
+On: the start key talks to the person you look at, OStimGTA begins with a light pose, and Velvet plays no animations. Off: Velvet plays its own again, and the keys of OStimGTA do nothing.	Activado: la tecla de inicio habla con la persona que miras, OStimGTA empieza con una pose ligera y Velvet no usa animaciones. Desactivado: Velvet vuelve a usar las suyas y las teclas de OStimGTA no hacen nada.
+OStimGTA is switched on, so the animations of Velvet rest. It can be switched off in its tab	OStimGTA está activado, así que las animaciones de Velvet descansan. Se puede desactivar en su pestaña
+They come along with you. Begin with the start key	Va contigo. Empieza con la tecla de inicio
+You are both getting out of the car	Los dos están bajando del coche
+TOGETHER	JUNTOS
+Do you want to start with the marked person?	¿Quieres empezar con la persona marcada?
+Begins with something light	Empieza con algo ligero
+Your companion is too far away	Tu acompañante está demasiado lejos
+Flirting is switched off	El coqueteo está desactivado
+Not possible right now	Ahora mismo no es posible
+Nobody to talk to near you. Alone: hold the menu key of OStimGTA	No hay nadie cerca con quien hablar. A solas: mantén la tecla del menú de OStimGTA
+What comes next is chosen in the menu of OStimGTA	Lo que sigue se elige en el menú de OStimGTA
+OStimGTA could not begin here	OStimGTA no pudo empezar aquí
+A Quiet Moment Together - $200	Un momento tranquilo juntos - $200
+A Kiss - $350	Un beso - $350
+Talk to Everyone	Hablar con todos
+Jason can also flirt with men, and Lucia with women.	Jason también puede coquetear con hombres y Lucia con mujeres.
+For the two of you there are only the poses of OStimGTA	Para ustedes dos solo hay poses de OStimGTA
+He's leaving now.	Él se va ahora.
+She's leaving now.	Ella se va ahora.
+No job tonight, Lucia. Come unwind with me.	Esta noche no hay trabajo, Lucia. Ven a relajarte conmigo.
+Lucia. Everything's quiet on the bay tonight — text me if you want to forget the score for a while.	Lucia. Todo está tranquilo en la bahía esta noche. Escríbeme si quieres olvidarte del golpe un rato.
+Come over to my place, Raul.	Ven a mi casa, Raul.
+Forget business tonight — want to come over to my place?	Olvida los negocios esta noche. ¿Quieres venir a mi casa?
+Say no more, chica. Heading straight to your place now.	No digas más, chica. Voy directo a tu casa.
+Swing by my houseboat on the bay — I'll be out front.	Pásate por mi casa flotante en la bahía. Te espero afuera.
+VIP room's open whenever you wanna slide through ;)	La sala VIP está abierta cuando quieras pasarte ;)
+Lucia! Boobie got the club handled tonight — hit me up if you want some real Vice City company.	¡Lucia! Boobie tiene el club controlado esta noche. Escríbeme si quieres auténtica compañía de Vice City.
+Slide through to my place, Boobie.	Pásate por mi casa, Boobie.
+Got the night free — wanna come spend it at my place?	Tengo la noche libre. ¿Quieres pasarla en mi casa?
+Say less mama — on my way to your door right now.	No digas más, mami. Ya voy para tu puerta.
+Pull up outside Jack of Hearts Crosstown — I'll step straight out.	Para frente al Jack of Hearts de Crosstown. Salgo enseguida.
+Studio's wrapped — hit me if you're up late.	Ya terminé en el estudio. Escríbeme si sigues despierta.
+Yo Lucia, just wrapped at the studio. If you need a break from the madness, text me.	Hey Lucia, acabo de terminar en el estudio. Si necesitas un respiro de tanta locura, escríbeme.
+Come hang at my place, Dre'Quan.	Ven a mi casa, Dre'Quan.
+Definitely need a break — want to come over to mine?	Sí que necesito un descanso. ¿Quieres venir a la mía?
+Bet. Heading straight over to your crib now ;)	Hecho. Voy directo a tu casa ;)
+Come scoop me outside Jack of Hearts Crosstown.	Recógeme frente al Jack of Hearts de Crosstown.
+Keys are quiet tonight. Let's have a drink.	Los cayos están tranquilos esta noche. Tomemos algo.
+Hey Lucia. Lori's out of town and the boatyard's locked up — text me if you want some company.	Hola Lucia. Lori está fuera de la ciudad y el astillero está cerrado. Escríbeme si quieres compañía.
+Come over to my place, Brian.	Ven a mi casa, Brian.
+Sounds good to me — want to come over to my place?	Me parece bien. ¿Quieres venir a mi casa?
+Grabbing a bottle and heading right up to your place.	Agarro una botella y voy directo a tu casa.
+Swing by Brian's Boatworks in Key Lento — I'll be out front.	Pásate por Brian's Boatworks en Key Lento. Te espero afuera.
+Off the scanners for once... wanna hang?	Por una vez sin los escáneres... ¿nos vemos?
+Hey Lucia, finally stepped away from the radios. If you're bored, hit me up.	Hola Lucia, por fin me alejé de las radios. Si te aburres, escríbeme.
+Come over to my place, Cal.	Ven a mi casa, Cal.
+I could use the company — wanna come over to my place?	Me vendría bien la compañía. ¿Quieres venir a mi casa?
+Whoa, seriously? I'm already on my way over!	Vaya, ¿en serio? ¡Ya voy para allá!
+I'm outside The Rusty Anchor in Key Lento — pick me up!	Estoy frente a The Rusty Anchor en Key Lento. ¡Recógeme!
+Miss you already babe. Text me when you're free ;)	Ya te extraño, amor. Escríbeme cuando estés libre ;)
+Hey babe, been thinking about you all day. Text me whenever you want me all to yourself ;)	Hola amor, llevo todo el día pensando en ti. Escríbeme cuando me quieras solo para ti ;)
+Get over here, Jason ;)	Ven aquí, Jason ;)
+Stop talking and get over to my place right now ;)	Deja de hablar y ven a mi casa ahora mismo ;)
+Heading straight to your door right now babe ;)	Voy directo a tu puerta, amor ;)
+Come pick me up outside The Rusty Anchor — I'm waiting.	Recógeme frente a The Rusty Anchor. Te estoy esperando.
+Where you at babe? Come spend some time with me ;)	¿Dónde estás, amor? Ven a pasar un rato conmigo ;)
+Hey babe ;) Done running around Leonida yet? Text me whenever you want me all to yourself.	Hola amor ;) ¿Ya terminaste de dar vueltas por Leonida? Escríbeme cuando me quieras solo para ti.
+Get over here, Lucia ;)	Ven aquí, Lucia ;)
+Drop what you're doing — want to spend some alone time together?	Deja lo que estés haciendo. ¿Pasamos un rato a solas?
+Say less babe ;) Heading straight over to you right now!	No digas más, amor ;) ¡Voy directo contigo!
+Come scoop me outside The Rusty Anchor — I'll be waiting ;)	Recógeme frente a The Rusty Anchor. Te espero ;)
+That was amazing... text me anytime for round two ;)	Eso fue increíble... escríbeme cuando quieras la segunda ronda ;)
+That was amazing, Jason... text me anytime you want round two ;)	Eso fue increíble, Jason... escríbeme cuando quieras la segunda ronda ;)
+Come on up to my apartment — door's unlocked. Bring cash ;)	Sube a mi apartamento, la puerta está abierta. Trae dinero ;)
+Meet me at my Crosstown apartment — I'm heading back now ;)	Nos vemos en mi apartamento de Crosstown. Ya voy para allá ;)
+Invite him over again ;)	Volver a invitarlo ;)
+Hey! Saw we matched on Pester — let's link up!	¡Hola! Vi que coincidimos en Pester. ¡Veámonos!
+Still down to hang out?	¿Sigues con ganas de vernos?
+Hey, good meeting you! Want to hang out again?	¡Hola, un gusto conocerte! ¿Nos vemos otra vez?
+He didn't like that. He's leaving.	Eso no le gustó. Se va.
+Proposition Chance	Probabilidad de propuestas
+How likely it is that somebody comes to you with a proposition. There is one draw a minute while you are free, and one every minute and a half while you dance by the road.	Qué tan probable es que alguien se te acerque con una propuesta. Hay un sorteo por minuto cuando estás libre, y uno cada minuto y medio mientras bailas junto a la calle.
+Follow him to his car and get in. He won't wait long.	Síguelo hasta su coche y sube. No esperará mucho.
+The client left without paying.	El cliente se fue sin pagar.
+You didn't come along. He took it as a no.	No lo seguiste. Lo tomó como un no.
+It is his car, so he drives. Take the other seat.	Es su coche, así que conduce él. Usa el otro asiento.

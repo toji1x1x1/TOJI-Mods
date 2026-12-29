@@ -115,7 +115,7 @@ pub(crate) fn text_for(hash: u32) -> Option<*const c_char> {
 
 fn static_text(hash: u32) -> Option<*const c_char> {
     match hash & !HASH_GEN_BIT {
-        HASH_TITLE_MODS => Some(if crate::lang::is_zh() { c"模组设置".as_ptr() } else { crate::lang::static_label(c"MOD SETTINGS").as_ptr() }),
+        HASH_TITLE_MODS => Some(crate::lang::static_label(c"MOD SETTINGS").as_ptr()),
         _ => None,
     }
 }

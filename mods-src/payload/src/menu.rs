@@ -49,7 +49,11 @@ pub fn install() {
     toji_ui::start(MenuSource {
         groups,
         set,
-        portuguese: || bbc_mods::lang::mode() == 3,
+        language: || match bbc_mods::lang::mode() {
+            3 => toji_ui::Language::Portuguese,
+            4 => toji_ui::Language::Spanish,
+            _ => toji_ui::Language::English,
+        },
         load_place,
         save_place,
         load_tab,

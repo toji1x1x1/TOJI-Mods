@@ -1001,7 +1001,7 @@ unsafe extern "system" fn hook_text_lookup(ctx: *mut c_void, hash: u32, flag: u3
         return crate::lang::static_label(t).as_ptr();
     }
     if hash == HASH_MODS {
-        return if crate::lang::is_zh() { c"模组设置".as_ptr() } else { crate::lang::static_label(c"Mod Settings").as_ptr() };
+        return crate::lang::static_label(c"Mod Settings").as_ptr();
     }
     if let Some(text) = crate::native_screen::text_for(hash) {
         return text;

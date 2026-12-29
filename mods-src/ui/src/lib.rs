@@ -73,14 +73,32 @@ pub struct Group {
     pub addon: Option<String>,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Language {
+    #[default]
+    English,
+    Portuguese,
+    Spanish,
+}
+
+impl Language {
+    pub(crate) fn say<T>(self, english: T, portuguese: T, spanish: T) -> T {
+        match self {
+            Self::English => english,
+            Self::Portuguese => portuguese,
+            Self::Spanish => spanish,
+        }
+    }
+}
+
 /// What the menu shows and changes. All of it is called on the window's thread.
 #[derive(Clone, Copy)]
 pub struct MenuSource {
     pub groups: fn() -> Vec<Group>,
     /// A switch by 0/1, a slider or a choice by its index.
     pub set: fn(&str, usize),
-    /// Whether this interface is to be in Portuguese.
-    pub portuguese: fn() -> bool,
+    /// The language of this interface's own words.
+    pub language: fn() -> Language,
     /// Where the menu was: x, y, width, height.
     pub load_place: fn() -> Option<[f32; 4]>,
     pub save_place: fn([f32; 4]),

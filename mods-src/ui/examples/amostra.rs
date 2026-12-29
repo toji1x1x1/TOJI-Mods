@@ -100,7 +100,7 @@ fn source() -> MenuSource {
                 }
             }
         },
-        portuguese: || true,
+        language: || Language::Portuguese,
         load_place: || None,
         save_place: |p| println!("place {p:?}"),
         load_tab: || None,

@@ -2,17 +2,17 @@
 
 ![TOJI Mods](.github/images/cover.png)
 
-A set of mods for PC, made for **[Tequila](https://github.com/recompdev/tequila)** in **Native Rendering**. Everything is in a single DLL, with its own in-game menu.
+A set of mods for PC, made for **[Tequila](https://github.com/recompdev/tequila)** in **Native Rendering**. It brings NPC interactions, character customization, emotes and fixes together in one in-game menu.
 
 The project carries on the BBC mods with different ideas, integrations and new fixes.
 
 | | |
 |---|---|
-| **Version** | 1.6.2 |
+| **Version** | 1.6.3 |
 | **Compatible with** | Tequila 0.8.2, **Native Rendering only** |
 | **Classic version** | Untested: we don't know whether it works |
 | **Menu key** | **Home** |
-| **Menu languages** | English, Portuguese and Chinese (some texts are still only in English) |
+| **Menu languages** | English, Portuguese and Spanish (some texts are still only in English) |
 | **License** | GPL-3.0 |
 
 > [!WARNING]
@@ -29,8 +29,13 @@ The project carries on the BBC mods with different ideas, integrations and new f
 1. Close the game and Tequila.
 2. Download **`TOJI-Installer`** from the [latest release](https://github.com/toji1x1x1/TOJI-Mods/releases/latest) and run it.
 3. Choose your Tequila folder and your game folder.
-4. Click **Install all**.
+4. Click **Install all**. This also installs the two recommended extras below.
 5. Start the game in Native Rendering and press **Home**.
+
+> [!TIP]
+> **Recommended:** keep both of these extras installed. **Install all** includes them, and each one also has its own button in the installer.
+> - **Mandy skin texture:** adjusts the texture of Mandy's body.
+> - **Pester and Fappages art:** adds the profile portraits and the icons of the two phone apps.
 
 The installer is available in English, Portuguese and Spanish. It keeps your own presets and settings, sets older versions of the same mods aside, and changes two game files after saving a copy of the originals. **Uninstall all** removes the mods and puts the originals back.
 
@@ -130,6 +135,16 @@ Changes made in the OStimGTA tab of the TOJI menu take effect the next time the 
 - **The tab is grey:** `OStimGTA.asi` was not loaded. Check the folder from step 4.
 - **The menu opens but there are no animations:** the `OStimGTA\` folder is missing next to the `.asi` file. Run its installer again.
 - **Anything else:** check `logs\toji.log` in your Tequila folder. It is restarted every time the game opens, so copy it before launching again.
+
+## Found a problem? Open an issue
+
+Reports help us find and fix more problems, so **please [open an issue](https://github.com/toji1x1x1/TOJI-Mods/issues/new)**, even for something small. Suggestions and translation corrections are welcome too.
+
+It helps to include:
+- The versions of TOJI Mods and Tequila.
+- What you were doing, what happened and what you expected.
+- Other mods you have installed, such as OStimGTA, VISE or ViceHook.
+- `logs\toji.log` from your Tequila folder, copied before you open the game again. Look through it first and remove anything personal, such as your Windows user name in a path.
 
 ## Building
 

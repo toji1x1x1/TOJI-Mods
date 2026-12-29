@@ -1049,7 +1049,7 @@ unsafe extern "win64" fn hook_text_lookup(mgr: usize, hash: u32, flag: u32) -> *
         if TEXT_LOOKUP_LOG_COUNT.fetch_add(1, Ordering::Relaxed) < 12 {
             sdk::log("lucia_emotes[wheel]: TextLookup served TXT_TAB_EMOTES -> 'EMOTES'");
         }
-        return if sdk::language::mode() == 1 { c"表情动作" } else { c"EMOTES" }.as_ptr();
+        return c"EMOTES".as_ptr();
     }
     if hash >= TXT_BASE && hash < TXT_BASE + TXT_SLOT_COUNT as u32 {
         if let Some(p) = ptr_local_text(hash) {

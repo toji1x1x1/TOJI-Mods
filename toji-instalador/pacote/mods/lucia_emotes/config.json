@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "move_to_cancel": true,
+  "expressions_enabled": true,
+  "panim_jiggle_enabled": true,
+  "panim_jiggle_strength": 35,
+  "default_mood_idx": 1
+}

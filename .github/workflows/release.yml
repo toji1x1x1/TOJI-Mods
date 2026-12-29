@@ -1,6 +1,6 @@
-name: Build TOJI.dll
+name: Build the release
 
-# A tag such as v1.6.2 builds TOJI.dll from this source and puts it in Releases.
+# A tag such as v1.6.2 builds TOJI.dll and the installer from this source and puts them in Releases.
 on:
   push:
     tags: ["v*"]
@@ -11,7 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Check the version
@@ -19,34 +19,61 @@ jobs:
         run: |
           $v = [regex]::Match((Get-Content mods-src/ui/Cargo.toml -Raw), '(?m)^version = "([\d.]+)"').Groups[1].Value
           if ("v$v" -ne $env:GITHUB_REF_NAME) { throw "The tag is $env:GITHUB_REF_NAME, the source is $v" }
-      - name: Test
+          "VERSION=$v" >> $env:GITHUB_ENV
+      - name: Test and build TOJI.dll
+        shell: cmd
         working-directory: mods-src/payload
-        run: cargo test --locked
-      - name: Build
-        working-directory: mods-src/payload
-        run: cargo build --release --locked
-      - name: Package and publish
+        run: cargo test --locked && cargo build --release --locked
+      - name: Build the preset installer
+        working-directory: mods-src/mods/vi-body
+        run: cargo build --release --locked -p preset-installer
+      - name: Test and build the installer
+        shell: cmd
+        working-directory: toji-instalador
+        run: cargo test --locked && cargo build --release --locked
+      - name: Put the installer together
+        shell: pwsh
+        run: |
+          ./toji-instalador/montar-publico.ps1 -Version $env:VERSION `
+            -Dll mods-src/payload/target/release/TOJI.dll `
+            -PresetInstaller mods-src/mods/vi-body/target/release/VI-Body-Preset-Installer.exe `
+            -Program toji-instalador/target/release/toji-instalador.exe `
+            -OutFile "$pwd/TOJI-Installer-$env:VERSION.exe"
+          "TOJI_EXE=$pwd/TOJI-Installer-$env:VERSION.exe" >> $env:GITHUB_ENV
+      - name: Test the finished installer
+        working-directory: toji-instalador
+        run: cargo test --locked finished_installer -- --ignored
+      - name: Publish
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $n = "TOJI-Mods-$($env:GITHUB_REF_NAME.TrimStart('v'))"
+          $n = "TOJI-Mods-$env:VERSION-dll-only"
           New-Item -ItemType Directory "$n/mods" | Out-Null
           Copy-Item mods-src/payload/target/release/TOJI.dll "$n/mods"
-          Copy-Item LICENSE, README.md "$n"
-          Copy-Item toji-instalador/TOJI-CREDITOS.txt "$n"
-          Copy-Item mods-src/payload/native/persistent_makeup.LICENSE "$n"
+          Copy-Item LICENSE, README.md, toji-instalador/TOJI-CREDITOS.txt, mods-src/payload/native/persistent_makeup.LICENSE $n
           Compress-Archive $n "$n.zip"
-          $notes = @(
-            "Built by GitHub from the source code of this tag.",
+          $exe = "TOJI-Installer-$env:VERSION.exe"
+          @(
+            "**Download ``$exe`` and run it** with the game and Tequila closed.",
             "",
             "**Native Rendering only.** The Classic version is untested.",
             "",
-            "This package contains TOJI.dll only. It does not include TOJIHook, Velvet's animations or the installer.",
+            "OStimGTA is not included. It is a separate, optional mod: the README explains how to add it.",
+            "Velvet's own scene animations are not included either.",
             "",
-            "To install: close the game and Tequila, then copy the ``mods`` folder into your Tequila folder.",
+            "The .zip has only TOJI.dll, for installing by hand.",
             "",
-            "SHA-256 of TOJI.dll: ``$((Get-FileHash "$n/mods/TOJI.dll").Hash)``"
-          ) -join "`n"
-          gh release create $env:GITHUB_REF_NAME "$n.zip" --title "TOJI Mods $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes $notes
+            "SHA-256:",
+            "- ``$exe``: ``$((Get-FileHash $exe).Hash)``",
+            "- ``$n.zip``: ``$((Get-FileHash "$n.zip").Hash)``"
+          ) -join "`n" | Out-File notes.md -Encoding utf8
+          gh release view $env:GITHUB_REF_NAME 2>$null | Out-Null
+          if ($LASTEXITCODE) { gh release create $env:GITHUB_REF_NAME --title "TOJI Mods $env:VERSION" --notes-file notes.md }
+          else {
+            gh release edit $env:GITHUB_REF_NAME --title "TOJI Mods $env:VERSION" --notes-file notes.md
+            gh release view $env:GITHUB_REF_NAME --json assets --jq ".assets[].name" | ForEach-Object { gh release delete-asset $env:GITHUB_REF_NAME $_ --yes }
+          }
+          gh release upload $env:GITHUB_REF_NAME $exe "$n.zip" --clobber
           if ($LASTEXITCODE) { exit 1 }
+          exit 0

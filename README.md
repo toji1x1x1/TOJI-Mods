@@ -1,5 +1,7 @@
 # TOJI Mods
 
+![TOJI Mods](.github/images/cover.png)
+
 A set of mods for PC, made for **[Tequila](https://github.com/recompdev/tequila)** in **Native Rendering**. Everything is in a single DLL, with its own in-game menu.
 
 The project carries on the BBC mods with different ideas, integrations and new fixes.
@@ -20,53 +22,57 @@ The project carries on the BBC mods with different ideas, integrations and new f
 > **Adults only (18+).** This is a non-profit fan project. It is not affiliated with or endorsed by the owners of the game. You need your own copy of the game: none of its files are distributed here.
 
 > [!NOTE]
-> The [Releases](https://github.com/toji1x1x1/TOJI-Mods/releases) contain **`TOJI.dll` only**, built by GitHub from this source. There is no installer to download yet. See [what is not included](#what-is-not-included).
+> The installer does not come with OStimGTA or with Velvet's own scene animations. See [what is not included](#what-is-not-included).
 
 ## Installation
 
 1. Close the game and Tequila.
-2. Download the latest .zip from [Releases](https://github.com/toji1x1x1/TOJI-Mods/releases) and extract it.
-3. Copy its `mods` folder into your Tequila folder, so that you have `<Tequila folder>\mods\TOJI.dll`.
-4. Start the game in Native Rendering and press **Home**.
+2. Download **`TOJI-Installer`** from the [latest release](https://github.com/toji1x1x1/TOJI-Mods/releases/latest) and run it.
+3. Choose your Tequila folder and your game folder.
+4. Click **Install all**.
+5. Start the game in Native Rendering and press **Home**.
 
-TOJIHook, Velvet's animations and the installer are not part of this download.
+The installer is available in English, Portuguese and Spanish. It keeps your own presets and settings, sets older versions of the same mods aside, and changes two game files after saving a copy of the originals. **Uninstall all** removes the mods and puts the originals back.
 
+It is not digitally signed, so Windows may show a warning the first time. Only download it from this page. The SHA-256 of each file is in the release notes.
 ## Included mods
 
-### Velvet
-The continuation of Intimacy, focused on interactions with NPCs.
-- Flirt with whoever is in the middle of the screen (**F8**), using TOJI's own dialogs. The NPC stays calm during the conversation.
-- Nearby NPCs can dance along with you, come closer, and then go back to what they were doing.
-- While you dance in the street, a client may walk up to you. The chance is adjustable from 10% to 75%.
-- Club shifts with pole dancing, clients and a private booth.
-- Camera zoom with the mouse wheel while dancing.
+| Module | What it does |
+|---|---|
+| **TOJI Menu** (`mods-src/ui`, `mods-src/payload/src/menu.rs`) | A standalone overlay opened with **Home**, drawn with Direct2D/DirectWrite and Windows Composition in its own window above the game. One tab per mod, live search, adjustable accent color (0–355°), mouse and keyboard navigation. Changes apply live unless an option says it needs a restart, and are saved to `mods\toji.ini`. The **Mod Settings** entry in the pause menu is optional. |
+| **Velvet** (`mods-src/mods/intimacy`) | The continuation of **Intimacy (VISF)**: NPC flirting, street and club interactions, phone contacts and the paired-animation framework for `.panim` packs. See [Velvet in detail](#velvet-in-detail). |
+| **Body Studio** (`mods-src/mods/vi-body`) | Based on **VI CBBE**. Body, face, hair and makeup editing for Lucia, Mandy, Vicki and Jason, with live preview, inside the safehouse wardrobe. Presets are JSON files in `mods\body_studio`, with an auto-load preset per character. **Character Swap** mixes compatible faces, hair and bodies. A saved look is reapplied when the game rebuilds the character after loading, sleeping, showering or changing clothes. |
+| **OBody** (`mods-src/mods/vi-body`) | Live preset list for the NPC you are looking at: **O** on the keyboard, **LB + D-Pad Down** on the controller. Can also spread presets at random across female street and club NPCs (optional). |
+| **Lucia Emotes** (`mods-src/mods/lucia-emotes`) | Adds an **EMOTES** tab to the loadout wheel (`WEAPONS \| ITEMS \| EMOTES \| CLOTHES`, cycled with `RB` / `Q`) for Lucia and female character swaps; hidden on Jason. **71 native animation clips**, 8 custom radial icons and 5 `FaceEngine` moods. `Y`/`E` next variant, `X`/`R` facial mood, `B`/`V` stop. Moving can cancel the emote. Custom `.panim` poses are read from `mods\lucia_emotes\poses\`. |
+| **Undress and Character Swap** (`mods-src/mods/undress-wardrobe`) | Adds a **CLOTHES** tab to the loadout wheel to take off or put back tops, bras, bottoms, underwear, shoes and accessories one by one. Lets Lucia play as Lucia, Mandy or Vicki. Adds a **Mandy and Vicki** tab to the safehouse wardrobe with 33 outfits and individual pieces that mix with the native tabs. |
+| **Car Trunk Wardrobe** (`mods-src/mods/car-wardrobe`) | Stand behind your personal vehicle, or the last one you drove, for a native 3D **Wardrobe** prompt. It opens the game's real safehouse wardrobe controller at the car, with the native camera, savegame persistence, Body Studio and the Mandy and Vicki tab. |
+| **Classic Mode** (`mods-src/mods/classic-mode`) | Six independent options: **Free combat** (no restricted weapon areas or protected targets), **Steal any car**, **Kill essential characters**, **Kill mission allies**, **Free karma**, and **Reset karma & relationship to positive max**. |
+| **Fixes** (`mods-src/payload/src/fixes.rs`, `mods-src/payload/src/truekeys`) | See [Fixes in detail](#fixes-in-detail). |
+| **TOJIHook** | Loads ViceHook `.asi` plugins, VISE plugins and Luau scripts from `mods\TOJIHook`. Based on [BBCVIHook](https://github.com/Bd105/BBCVIHook). It only starts when there is something to load, and it steps back when VISE or ViceHook is installed on its own. It comes ready-made in the installer; its source code is not in this repository. |
 
-### Body Studio and OBody
-Body, face, hair and makeup settings for the characters, with presets you can save and switch. OBody opens the preset list in its own window while you look at an NPC (**O** by default).
+### Velvet in detail
 
-### Lucia Emotes
-Poses and dances you can use at any time.
+- **Flirting (F8 or the native Flirt prompt).** Talks to the NPC closest to the center of the screen. Smooth or bold lines, adjustable rejection odds, and an option to talk to any gender. The NPC ignores threats and stays in place while the conversation lasts, then gets its normal behavior back.
+- **Dancing with NPCs.** Up to six nearby NPCs join in, move closer without interrupting the clip, follow you with their head and neck, and walk back to what they were doing afterwards.
+- **Street clients.** While Lucia dances outdoors there is one draw every 90 seconds, with an adjustable chance (10–75%, 25% by default). The client always comes on foot; people in vehicles are never picked. Payment happens at the goodbye. `T` or `LB + D-Pad Down` starts the street dance.
+- **Club shifts.** Lucia can clock in at Jack of Hearts, Delights Cabaret and NINE1NINE: stage and pole dancing, tips, private booth clients, and clocking out. The outfit worn before the shift is given back at the end.
+- **Phone.** Pester, Fappages, Siren and Strangers, with contacts that change with the protagonist. The installer adds 50 AI-generated profile portraits and two app icons to unused texture slots.
+- **Camera.** Mouse-wheel zoom while dancing and a smoothed, per-frame pole camera.
+- **Input.** Keyboard keys follow the printed character, so ABNT2 and other layouts work. DualSense rumble, haptics and adaptive triggers are supported.
+- **With OStimGTA.** OStimGTA takes over almost all animations. See [OStimGTA support](#ostimgta-support).
 
-### Wardrobe
-- **Car trunk:** change clothes using your car.
-- **Mandy and Vicki:** a tab with their clothes.
-- **Undress:** take off individual pieces of clothing.
+The paired-animation framework is included, but [its animation packs are not](#what-is-not-included).
 
-### Classic Mode
-Options such as free combat, free karma and being able to steal any car.
+### Fixes in detail
 
-### Fixes
-- Switch weapons and radio stations with the mouse wheel (TrueKeys).
-- Click the pause menu options with the mouse (TrueKeys).
-- Lucia's makeup stays on (Persistent Makeup).
-- Steadier hair with DLSS (experimental).
+| Option | How it works |
+|---|---|
+| **Weapon and radio by mouse wheel** | Ported from TrueKeys, for setups where the wheel input does not reach the game. Tequila already does this for most people, so turn it on only if you need it. |
+| **Click the pause menu with the mouse** | Ported from TrueKeys: hover an option and click it; right-click goes back. |
+| **Lucia's makeup stays** | Adapted from Persistent Makeup: refuses the wear caused by water, sweat, time, showers and sleep. Paused during OStimGTA scenes. |
+| **Steadier hair with DLSS** (experimental) | For hair that flickers or breaks up with DLSS. Needs a restart and may leave trails behind sparks and smoke. FSR has no equivalent. |
 
-### TOJI menu
-Search, adjustable color, one tab per mod, and mouse and keyboard support. The installed version is shown in the footer.
-
-### TOJIHook
-Loads scripts and plugins made for ViceHook and VISE. It is based on BBCVIHook, and its code is **not in this repository**.
-
+Modules check the target bytes before hooking the game. If they are not the expected ones, that part stays off.
 ## OStimGTA support
 
 **OStimGTA**, by charleskleinman, is a separate and **optional** mod. It is not part of TOJI Mods, does not come with it, and is not modified by it.
@@ -82,7 +88,7 @@ What TOJI Mods does when it is installed:
 
 ### Installing OStimGTA for TOJI Mods
 
-Install TOJI Mods first. The steps below need TOJIHook, which is not in the download yet. Without it, use VISE or ViceHook, as explained at the end of this section.
+Install TOJI Mods first. OStimGTA is not in the TOJI installer. The adjustments listed above are part of TOJI Mods and turn on by themselves when OStimGTA is detected.
 
 1. Close the game and Tequila.
 2. Download the latest version from the [OStimGTA releases](https://github.com/charleskleinman/OStimGTA/releases) and extract it.
@@ -146,12 +152,14 @@ The result is `mods-src\payload\target\release\TOJI.dll`.
 | `mods-src\mods` | The code of each mod |
 | `toji-instalador` | The installer, in English, Portuguese and Spanish |
 
+The installer is made by `toji-instalador\montar-publico.ps1`. GitHub builds each release with it: see `.github\workflows\release.yml`.
+
 ### What is not included
 
-- Executables, prebuilt DLLs and game files.
-
-This means `TOJI.dll` can be built, but Velvet will not have its animations. The installer only builds with `mods-src\tools\pester-ui-patcher\assets\pester_ui_pack.bin`, which is also left out.
-
+- OStimGTA. Get it from its official repository.
+- Velvet's own scene animations and the extra poses of Lucia Emotes.
+- Game files.
+- The source code of TOJIHook.
 ## Credits
 
 | Author | Contribution | License |

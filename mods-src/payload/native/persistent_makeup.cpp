@@ -1,5 +1,5 @@
 // Persistent Makeup: Lucia's makeup no longer wears off, and no longer comes off when she washes or sleeps.
-// GTA VI v1.0.2.1. MIT license, (c) 2026 Vausito (https://github.com/Vausito/persistent-makeup; the licence is in
+// Game build 1.0.2.1. MIT license, (c) 2026 Vausito (https://github.com/Vausito/persistent-makeup; the licence is in
 // persistent_makeup.LICENSE). A VISE plugin there; changed for TOJI to be started by its DLL and switched on and off from
 // its menu, and to write into TOJI's log. The rest is the original.
 //

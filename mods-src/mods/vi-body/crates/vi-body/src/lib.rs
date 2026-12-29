@@ -6,7 +6,7 @@
 //! Native in-game UI (Keyboard, Mouse, Xbox & DualSense — zero toast hacks):
 //! 1. **Safehouse Wardrobe → `Body Studio` tab** (`wardrobe_studio.rs`): live body sliders & preset
 //!    browser directly alongside the game's real rendered 3D player model and native Wardrobe camera.
-//! 2. **Pause Menu → `Mod Settings` → `Body Studio`** (`mod_settings.rs`): 4 tabs of native Rockstar
+//! 2. **Pause Menu → `Mod Settings` → `Body Studio`** (`mod_settings.rs`): 4 tabs of native game
 //!    sliders & toggles for all 4 characters (`Mandy`, `Vicky`, `Lucia`, `Jason`) from anywhere.
 
 #[cfg(feature = "appearance-trace")]

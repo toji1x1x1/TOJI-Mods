@@ -4,7 +4,7 @@
 //! `"Wardrobe"` button prompt (`INPUT_CONTEXT_X`, works on KB+M, Xbox, and DualSense). Holding it
 //! invokes the game's actual Safehouse Wardrobe controller (`08d17348:0x167c57` `IWardrobe::Open` on
 //! `5b5eeffe`'s live `type=0x1bff` singleton) directly at the player's current position — opening
-//! Rockstar's real Safehouse Wardrobe UI, camera, icons, color swatches, savegame persistence,
+//! the game's real Safehouse Wardrobe UI, camera, icons, color swatches, savegame persistence,
 //! `Mandy and Vicki`, and `Body Studio` natively with zero custom UI reimplementation.
 
 mod detour;
@@ -96,7 +96,7 @@ fn pump_script_thread_locked() {
 
 /// Detour of `RVA_UNLOCK` (`0x04D9_DAB0`).
 /// 1. Before releasing `RVA_NATIVES_LOCK`: updates the 3D trunk prompt and snapshots `OpenParams` on press.
-/// 2. After releasing `RVA_NATIVES_LOCK`: when executing on `5b5eeffe`, invokes Rockstar's real
+/// 2. After releasing `RVA_NATIVES_LOCK`: when executing on `5b5eeffe`, invokes the game's real
 ///    Safehouse Wardrobe controller (`08d17348:0x65ccb5` + `08d17348:0x167c57`) with the lock unlocked.
 unsafe extern "win64" fn hook_unlock(lock_ptr: usize) {
     let b = base();

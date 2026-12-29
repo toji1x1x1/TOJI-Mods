@@ -27,7 +27,7 @@ pub const ENTRY_CR_SKELETON_POSE_UPDATE: &[u8] =
     &[0x41, 0x57, 0x41, 0x56, 0x41, 0x55, 0x41, 0x54, 0x56, 0x57, 0x55, 0x53];
 
 /// `crExpressions::ProcessAll(crExpressions*, crFrameProxy*, expr_ctx*, scratch*, u32, usize)` (`0x14011B580`).
-/// Evaluates Rockstar's `FaceEngine` facial rig expressions & GPU `MorphShape` weights from `crFrame`
+/// Evaluates the game's `FaceEngine` facial rig expressions & GPU `MorphShape` weights from `crFrame`
 /// (`[frame_proxy + 0x08] = crSkeleton*`, `[frame_proxy + 0x20] = crFrame*`).
 pub const RVA_CR_EXPR_PROCESS_ALL: usize = 0x0011_B580;
 pub const ENTRY_CR_EXPR_PROCESS_ALL: &[u8] = &[
@@ -239,7 +239,7 @@ pub const ENTRY_NATIVE_GET_GAME_TIMER_SECS: &[u8] =
 /// Sole caller `0x140A7830D` runs every frame whenever `fwTimer` is unpaused, clearing all gameplay
 /// audio timer pause flags (`0x14AA31A80`, `0x14AA31B40`, `0x14AA31B80`, `0x149E585C8`). Detouring
 /// this function lets Phase B (animated intimacy scene) keep speech/world audio cleanly paused using
-/// Rockstar's exact pause flags + `AudioPauseStreams` (`0x140A78CC0`) without fighting `0x140A7830D`,
+/// the game's exact pause flags + `AudioPauseStreams` (`0x140A78CC0`) without fighting `0x140A7830D`,
 /// and automatically resumes all audio on the very first frame after `is_engine_paused()` clears!
 /// Exact 16-byte RIP-free prologue (`sub rsp, 0x78; vmovdqa [rsp+0x60], xmm10; vmovdqa [rsp+0x50], xmm9`).
 pub const RVA_AUDIO_UNPAUSE: usize = 0x00A7_8620;
@@ -262,7 +262,7 @@ pub const ENTRY_GET_AUDIO_ENGINE: &[u8] = &[0xB8, 0x60, 0x16, 0x00, 0x00, 0x48, 
 /// returned timer ID into `[inner_sound + 0xA84]` -> `audSoundInitParams.TimerId` (`0x142A9BC14`,
 /// `0x140F2830C`) -> DSP voice `[voice + 0x44C]`, plus all speech playback clocks/timeouts.
 /// Normally returns `0` (shared with ambient world audio). Redirecting `0 -> 6` (`Timer[6]`,
-/// already in Rockstar's `g_AudioPauseGroups = [0, 6]`) isolates gameplay speech from ambient
+/// already in the game's `g_AudioPauseGroups = [0, 6]`) isolates gameplay speech from ambient
 /// sounds so Phase B can pause ONLY `Timer[6]` while ambient world/house audio runs on `Timer[0]`.
 /// Exact 12-byte RIP-free prologue (`push rsi; push rdi; sub rsp, 0x28; mov rsi, rcx; mov ecx, [rcx+0x60]`).
 pub const RVA_COMPUTE_SPEECH_TIMER_ID: usize = 0x02A9_B750;
@@ -270,7 +270,7 @@ pub const ENTRY_COMPUTE_SPEECH_TIMER_ID: &[u8] = &[
     0x56, 0x57, 0x48, 0x83, 0xEC, 0x28, 0x48, 0x89, 0xCE, 0x8B, 0x49, 0x60,
 ];
 
-/// Rockstar's native UI modal pause-request token API (verified at `0x1428BB4CA` & `0x14289D532`):
+/// the game's native UI modal pause-request token API (verified at `0x1428BB4CA` & `0x14289D532`):
 /// - `fwTimer::AddPauseRequest(u8 kind=1) -> PauseToken*` (`0x1422269B0`): sets `[0x147446278] |= 1`
 ///   so ALL 473 engine pause checks (physics, audio, `CAnimScene`, `CConversation`, `scrThread`,
 ///   `GET_GAME_TIMER`) pause cleanly while Channel 7 `ModalDialogFeed` UI remains 100% interactive.
@@ -4775,7 +4775,7 @@ pub unsafe fn refresh_native_hud_cash_locked() {
 }
 
 /// Removes up to `amount_usd` of real spendable cash from Jason's the Xbox title Green Wallet (`0x96F2_DE61`)
-/// via Rockstar's native `CInventory::RemoveItemAutoResolve` (`0x02EC_18F0`), clamping cleanly to
+/// via the game's native `CInventory::RemoveItemAutoResolve` (`0x02EC_18F0`), clamping cleanly to
 /// available wallet cash and refreshing the native HUD.
 /// Must be called on the script thread under `RVA_NATIVES_LOCK`.
 pub unsafe fn remove_player_cash_locked(amount_usd: u32) -> Option<CashDeductResult> {
@@ -4879,7 +4879,7 @@ const ENTRY_CTRL_HASH_TO_INPUT: &[u8] = &[0x41, 0x56, 0x56, 0x57, 0x53, 0x48, 0x
 
 const RVA_TIMER_PAUSE_COUNTS: usize = 0x0744_62F0;
 
-/// Rockstar's full control-disable reason bitmask (`0x46 | 1`, verified at `0x1408788CB` & `0x142233121`).
+/// the game's full control-disable reason bitmask (`0x46 | 1`, verified at `0x1408788CB` & `0x142233121`).
 const CTRL_DISABLE_ALL_REASON: u32 = 0x47;
 
 /// True when the game's `fwTimer` has any active pause request (Pause Menu, Map, Mod Settings, etc.).

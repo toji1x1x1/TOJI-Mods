@@ -8,7 +8,7 @@
 //!   `APP_ICON_GROUP_MESSENGER` `0x13F9_A5AA_F101_67D0`) -> custom circular iFruit-style
 //!   **Pester** (Tinder flame) and **Fappages** (`"FP"` + heart) home screen icons.
 //!
-//! Zero copyrighted Rockstar game files are redistributed: the embedded `assets/pester_ui_pack.bin`
+//! Zero copyrighted game game files are redistributed: the embedded `assets/pester_ui_pack.bin`
 //! contains exclusively our 50 original portraits and 2 procedurally drawn icons. Original
 //! `ttdb_ui.ttpf` is backed up to `ttdb_ui.ttpf.bbc-orig` before patching and can be restored
 //! in 1 click at any time.

@@ -21,7 +21,7 @@ from compile_pack import write_panim
 
 SKYRIM_PACKS = os.path.join(WORKSPACE, "downloads", "skyrim-packs")
 SKYRIM_SKEL_F = os.path.join(WORKSPACE, "tools", "intimacy", "rigs", "skyrim", "skeleton_female.hkx")
-GTA_FR1_BIND = os.path.join(WORKSPACE, "visf", "tools", "intimacy", "rigs", "target_fr1_bind.json")
+GAME_FR1_BIND = os.path.join(WORKSPACE, "visf", "tools", "intimacy", "rigs", "target_fr1_bind.json")
 OUT_DIR = os.path.join(WORKSPACE, "lucia-emotes", "poses")
 
 ANUB_ZIP = os.path.join(
@@ -59,9 +59,9 @@ def load_zip_index(zip_path: str):
     return zf, idx
 
 
-def ground_solo_actor(actor: dict, gta_fr1: dict, fc: int):
+def ground_solo_actor(actor: dict, game_fr1: dict, fc: int):
     sframes = sorted(set(int(round(i * (fc - 1) / 11.0)) for i in range(12))) if fc > 1 else [0]
-    fk = [H2P.eval_target_fk_frame(actor, gta_fr1, fi) for fi in sframes]
+    fk = [H2P.eval_target_fk_frame(actor, game_fr1, fi) for fi in sframes]
     sb = (
         "SKEL_L_Foot",
         "SKEL_R_Foot",
@@ -83,8 +83,8 @@ def ground_solo_actor(actor: dict, gta_fr1: dict, fc: int):
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     sky_f = H2P.load_skyrim_skeleton(SKYRIM_SKEL_F)
-    with open(GTA_FR1_BIND, "r", encoding="utf-8") as f:
-        gta_fr1 = json.load(f)
+    with open(GAME_FR1_BIND, "r", encoding="utf-8") as f:
+        game_fr1 = json.load(f)
 
     zips = {}
     for zp in (ANUB_ZIP, NIBBLES_ZIP):
@@ -103,12 +103,12 @@ def main():
             continue
         raw = zf.read(idx[key])
         res = H2P.retarget_hkx_to_actor_clip(
-            raw, sky_f, gta_fr1, rig_kind=1, target_fps=30.0
+            raw, sky_f, game_fr1, rig_kind=1, target_fps=30.0
         )
         actor = res["actor"]
         fps = res["fps"]
         fc = res["frame_count"]
-        min_z, dz = ground_solo_actor(actor, gta_fr1, fc)
+        min_z, dz = ground_solo_actor(actor, game_fr1, fc)
         out_file = f"{stem}.panim"
         out_path = os.path.join(OUT_DIR, out_file)
         write_panim(out_path, fps, fc, True, [actor])

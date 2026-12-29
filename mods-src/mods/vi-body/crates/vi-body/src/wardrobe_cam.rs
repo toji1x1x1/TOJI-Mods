@@ -3,7 +3,7 @@
 //! Disassembled directly from the Xbox title 1.0.2.1 `game_scarlett_master.exe` + Safehouse Wardrobe /
 //! Salon script (`08d17348`, call sites `0x056d55..0x057217`, `0x0d74e4..0x0d7bb4`, and
 //! `0x7f03dc..0x7f0465`):
-//! - Uses Rockstar's actual `camScriptDirector` (`[base + 0x099F_ECF0]`, getter `0x04EE_7630`)
+//! - Uses the game's actual `camScriptDirector` (`[base + 0x099F_ECF0]`, getter `0x04EE_7630`)
 //!   and native `DEFAULT_SCRIPTED_CAMERA` (`0x0192_86A9`, RTTI `camScriptedCamera` `0x38E9_33FA`)
 //!   objects — ZERO `PropagateFrame` matrix hacks.
 //! - Uses the exact verified 1.0.2.1 native camera inner functions:
@@ -17,7 +17,7 @@
 //!   - `POINT_CAM_AT_COORD` (`0x03CE_0260` -> `0x0322_7510`, look-at mode `0` at `[cam+0x2D0]`)
 //!   - `SET_CAM_ACTIVE` (`0x03CD_EA40`) & `SET_CAM_ACTIVE_WITH_INTERP` (`0x03CD_EAA0`)
 //!   - `RENDER_SCRIPT_CAMS` (`0x05B7_EB50`)
-//! - Matches Rockstar's exact `08d17348:0x056e11..0x057217` Wardrobe / Salon zone framing:
+//! - Matches the game's exact `08d17348:0x056e11..0x057217` Wardrobe / Salon zone framing:
 //!   - **Face**: `20.0°` telephoto portrait lens (`1.40m` female / `1.60m` male) aimed at `SKEL_Head`.
 //!   - **Hands**: `20.0°` closeup lens (`1.05m`) aimed at `SKEL_L_Hand` / `SKEL_R_Hand` for Fingernails.
 //!   - **Feet**: `24.0°` closeup lens (`1.40m` female / `1.60m` male) angled down onto `SKEL_L_Foot` / `SKEL_R_Foot` for Toenails.
@@ -498,7 +498,7 @@ fn set_cam_active_with_interp(cam_to: i32, cam_from: i32, duration_ms: i32) {
     if b == 0 || cam_to < 0 || cam_from < 0 {
         return;
     }
-    // `graph_pos = 1`, `graph_rot = 1`: native Rockstar smooth sinusoidal ease-in/ease-out.
+    // `graph_pos = 1`, `graph_rot = 1`: native game smooth sinusoidal ease-in/ease-out.
     let addr = ORIG_SET_CAM_ACTIVE_WITH_INTERP.load(Ordering::Acquire);
     let target = if addr != 0 {
         addr
@@ -566,7 +566,7 @@ fn find_preview_ped(cam_pos: Vec3) -> Option<usize> {
     best.map(|(_, ped)| ped)
 }
 
-/// Computes `(cam_pos, look_world_target, bone_anchor, fov_deg)` using Rockstar's exact
+/// Computes `(cam_pos, look_world_target, bone_anchor, fov_deg)` using the game's exact
 /// `08d17348:0x056e11..0x057217` Wardrobe / Salon framing constants aligned with the live
 /// Safehouse Wardrobe camera direction (`ref_cam_pos - ped_pos`).
 fn compute_zone_framing(
@@ -598,7 +598,7 @@ fn compute_zone_framing(
     match zone {
         ZoomZone::Full => None,
         ZoomZone::Face => {
-            // Exact Rockstar `08d17348:0x056e11..0x057056` Wardrobe Head / Salon portrait lens:
+            // Exact game `08d17348:0x056e11..0x057056` Wardrobe Head / Salon portrait lens:
             // `dist = 1.40m` (Female) / `1.60m` (Male), `fov = 20.0°`.
             let head = checked_bone_pos(ped, SKEL_HEAD, ped_pos)
                 .unwrap_or_else(|| Vec3::new(ped_pos.x, ped_pos.y, ped_pos.z + 0.65));
@@ -679,7 +679,7 @@ fn compute_zone_framing(
             Some((cam_pos, look, anchor, 20.0))
         }
         ZoomZone::Feet => {
-            // Exact Rockstar `08d17348:0x056fb3..0x0571f9` Wardrobe Feet framing:
+            // Exact game `08d17348:0x056fb3..0x0571f9` Wardrobe Feet framing:
             // `dist = 1.40m` (Female) / `1.60m` (Male), `fov = 24.0°`, angled down onto toes.
             let lf = checked_bone_pos(ped, SKEL_L_FOOT, ped_pos);
             let rf = checked_bone_pos(ped, SKEL_R_FOOT, ped_pos);
@@ -849,7 +849,7 @@ pub fn update(desired: ZoomZone, slot: CharacterSlot, now_ms: u64) {
 
     if desired != st.active_zone {
         // Ping-pong between two native `DEFAULT_SCRIPTED_CAMERA`s so even Face <-> Hands <-> Feet
-        // glides smoothly via Rockstar's real `SET_CAM_ACTIVE_WITH_INTERP`!
+        // glides smoothly via the game's real `SET_CAM_ACTIVE_WITH_INTERP`!
         let was_full = st.active_zone == ZoomZone::Full;
         let from_cam = if was_full {
             st.wardrobe_cam

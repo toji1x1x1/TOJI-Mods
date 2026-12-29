@@ -106,7 +106,7 @@ async fn pick_folder(
 ) -> Result<Status, String> {
     let tequila = which == "tequila";
     let mut folders = app.folders.lock().unwrap().clone();
-    let title = if tequila { t!("Escolha a pasta do Tequila", "Choose the Tequila folder", "Elige la carpeta de Tequila") } else { t!("Escolha a pasta do Grand Theft Auto VI", "Choose the Grand Theft Auto VI folder", "Elige la carpeta de Grand Theft Auto VI") };
+    let title = if tequila { t!("Escolha a pasta do Tequila", "Choose the Tequila folder", "Elige la carpeta de Tequila") } else { t!("Escolha a pasta do jogo", "Choose the game folder", "Elige la carpeta del juego") };
     let mut dialog = rfd::FileDialog::new().set_parent(&window).set_title(title);
     if let Some(p) = if tequila { &folders.tequila } else { &folders.game } {
         dialog = dialog.set_directory(p);

@@ -284,10 +284,10 @@ mod tests {
     #[test]
     fn any_folder_of_the_game_leads_to_the_game() {
         let root = scratch("pasta");
-        let game = root.join("GTA").join("Game");
+        let game = root.join("Jogo").join("Game");
         let ui = game.join("data").join("ttdb").join("ui");
         fs::create_dir_all(&ui).unwrap();
-        for picked in [game.clone(), game.join("data"), ui, root.join("GTA")] {
+        for picked in [game.clone(), game.join("data"), ui, root.join("Jogo")] {
             assert_eq!(game_folder(&picked), Some(game.clone()), "{}", picked.display());
         }
         assert_eq!(game_folder(&root), None);

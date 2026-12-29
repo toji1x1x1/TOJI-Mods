@@ -5,7 +5,7 @@
 //!   1. `uiUnlockEvaluatorMission::Evaluate(0, 0xC851_3199)` (`com_kbos_neighb` / Pipework completed)
 //!   2. Local player is Jason (`is_jason_ped`)
 //!   3. Free-roam only (`!is_on_mission()`, `[CProgressionMgr + 0x78] == 0`)
-//! - Registers real Rockstar `rage::parStructure` + `CParDataModelNode` roots once on the game's UI thread
+//! - Registers real game `rage::parStructure` + `CParDataModelNode` roots once on the game's UI thread
 //!   (`IntimacyMandyContact`, `IntimacyMandyConv`, `IntimacyMandyMsg0..3`, `IntimacyMandyBody0..3`,
 //!   `IntimacyMandyResp0`) via `parStructure::RegisterStatic` (`0x140C884B0`), `CreateParDataModelNode`
 //!   (`0x1414E7310`), `CParDataModelNode::Bind` (`0x141B18240`), and `UIDataModelMgr::RegisterRoot` (`0x141B18260`).
@@ -2686,7 +2686,7 @@ pub unsafe extern "win64" fn hook_ui_datamodel_path_canonicalize(path_ptr: usize
 }
 
 /// Instantiates a native prefab item bound to `[IntimacyMandyRoot, field_hash]` and inserts it into
-/// `target_container` at `index` using Rockstar's own `CreateAndInsertUIItem` (`0x141998390`).
+/// `target_container` at `index` using the game's own `CreateAndInsertUIItem` (`0x141998390`).
 include!("contact_ui.rs");
 unsafe fn insert_native_ui_item_ex(
     b: usize,
@@ -2742,7 +2742,7 @@ unsafe fn clear_ui_items(b: usize, creator: usize, target_container: usize) {
 }
 
 /// Populates Mandy's native WhatUp! chatroom (`IntimacyMandyRoot._chat._conversationViewDataList`) with
-/// Rockstar's own `IncomingMessage`, `OutgoingMessage`, and selectable `Response` prefabs.
+/// the game's own `IncomingMessage`, `OutgoingMessage`, and selectable `Response` prefabs.
 unsafe fn populate_mandy_chatroom(b: usize, creator: usize, container: usize) {
     unsafe { clear_ui_items(b, creator, container) };
     let tpl_in = unsafe { pick_template_hash(creator, HASH_TPL_INCOMING_CI, HASH_TPL_INCOMING_CS) };

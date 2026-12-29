@@ -164,7 +164,7 @@ const ARMPIT_BLEND_MS: f32 = 220.0;
 /// both armpits wide toward the front Wardrobe camera without shoulder pinch).
 const ARMPIT_LIFT_MAX_RAD: f32 = 138.0 * std::f32::consts::PI / 180.0;
 
-/// Exact GTA / RAGE lowercase Jenkins one-at-a-time 32-bit hash.
+/// Exact lowercase Jenkins one-at-a-time 32-bit hash.
 pub(crate) const fn joaat32(s: &str) -> u32 {
     let bytes = s.as_bytes();
     let mut h: u32 = 0;

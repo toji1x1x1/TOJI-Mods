@@ -1,6 +1,6 @@
 //! Pure-Rust procedural Mandy skin/areola texture patcher for an Xbox title (`data/ttdb/peds/ttdb_peds_1_3.ttpf`).
 //!
-//! - Contains ZERO Rockstar game assets, textures, or binary diffs.
+//! - Contains ZERO game game assets, textures, or binary diffs.
 //! - Procedurally blends warm rosy-tan areolas in linear light onto Mandy's bodyuppers diffuse
 //!   (texture #988, `27d85c83d55837f1`, 512x1024 BC7_UNORM_SRGB, chunks #3403/#3404/#3405) at
 //!   the exact nipple UV centers `(0.6206, 0.3307)` and `(0.3737, 0.3298)` from the shared

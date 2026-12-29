@@ -457,7 +457,7 @@ unsafe extern "system" fn hook_lookup_flex31266(
             return unsafe { orig(variant, piece_id, bodytype_tag, store) };
         }
         // Jason Tier 4 (`Ripped` = `0x6A43EEE0` bulky powerlifter) & Tier 5 (`Bodybuilder` =
-        // `0x9FA193C9` vascular male steroid bodybuilder): supply Rockstar's verified `mr1`
+        // `0x9FA193C9` vascular male steroid bodybuilder): supply the game's verified `mr1`
         // male `FlexTex31266` directly (identical proven pattern to Mandy/Vicky below) while
         // keeping Jason's diffuse, tattoos, and body hair 100% intact.
         if slot == CharacterSlot::Jason && matches!(tier, TIER_RIPPED | TIER_BODYBUILDER) {

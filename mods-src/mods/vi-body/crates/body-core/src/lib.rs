@@ -2581,7 +2581,7 @@ impl BodyPreset {
     pub fn vanilla_character(slot: CharacterSlot) -> Self {
         let gender = if slot.is_male() { BodyGender::Male } else { BodyGender::Female };
         let mut p = Self::stock(format!("{} Stock (Look 0)", slot.display_name()), gender);
-        p.author = "Rockstar the Xbox title Look 0".into();
+        p.author = "Original game Look 0".into();
         match slot {
             CharacterSlot::Mandy => {
                 // Mandy Look 0 (0xde172cc1) exact 0DRP body-shape channels
@@ -3093,7 +3093,7 @@ pub fn builtin_starter_presets() -> Vec<(String, BodyPreset)> {
     // 2b. Lucia Steroid Bodybuilder (Lv5 — exact retail Chapter 4 "Making Gainz" kit 0x60b2aa8f / 0x71d41a06)
     {
         let mut p = BodyPreset::stock("Lucia Steroid Bodybuilder (Lv5)", BodyGender::Female);
-        p.author = "Rockstar the Xbox title (Lv5 Steroid Kit)".into();
+        p.author = "Original game (Lv5 Steroid Kit)".into();
         p.description = "Exact retail the Xbox title Chapter 4 'Making Gainz' Muscle Level 5 steroid physique (kit 0x60b2aa8f) + native 0x88b37d85 Bodybuilder vascular normal maps.".into();
         p.normal_tier = NormalTier::Bodybuilder;
         p.set_morph("gcbreasts", -0.30);
@@ -3427,7 +3427,7 @@ pub fn builtin_starter_presets() -> Vec<(String, BodyPreset)> {
     {
         let mut p = BodyPreset::stock("Jason Steroid Bodybuilder (Lv5)", BodyGender::Male);
         p.author = "VI Body Studio (Male mr1 Lv5 Steroid)".into();
-        p.description = "Male-proportioned Level 5 Steroid Bodybuilder physique for Jason (mr1): massive vascular pecs, wide delts & lats, thick traps/arms, razor-cut six-pack abs & striated quads using Rockstar's native 0x9fa193c9 male bodybuilder normal maps.".into();
+        p.description = "Male-proportioned Level 5 Steroid Bodybuilder physique for Jason (mr1): massive vascular pecs, wide delts & lats, thick traps/arms, razor-cut six-pack abs & striated quads using the game's native 0x9fa193c9 male bodybuilder normal maps.".into();
         p.uncapped = true;
         p.normal_tier = NormalTier::Bodybuilder;
         p.set_morph("gcmusclechest", 1.55);
@@ -3465,7 +3465,7 @@ pub fn builtin_starter_presets() -> Vec<(String, BodyPreset)> {
     // 14. NPC: Manny Muscles (Exact retail cs_manny_muscles / cs_big_mike / cs_theimmigrator mr1 preset e23f1bf0)
     {
         let mut p = BodyPreset::stock("NPC: Manny Muscles (Jacked)", BodyGender::Male);
-        p.author = "Rockstar the Xbox title (cs_manny_muscles)".into();
+        p.author = "Original game (cs_manny_muscles)".into();
         p.description = "Exact retail body shape of Manny Muscles (cs_manny_muscles / cs_big_mike, preset 0xe23f1bf0): maxed 1.0 across all 12 male muscle groups + vascular Lv5 male normal maps.".into();
         p.normal_tier = NormalTier::Bodybuilder;
         p.set_morph("gcmuscleback", 1.00);
@@ -3488,7 +3488,7 @@ pub fn builtin_starter_presets() -> Vec<(String, BodyPreset)> {
     // 15. NPC: Mr. Mangrove / Bush (Exact retail cs_mister_mangrove / cs_bush heavyweight jacked mr1 preset 75df4852)
     {
         let mut p = BodyPreset::stock("NPC: Mr. Mangrove / Bush (Giant)", BodyGender::Male);
-        p.author = "Rockstar the Xbox title (cs_mister_mangrove / cs_bush)".into();
+        p.author = "Original game (cs_mister_mangrove / cs_bush)".into();
         p.description = "Exact retail body shape of Mr. Mangrove & Bush (shape 0x75df4852): massive heavyweight jacked frame (M=+12.2, W=+3.6) + bulky Lv4 male powerlifter normal maps.".into();
         p.normal_tier = NormalTier::Ripped;
         p.set_morph("gcmuscleneck", 1.00);
@@ -3521,7 +3521,7 @@ pub fn builtin_starter_presets() -> Vec<(String, BodyPreset)> {
     // 16. NPC: Bones (Exact retail cs_bones ultra-shredded low-bodyfat mr1 vector)
     {
         let mut p = BodyPreset::stock("NPC: Bones (Shredded Cut)", BodyGender::Male);
-        p.author = "Rockstar the Xbox title (cs_bones)".into();
+        p.author = "Original game (cs_bones)".into();
         p.description = "Exact retail body shape of Bones (cs_bones): ultra-lean low-bodyfat cut musculature (M=+11.4, W=-3.7) with vascular Lv5 male normal maps.".into();
         p.normal_tier = NormalTier::Bodybuilder;
         p.set_morph("gcmusclechest", 1.00);
@@ -3557,7 +3557,7 @@ pub fn builtin_starter_presets() -> Vec<(String, BodyPreset)> {
     // 17. NPC: Bledar / Erjon (Exact retail cs_bledar / cs_erjon lean fighter mr1 vector)
     {
         let mut p = BodyPreset::stock("NPC: Bledar / Erjon (Fighter)", BodyGender::Male);
-        p.author = "Rockstar the Xbox title (cs_bledar / cs_erjon)".into();
+        p.author = "Original game (cs_bledar / cs_erjon)".into();
         p.description = "Exact retail body shape of Bledar & Erjon (cs_bledar / cs_erjon): tight waist, high-muscle fighter build (M=+11.2, W=-3.4).".into();
         p.normal_tier = NormalTier::SixPackAbs;
         p.set_morph("gcmuscleback", 0.90);
@@ -3594,7 +3594,7 @@ pub fn builtin_starter_presets() -> Vec<(String, BodyPreset)> {
     // 18. NPC: Castro / Dardan (Exact retail cs_castro / cs_dardan / cs_jasir V-taper mr1 vector)
     {
         let mut p = BodyPreset::stock("NPC: Castro / Dardan (V-Taper)", BodyGender::Male);
-        p.author = "Rockstar the Xbox title (cs_castro / cs_dardan)".into();
+        p.author = "Original game (cs_castro / cs_dardan)".into();
         p.description = "Exact retail body shape of Castro, Dardan & Jasir: lean 0.9 full-body athletic muscle with clean V-taper (M=+10.8, W=-1.8).".into();
         p.normal_tier = NormalTier::SixPackAbs;
         p.set_morph("gcmuscleback", 0.90);
@@ -3622,7 +3622,7 @@ pub fn builtin_starter_presets() -> Vec<(String, BodyPreset)> {
     // 19. NPC: Boobie Ike (Exact retail cs_boobie_ike heavy imposing boss mr1 vector)
     {
         let mut p = BodyPreset::stock("NPC: Boobie Ike (Heavy Boss)", BodyGender::Male);
-        p.author = "Rockstar the Xbox title (cs_boobie_ike)".into();
+        p.author = "Original game (cs_boobie_ike)".into();
         p.description = "Exact retail body shape of Boobie Ike (cs_boobie_ike): broad, heavy, imposing boss build with bulky male Lv4 normal maps.".into();
         p.normal_tier = NormalTier::Ripped;
         p.set_morph("gcweightback", 0.70);
@@ -3649,7 +3649,7 @@ pub fn builtin_starter_presets() -> Vec<(String, BodyPreset)> {
     // 20. NPC: Linebacker Male (Exact retail common.rpf PED_BODYSHAPE_LINEBACKERMALE, strictly male-proportioned)
     {
         let mut p = BodyPreset::stock("NPC: Linebacker (Powerhouse)", BodyGender::Male);
-        p.author = "Rockstar the Xbox title (PED_BODYSHAPE_LINEBACKERMALE)".into();
+        p.author = "Original game (PED_BODYSHAPE_LINEBACKERMALE)".into();
         p.description = "Exact retail PED_BODYSHAPE_LINEBACKERMALE powerhouse build: maxed 1.0 muscle + 0.75 heavy athletic mass across every male group + bulky Lv4 male normal maps.".into();
         p.normal_tier = NormalTier::Ripped;
         p.set_morph("gcmuscleback", 1.00);
@@ -3685,7 +3685,7 @@ pub fn builtin_starter_presets() -> Vec<(String, BodyPreset)> {
     // 21. NPC: Heavy Extreme (Exact retail common.rpf PED_BODYSHAPE_HEAVY_EXTREME, mr1 clothes-fitted)
     {
         let mut p = BodyPreset::stock("NPC: Heavy Extreme (Plus-Size)", BodyGender::Male);
-        p.author = "Rockstar the Xbox title (PED_BODYSHAPE_HEAVY_EXTREME)".into();
+        p.author = "Original game (PED_BODYSHAPE_HEAVY_EXTREME)".into();
         p.description = "Exact retail PED_BODYSHAPE_HEAVY_EXTREME build (1.0 across all 12 weight channels + Heavy normal maps) on Jason's mr1 rig — fits 100% of regular Wardrobe clothes.".into();
         p.normal_tier = NormalTier::Heavy;
         p.set_morph("gcweightback", 1.00);

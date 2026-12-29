@@ -391,7 +391,7 @@ fn request_preload_for_player() {
 }
 
 /// Registers an item's `0x92f4b557` genitals token in the game's global whitelist (`0x1478a94e0`,
-/// checked by `req_add` at `0x141d8e224..0x141d8e25d`). Rockstar's `0x142773ff0` only whitelists
+/// checked by `req_add` at `0x141d8e224..0x141d8e25d`). the game's `0x142773ff0` only whitelists
 /// Jason (`0x7d49e472`/`0x76978833`) and Lucia (`0x5ba5864b`/`0x1058a252`/`0xc4a50ff5`), so
 /// `req_add` silently rejects Mandy's `0x1ee1_efb2` and Vicki's `0x0d0f_4c0d` unless whitelisted.
 unsafe fn whitelist_nude_token_locked(b: usize, item: u32, variant: u32) {

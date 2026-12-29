@@ -4947,7 +4947,7 @@ fn ensure_catalog_loaded(st: &mut HairMakeupState) {
 
         // 1. Clothing Shop & Wardrobe roots: extract official player-wearable Earrings
         //    (`0x1B2A_E76C` — hoops/drops/dangles ONLY, zero NPC `piercingsmulti`) plus any
-        //    Wardrobe-listed Piercings/Grills with Rockstar's real localized names.
+        //    Wardrobe-listed Piercings/Grills with the game's real localized names.
         if is_clothing_root {
             clothing_roots += 1;
             let refs = collect_root_refs(r_ptr);

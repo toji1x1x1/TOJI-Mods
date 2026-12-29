@@ -1,92 +1,90 @@
 # TOJI Mods
 
-Mods para GTA VI no PC rodando pelo **[Tequila](https://github.com/recompdev/tequila)** em **Native Rendering**, reunidos em uma DLL só, com menu próprio dentro do jogo.
+A set of mods for PC, made for **[Tequila](https://github.com/recompdev/tequila)** in **Native Rendering**. Everything is in a single DLL, with its own in-game menu.
 
-O projeto dá continuidade aos mods do BBC com ideias diferentes, integrações e novas correções.
-
-> *English: a set of GTA VI mods for Tequila's Native Rendering, based on BBC Mods, with its own in-game menu, fixes and OStimGTA support. Works with Native Rendering only; the Classic version is untested and may not work. Source code only, GPL-3.0.*
+The project carries on the BBC mods with different ideas, integrations and new fixes.
 
 | | |
 |---|---|
-| **Versão** | 1.6.2 |
-| **Compatível com** | Tequila 0.8.2, **somente em Native Rendering** |
-| **Versão Classic** | não testada: não sabemos se funciona |
-| **Menu** | tecla **Home** |
-| **Idiomas do menu** | português, inglês e chinês (parte dos textos ainda aparece em inglês) |
-| **Licença** | GPL-3.0 |
+| **Version** | 1.6.2 |
+| **Compatible with** | Tequila 0.8.2, **Native Rendering only** |
+| **Classic version** | Untested: we don't know whether it works |
+| **Menu key** | **Home** |
+| **Menu languages** | English, Portuguese and Chinese (some texts are still only in English) |
+| **License** | GPL-3.0 |
 
 > [!WARNING]
-> **O TOJI Mods é compatível apenas com o Native Rendering do Tequila.** Ele foi feito e testado só nesse modo. Não sabemos se funciona na versão Classic, então use nela por sua conta e risco.
+> **TOJI Mods is only compatible with Tequila's Native Rendering.** It was made for and tested in that mode only. We don't know whether it works with the Classic version, so use it there at your own risk.
 
 > [!IMPORTANT]
-> **Conteúdo para maiores de 18 anos.** Projeto de fãs, sem fins lucrativos e sem vínculo com a Rockstar Games ou a Take-Two. É preciso ter o próprio jogo: nenhum arquivo dele é distribuído aqui.
+> **Adults only (18+).** This is a non-profit fan project. It is not affiliated with or endorsed by the owners of the game. You need your own copy of the game: none of its files are distributed here.
 
 > [!NOTE]
-> Este repositório tem **só o código-fonte**. Ainda não há instalador para baixar. Veja [o que não está incluído](#o-que-não-está-incluído).
+> This repository contains **source code only**. There is no installer to download yet. See [what is not included](#what-is-not-included).
 
-## Mods inclusos
+## Included mods
 
 ### Velvet
-Continuação do Intimacy, com foco em interações com os NPCs.
-- Paquera com quem está no meio da tela (**F8**), com janelas próprias. O NPC fica calmo durante a conversa.
-- NPCs por perto podem dançar junto com você, se aproximar e depois voltar ao que faziam.
-- Dançando na rua, um cliente pode surgir a pé. A chance é ajustável, de 10% a 75%.
-- Turno na boate, com pole dance, clientes e cabine.
-- Zoom da câmera pela roda do mouse durante as danças.
+The continuation of Intimacy, focused on interactions with NPCs.
+- Flirt with whoever is in the middle of the screen (**F8**), using TOJI's own dialogs. The NPC stays calm during the conversation.
+- Nearby NPCs can dance along with you, come closer, and then go back to what they were doing.
+- While you dance in the street, a client may walk up to you. The chance is adjustable from 10% to 75%.
+- Club shifts with pole dancing, clients and a private booth.
+- Camera zoom with the mouse wheel while dancing.
 
-### Body Studio e OBody
-Ajustes de corpo, rosto, cabelo e maquiagem dos personagens, com presets que podem ser salvos e trocados. O OBody abre a lista de presets em uma janela própria ao olhar para um NPC (tecla **O**, por padrão).
+### Body Studio and OBody
+Body, face, hair and makeup settings for the characters, with presets you can save and switch. OBody opens the preset list in its own window while you look at an NPC (**O** by default).
 
 ### Lucia Emotes
-Poses e danças para usar a qualquer momento.
+Poses and dances you can use at any time.
 
-### Guarda-roupa
-- **Porta-malas:** troque de roupa usando o carro.
-- **Mandy e Vicki:** uma aba com as roupas delas.
-- **Undress:** tira peças de roupa individualmente.
+### Wardrobe
+- **Car trunk:** change clothes using your car.
+- **Mandy and Vicki:** a tab with their clothes.
+- **Undress:** take off individual pieces of clothing.
 
 ### Classic Mode
-Opções como combate livre, karma livre e poder roubar qualquer carro.
+Options such as free combat, free karma and being able to steal any car.
 
-### Correções
-- Trocar de arma e de rádio pela roda do mouse (TrueKeys).
-- Clicar com o mouse nas opções do menu de pausa (TrueKeys).
-- A maquiagem da Lucia não sai (Persistent Makeup).
-- Cabelo mais estável com DLSS (experimental).
+### Fixes
+- Switch weapons and radio stations with the mouse wheel (TrueKeys).
+- Click the pause menu options with the mouse (TrueKeys).
+- Lucia's makeup stays on (Persistent Makeup).
+- Steadier hair with DLSS (experimental).
 
-### Menu TOJI
-Busca, cor ajustável, abas por mod e suporte a mouse e teclado. A versão instalada aparece no rodapé.
+### TOJI menu
+Search, adjustable color, one tab per mod, and mouse and keyboard support. The installed version is shown in the footer.
 
 ### TOJIHook
-Carrega scripts e plugins feitos para ViceHook e VISE. Ele é baseado no BBCVIHook, e o código dele **não está neste repositório**.
+Loads scripts and plugins made for ViceHook and VISE. It is based on BBCVIHook, and its code is **not in this repository**.
 
-## Suporte ao OStimGTA
+## OStimGTA support
 
-O **OStimGTA**, de charleskleinman, é um mod separado e **opcional**. Ele não faz parte do TOJI Mods, não vem junto e não é modificado.
+**OStimGTA**, by charleskleinman, is a separate and **optional** mod. It is not part of TOJI Mods, does not come with it, and is not modified by it.
 
-**Repositório oficial: https://github.com/charleskleinman/OStimGTA**
+**Official repository: https://github.com/charleskleinman/OStimGTA**
 
-O que o TOJI Mods faz quando ele está instalado:
-- O Velvet descansa enquanto o OStimGTA está com o menu aberto ou em cena, para os dois não brigarem.
-- Depois de uma conversa aceita, o TOJI pode começar com uma pose leve ou um beijo. O resto você escolhe no menu do próprio OStimGTA.
-- **Visual TOJI:** a interface dele é desenhada no estilo e nas cores do menu TOJI.
-- **Sem lavagem constante (Bugfix):** evita lavar a cada segundo quem já está limpo.
-- A correção da maquiagem para durante a cena e volta depois.
-- Uma aba no menu TOJI traz os ajustes gerais dele, como teclas, som, câmera e luz.
+What TOJI Mods does when it is installed:
+- Velvet pauses while OStimGTA has its menu open or is playing a scene, so the two don't conflict.
+- After an accepted conversation, TOJI can start with a light pose or a kiss. Everything else is chosen by you in OStimGTA's own menu.
+- **TOJI Look:** its interface is drawn in the style and colors of the TOJI menu.
+- **No Constant Washing (Bugfix):** characters who are already clean are no longer washed every second.
+- The makeup fix pauses during a scene and resumes afterwards.
+- A tab in the TOJI menu offers its general settings, such as keys, sound, camera and lighting.
 
-### Como instalar o OStimGTA para funcionar no TOJI Mods
+### Installing OStimGTA for TOJI Mods
 
-Instale o TOJI Mods primeiro.
+Install TOJI Mods first.
 
-1. Feche o jogo e o Tequila.
-2. Baixe a versão mais recente em [Releases do OStimGTA](https://github.com/charleskleinman/OStimGTA/releases) e extraia o arquivo.
-3. Abra o `OStimGTA_Installer.exe`.
-4. Na pasta de destino, **não use a pasta sugerida**. Escolha a pasta de plugins do TOJIHook, dentro da pasta do Tequila:
+1. Close the game and Tequila.
+2. Download the latest version from the [OStimGTA releases](https://github.com/charleskleinman/OStimGTA/releases) and extract it.
+3. Run `OStimGTA_Installer.exe`.
+4. **Do not use the suggested target folder.** Choose TOJIHook's plugin folder, inside your Tequila folder:
    ```
-   <pasta do Tequila>\mods\TOJIHook\vice
+   <Tequila folder>\mods\TOJIHook\vice
    ```
-5. Deixe marcada a opção **Install / update OStimGTA.asi** e clique em **Install / Update**.
-6. Confira se ficou assim:
+5. Keep **Install / update OStimGTA.asi** checked and click **Install / Update**.
+6. Check that the result looks like this:
    ```
    mods\
    ├── TOJI.dll
@@ -97,73 +95,73 @@ Instale o TOJI Mods primeiro.
            ├── OStimGTA.ini
            └── OStimGTA\
    ```
-7. Abra o jogo e aperte **Home**. Se deu certo, a aba **OStimGTA** deixa de ficar cinza e mostra "Detectado".
+7. Start the game and press **Home**. If it worked, the **OStimGTA** tab is no longer grey and shows "Detected".
 
-**Se você já usa o VISE ou o ViceHook instalado à parte**, coloque o OStimGTA na pasta dele, seguindo as instruções do repositório oficial. Não instale nos dois lugares.
+**If you already use a separate installation of VISE or ViceHook**, put OStimGTA in that loader's folder instead, following the official repository's instructions. Do not install it in both places.
 
-### Teclas com o OStimGTA
+### Keys with OStimGTA
 
-O TOJI Mods traz um `OStimGTA.ini` com estas teclas. Um arquivo que já existe nunca é trocado; nesse caso, valem as teclas que estiverem nele.
+TOJI Mods comes with an `OStimGTA.ini` that sets the keys below. An existing file is never replaced; in that case, the keys in that file apply.
 
-| Tecla | O que faz |
+| Key | Action |
 |---|---|
-| **F8** | Conversa com o NPC (TOJI) |
-| **F7** | Menu do OStimGTA |
-| **Backspace** | Encerra a cena |
-| **F6** | Câmera livre |
-| **F3** | Mostra ou esconde os painéis |
-| **-** e **=** | Velocidade |
+| **F8** | Talk to the NPC (TOJI) |
+| **F7** | OStimGTA menu |
+| **Backspace** | End the scene |
+| **F6** | Free camera |
+| **F3** | Show or hide the panels |
+| **-** and **=** | Speed |
 
-Mudanças feitas na aba OStimGTA do menu TOJI valem a partir da próxima vez que o jogo abrir. A exceção são as opções do próprio TOJI, que valem na hora.
+Changes made in the OStimGTA tab of the TOJI menu take effect the next time the game starts, except for TOJI's own options, which apply immediately.
 
-### Não funcionou?
-- **Aba cinza:** o `OStimGTA.asi` não foi carregado. Confira a pasta do passo 4.
-- **Menu abre, mas sem animações:** faltou a pasta `OStimGTA\` ao lado do `.asi`. Rode o instalador dele de novo.
-- **Outro problema:** veja `logs\toji.log`, na pasta do Tequila. Ele recomeça a cada vez que o jogo abre, então copie antes de abrir de novo.
+### Troubleshooting
+- **The tab is grey:** `OStimGTA.asi` was not loaded. Check the folder from step 4.
+- **The menu opens but there are no animations:** the `OStimGTA\` folder is missing next to the `.asi` file. Run its installer again.
+- **Anything else:** check `logs\toji.log` in your Tequila folder. It is restarted every time the game opens, so copy it before launching again.
 
-## Compilar
+## Building
 
-Requisitos: Windows, Rust (MSVC) e as ferramentas de C++ do Visual Studio.
+Requirements: Windows, Rust (MSVC) and the Visual Studio C++ build tools.
 
 ```powershell
 cd mods-src\payload
 cargo build --release
 ```
 
-O resultado fica em `mods-src\payload\target\release\TOJI.dll`.
+The result is `mods-src\payload\target\release\TOJI.dll`.
 
-| Pasta | Conteúdo |
+| Folder | Contents |
 |---|---|
-| `mods-src\payload` | A `TOJI.dll`: junta os mods, o menu e as correções |
-| `mods-src\src` | Base comum e traduções (`lang_ptbr.tsv`) |
-| `mods-src\ui` | Janelas do menu, diálogos e OBody |
-| `mods-src\mods` | Código de cada mod |
-| `toji-instalador` | Instalador em português, inglês e espanhol |
+| `mods-src\payload` | `TOJI.dll`: brings together the mods, the menu and the fixes |
+| `mods-src\src` | Shared code and translations |
+| `mods-src\ui` | Menu windows, dialogs and OBody |
+| `mods-src\mods` | The code of each mod |
+| `toji-instalador` | The installer, in English, Portuguese and Spanish |
 
-### O que não está incluído
+### What is not included
 
-- O código do BBCVIHook e as DLLs dele, porque o projeto original não declara uma licença.
-- As animações do Velvet e outros arquivos cuja origem ou permissão de redistribuição não foi confirmada.
-- Executáveis, DLLs prontas e arquivos do jogo.
+- The code and DLLs of BBCVIHook, because the original project does not state a license.
+- Velvet's animations and other files whose origin or redistribution permission has not been confirmed.
+- Executables, prebuilt DLLs and game files.
 
-Por isso, a `TOJI.dll` compila, mas o Velvet fica sem as animações dele. O instalador só compila com `mods-src\tools\pester-ui-patcher\assets\pester_ui_pack.bin`, que também ficou de fora.
+This means `TOJI.dll` can be built, but Velvet will not have its animations. The installer only builds with `mods-src\tools\pester-ui-patcher\assets\pester_ui_pack.bin`, which is also left out.
 
-## Créditos
+## Credits
 
-| Autor | Contribuição | Licença |
+| Author | Contribution | License |
 |---|---|---|
-| **fxceless**, **[Bd105](https://github.com/Bd105/bbc-mods)** e colaboradores | BBC Mods e Intimacy (VISF), a base do TOJI e do Velvet | GPL-3.0 |
-| **fxceless**, **[Bd105](https://github.com/Bd105/BBCVIHook)** e colaboradores | BBCVIHook, a base do TOJIHook | não declarada |
-| **toji1x1x1** | TOJI Mods e Velvet: continuidade, integrações e novas correções | GPL-3.0 |
-| **[FiveNine](https://github.com/FiveNine/truekeys)**, com pesquisa de **Night6767** | TrueKeys: roda do mouse e mouse no menu de pausa | GPL-3.0-only |
+| **fxceless**, **[Bd105](https://github.com/Bd105/bbc-mods)** and contributors | BBC Mods and Intimacy (VISF), which TOJI and Velvet are based on | GPL-3.0 |
+| **fxceless**, **[Bd105](https://github.com/Bd105/BBCVIHook)** and contributors | BBCVIHook, which TOJIHook is based on | Not stated |
+| **toji1x1x1** | TOJI Mods and Velvet: continuation, integrations and new fixes | GPL-3.0 |
+| **[FiveNine](https://github.com/FiveNine/truekeys)**, with research by **Night6767** | TrueKeys: mouse wheel and mouse support in the pause menu | GPL-3.0-only |
 | **[Vausito](https://github.com/Vausito/persistent-makeup)** | Persistent Makeup | MIT |
-| **[charleskleinman](https://github.com/charleskleinman/OStimGTA)** | OStimGTA, mod separado com o qual o Velvet convive | GPL-3.0 |
-| **[recompdev](https://github.com/recompdev/tequila)** | Tequila | ver o projeto |
+| **[charleskleinman](https://github.com/charleskleinman/OStimGTA)** | OStimGTA, a separate mod that Velvet works alongside | GPL-3.0 |
+| **[recompdev](https://github.com/recompdev/tequila)** | Tequila | See the project |
 
-O desenvolvimento teve ajuda de ferramentas de IA.
+AI tools were used during development.
 
-## Licença
+## License
 
-O TOJI Mods como um todo segue a **[GPL-3.0](LICENSE)**, sem "ou posterior", por causa das partes do TrueKeys. Quem distribuir uma versão modificada precisa manter a licença e os créditos e oferecer o código-fonte.
+TOJI Mods as a whole is licensed under **[GPL-3.0](LICENSE)** only, because of the parts taken from TrueKeys. Anyone who distributes a modified version must keep the license and credits and make the source code available.
 
-O texto da licença MIT do Persistent Makeup está em `mods-src\payload\native\persistent_makeup.LICENSE`. A licença do projeto não dá nenhum direito sobre GTA VI ou qualquer material da Rockstar Games / Take-Two. Se os detentores dos direitos pedirem a remoção, o repositório sai do ar.
+The MIT license text of Persistent Makeup is in `mods-src\payload\native\persistent_makeup.LICENSE`. The project's license grants no rights over the game or its owners' material. If the rights holders ask for removal, this repository will be taken down.

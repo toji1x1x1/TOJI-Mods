@@ -1166,7 +1166,7 @@ pub(crate) fn select_open_pole_yaw(preferred_yaw: f32, mut is_open: impl FnMut(f
 /// Computes `(origin_pos, scene_yaw_rad, use_extract_initial_offset)` for native
 /// `TASK_SCRIPTED_ANIMATION` pole dispatch:
 /// - If `crClip::GetInitialTransform` reports a pole-local authored initial mover offset
-///   (`0.02 < |xy| <= 0.85`, as in Rockstar's `joh@pole_dancer` / `club_joh_vip_pole_dancer` /
+///   (`0.02 < |xy| <= 0.85`, as in the game's `joh@pole_dancer` / `club_joh_vip_pole_dancer` /
 ///   `delights@pole_dancer` clips), anchors the native scene origin directly on `pole_pos` (plus
 ///   any live user `nudge_pos`), rotates `scene_yaw_rad` so `clip_init.xy` lands directly on the
 ///   `WorldProbe`-verified open approach side `away = (+sin(eff_yaw), -cos(eff_yaw))` (preventing

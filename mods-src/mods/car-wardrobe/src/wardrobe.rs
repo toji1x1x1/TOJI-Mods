@@ -11,7 +11,7 @@
 //!   2. `08d17348:0x167c57(wardrobe, 2, Anchor48, 0)` — `IWardrobe::Open`
 //!      with `Anchor48` populated from the player's current feet position & heading and `extra = 0`
 //!      (verified in `08d17348:0x8986b6`: `null` automatically loads the active protagonist's native
-//!      wardrobe catalog — Lucia/Mandy/Vicki or Jason — and runs Rockstar's full Safehouse Wardrobe
+//!      wardrobe catalog — Lucia/Mandy/Vicki or Jason — and runs the game's full Safehouse Wardrobe
 //!      UI, camera, animations, save persistence, `Mandy and Vicki`, and `Body Studio` natively).
 
 use std::sync::Mutex;
@@ -118,7 +118,7 @@ fn is_ped_jason_locked(b: usize, ped: usize) -> Option<bool> {
 }
 
 /// Schedules a lightweight background pre-warm (`RequestAssets` + `type=0xd79` catalog loader)
-/// once the player has settled in freeroam, matching Rockstar's safehouse preloader (`08d17348:0x855125`)
+/// once the player has settled in freeroam, matching the game's safehouse preloader (`08d17348:0x855125`)
 /// so opening the Car Trunk Wardrobe is instant instead of waiting ~5s for catalog loading.
 pub fn maybe_queue_prewarm_locked(ped: usize) {
     if PENDING_OPEN.load(Ordering::Acquire) || PENDING_PREWARM.load(Ordering::Acquire) {
@@ -149,7 +149,7 @@ pub fn maybe_queue_prewarm_locked(ped: usize) {
 }
 
 /// Captures the player's current feet position, heading, and room/character hash while
-/// `RVA_NATIVES_LOCK` is held, and queues opening Rockstar's native Safehouse Wardrobe on the
+/// `RVA_NATIVES_LOCK` is held, and queues opening the game's native Safehouse Wardrobe on the
 /// next `5b5eeffe` post-unlock boundary.
 pub fn queue_open_locked(ped: usize) -> bool {
     let b = base();
@@ -214,7 +214,7 @@ pub fn queue_open_locked(ped: usize) -> bool {
 }
 
 /// Returns `true` while our triggered Safehouse Wardrobe session is opening or active.
-/// Automatically resets once Rockstar's `type=0x1bff` controller finishes and clears its flags.
+/// Automatically resets once the game's `type=0x1bff` controller finishes and clears its flags.
 pub fn is_session_active() -> bool {
     if PENDING_OPEN.load(Ordering::Acquire) {
         return true;
@@ -515,7 +515,7 @@ fn resolve_catalog_hash(b: usize, vm_ctx: usize, prog_08d17348: usize, is_jason:
 
 /// Pre-streams `IWardrobe::RequestAssets(true)` and pre-loads the active protagonist's `type=0xd79`
 /// wardrobe catalog into `[wardrobe_obj + 0x140 + 8]` (GC-rooted, `m_ownsCatalog = 0`) in the
-/// background, matching Rockstar's safehouse preloader (`08d17348:0x855125`).
+/// background, matching the game's safehouse preloader (`08d17348:0x855125`).
 fn run_prewarm_post_unlock(b: usize, vm_ctx: usize, prog_08d17348: usize) {
     let Some((_ws, wardrobe_obj)) = resolve_wardrobe_singleton(b, vm_ctx, prog_08d17348) else {
         return;
@@ -634,7 +634,7 @@ fn pack_anchor48(p: &OpenParams) -> [u64; 6] {
 }
 
 /// Called right **after** `orig_unlock(RVA_NATIVES_LOCK)` releases the natives lock.
-/// When the current thread is `5b5eeffe`, handles pending background pre-warm OR invokes Rockstar's
+/// When the current thread is `5b5eeffe`, handles pending background pre-warm OR invokes the game's
 /// real Safehouse Wardrobe controller (`IWardrobe::RequestAssets` + `IWardrobe::Open`).
 pub fn try_dispatch_post_unlock() {
     let want_open = PENDING_OPEN.load(Ordering::Acquire);

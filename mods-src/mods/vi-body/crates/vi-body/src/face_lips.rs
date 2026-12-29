@@ -1,5 +1,5 @@
 //! Native the Xbox title 3D Lip Geometry Sculpting via `crExpressions::ProcessAll` (`0x0011_B580`)
-//! and Rockstar's `FaceEngine` (`FacialTranslation` `0x364D_3BDB` + `GenericControl` `0x2DEE_FADD`).
+//! and the game's `FaceEngine` (`FacialTranslation` `0x364D_3BDB` + `GenericControl` `0x2DEE_FADD`).
 //!
 //! Verified on the Xbox title Xbox Series X build 1.0.2.1 (same proven pipeline as VISF `face.rs`):
 //! - Hooks `crExpressions::ProcessAll(exprs, frame_proxy, ctx, scratch, mode_tag, extra)`
@@ -9,7 +9,7 @@
 //! - Reads the live `crFrame*` at `[frame_proxy + 0x20]`, enables `FaceEngine` facial-layer
 //!   weights (`0xFA01_9324`, `0x37FA_9CFD` on `TRACK_GENERIC_CONTROL`), and idempotently blends
 //!   the user's `LipSculpt` controls onto verified `anim.rpf` `TRACK_FACIAL_TRANSLATION` DOFs
-//!   so Rockstar's own `FaceEngine` drives facial lip bones AND GPU `MorphShape` blendshapes.
+//!   so the game's own `FaceEngine` drives facial lip bones AND GPU `MorphShape` blendshapes.
 
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 
@@ -501,7 +501,7 @@ unsafe fn inject_face_dofs(
         return;
     }
 
-    // 1. Enable Rockstar's FaceEngine facial expression layer weights (`genericcontrol` = 1.0).
+    // 1. Enable the game's FaceEngine facial expression layer weights (`genericcontrol` = 1.0).
     let mut ctrl_hits = 0usize;
     for &id in &FACE_ENABLE_CONTROLS {
         if let Some(e) = find_crframe_dof(entries, TRACK_GENERIC_CONTROL, id) {
@@ -529,7 +529,7 @@ unsafe fn inject_face_dofs(
     }
 
     // 3. When inspecting `Teeth / Grills` in Body Studio, smoothly open jaw + part lips idempotently
-    //    using Rockstar's verified `FaceEngine` DOFs (`0xFFA7_2C3E` Jaw Vec2 + upper/lower lip part).
+    //    using the game's verified `FaceEngine` DOFs (`0xFFA7_2C3E` Jaw Vec2 + upper/lower lip part).
     if do_grills {
         let w = grills_w.clamp(0.0, 1.0);
         let mut g_hits = 0usize;

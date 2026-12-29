@@ -3305,7 +3305,7 @@ unsafe fn apply_pose_to_skeleton(skel: usize, st: &DriverState, actor_idx: usize
     drop(live_guard);
 
     // Fallback jaw/chin pose ONLY for generic peds without FaceEngine `FacialTranslation` DOFs.
-    // For Mandy & hero peds, `hook_expr_process_all` (`0x14011B580`) drives Rockstar's native
+    // For Mandy & hero peds, `hook_expr_process_all` (`0x14011B580`) drives the game's native
     // `FaceEngine` expressions (`FacialTranslation` -> lips, jaw, teeth, tongue, AND GPU MorphShapes)
     // directly so bones and morph blendshapes stay 100% synchronized.
     let actor_giving_oral = (actor_idx == 1 && st.oral_role.female_gives_oral())
@@ -3454,7 +3454,7 @@ unsafe fn apply_oral_mouth_pose(
 /// Detour of `crExpressions::ProcessAll(exprs, frame_proxy, ctx, scratch, mode_tag, extra)` (`0x14011B580`).
 /// Lock-free hot path: injects verified `FaceEngine` `FacialTranslation` (`0x364D_3BDB`) DOFs into
 /// BOTH Jason's (`ACTOR_SKEL[0]`) and Mandy's (`ACTOR_SKEL[1]`) live `crFrame` (`[frame_proxy + 0x20]`),
-/// then lets Rockstar's native `FaceEngine` evaluate all eyelids, brows, lips, cheeks, jaw, teeth,
+/// then lets the game's native `FaceEngine` evaluate all eyelids, brows, lips, cheeks, jaw, teeth,
 /// tongue, wrinkles, and GPU `MorphShape` blendshapes automatically.
 pub extern "system" fn hook_expr_process_all(
     exprs: usize,
@@ -7734,7 +7734,7 @@ pub extern "system" fn hook_update_groom_bbox(
 
 /// Detour of `smhGroomInstance::BuildSimDispatch(groom, out_dispatch)` (`0x1451FC540`).
 /// While a paired intimacy scene is active, clears `[out_dispatch + 0xE8] & 0x02` (routes the
-/// active actors' strand hair natively through Rockstar's `smh_pose` skinned path instead of
+/// active actors' strand hair natively through the game's `smh_pose` skinned path instead of
 /// `smh_sim` colliding against stale standing capsules) and clears `[out_dispatch + 0xEA] & 0x40`
 /// (resets sim state). On the first frame after scene exit, performs a one-shot reset of `0xEA`
 /// bit `6` while leaving `0xE8` bit `1` untouched so full `smh_sim` resumes cleanly from standing.
@@ -7823,7 +7823,7 @@ fn secmo_active_actor_comp(ctx: usize) -> Option<usize> {
 /// Detour of `CAnimDirectorComponentSecMo::SyncNodeFlags(ctx, node)` (`0x142BA5D80`).
 /// Temporarily masks `[comp + 0x1F0]` bits `2..6` (`& !0x7C`), sets cloth/secmo LOD (`+0x184/+0x188`)
 /// to `3.0` (skinned LOD >= 2) and weight (`+0x18C`) to `0.0` for our two active scene actors, calls
-/// Rockstar's original sync function (which natively switches `crmtNodeCloth` / `crmtNodeSecondaryMotion`
+/// the game's original sync function (which natively switches `crmtNodeCloth` / `crmtNodeSecondaryMotion`
 /// into pure skinned mode), and immediately restores the exact original component fields so there is
 /// zero persistent mutation when the scene ends.
 pub extern "system" fn hook_secmo_sync_node_flags(ctx: usize, node: usize) {

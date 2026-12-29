@@ -2372,7 +2372,7 @@ fn refresh_homescreen_banner() {
 
 /// Sets or clears the native home screen `TXT_AppName` / `GRD_AppName` banner override shared by
 /// our injected custom phone apps (Fappages & Pester). Passing `Some(label_hash)` displays that
-/// localized app name; passing `None` immediately restores Rockstar's real `UiHomeScreenApp` state.
+/// localized app name; passing `None` immediately restores the game's real `UiHomeScreenApp` state.
 pub fn set_custom_home_banner(label_hash: Option<u32>) {
     match label_hash {
         Some(h) => {
@@ -2395,7 +2395,7 @@ pub fn set_custom_home_banner(label_hash: Option<u32>) {
 /// While a custom home screen tile (Fappages or Pester) is focused (`CUSTOM_BANNER_LABEL != 0`),
 /// substitutes our real `CParDataModelProperty` stand-ins (`"Fappages"` / `"Pester"` / `true`) for
 /// `UiHomeScreenApp._appHomeScreenFocusedAppLabel` and `UiHomeScreenApp._showAppName` without ever
-/// mutating Rockstar's GC script heap or redirecting any vanilla `SCRN_HomeScreen` bindings.
+/// mutating the game's GC script heap or redirecting any vanilla `SCRN_HomeScreen` bindings.
 pub unsafe extern "win64" fn hook_ui_datamodel_push_prop(
     group_count: u32,
     groups: usize,
@@ -2631,7 +2631,7 @@ pub fn handle_cellphone_event(event_hash: u32, hash_param: u32) -> bool {
                 TILE_FOCUSED.store(true, Ordering::Release);
                 set_custom_home_banner(Some(TXT_FAPPAGES_APP_NAME));
                 tracing::info!("intimacy/fappages: home screen tile focused (Fappages) -> refreshing native app name banner");
-                // Swallow so Rockstar's 10-app home screen script does not blank out `_appHomeScreenFocusedAppLabel`
+                // Swallow so the game's 10-app home screen script does not blank out `_appHomeScreenFocusedAppLabel`
                 // or hide `_showAppName` for our injected custom tiles.
                 return true;
             } else if TILE_FOCUSED.swap(false, Ordering::AcqRel) {

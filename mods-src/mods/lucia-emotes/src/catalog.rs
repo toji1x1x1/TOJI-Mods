@@ -310,7 +310,7 @@ pub fn custom_pose_clone(idx: usize) -> Option<SoloPanimPose> {
 }
 
 // ============================================================================
-// Native Rockstar `anim.rpf` Emote Catalog (In-Wheel `EMOTES` Tab: 8 Slots)
+// Native game `anim.rpf` Emote Catalog (In-Wheel `EMOTES` Tab: 8 Slots)
 // ============================================================================
 
 #[derive(Clone, Copy)]

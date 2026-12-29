@@ -1,14 +1,14 @@
 //! native in-game Pause Menu -> **Mod Settings** integration (`bbc-mods` `native_screen.rs`).
 //!
-//! Registers 100% native Rockstar slider bars (`WIDGET_SLIDER_INT`) and toggles (`WIDGET_TOGGLE_BOOL`)
+//! Registers 100% native game slider bars (`WIDGET_SLIDER_INT`) and toggles (`WIDGET_TOGGLE_BOOL`)
 //! across 4 organized tabs — working natively on Keyboard, Mouse, Xbox, AND PlayStation DualSense:
 //! 1. **Body Studio**: Master switches, Per-Character Auto-Load Preset selectors (`Mandy`, `Vicky`,
 //!    `Lucia`, `Jason`), Active Sculpt Character, Skin Normal-Map Tier, Save & Reset actions.
-//! 2. **Body: Chest & Butt**: Native Rockstar sliders for Breasts, Breast Height/Spacing/Cleavage,
+//! 2. **Body: Chest & Butt**: Native game sliders for Breasts, Breast Height/Spacing/Cleavage,
 //!    Butt, Hip Width/Height, and Breast/Butt Hyper Bones.
-//! 3. **Body: Abs & Curves**: Native Rockstar sliders for Belly/Waist/Hips/Thighs Weight and
+//! 3. **Body: Abs & Curves**: Native game sliders for Belly/Waist/Hips/Thighs Weight and
 //!    Abs/Glutes/Quads/Chest/Biceps/Shoulders Muscle + Waist/Thigh Hyper Bones.
-//! 4. **Body: Jason Anatomy**: Native Rockstar sliders for Jason's Dick Length, Dick Girth,
+//! 4. **Body: Jason Anatomy**: Native game sliders for Jason's Dick Length, Dick Girth,
 //!    Glans Size, and Scrotum / Balls Size (composing multiplicatively on top of VISF).
 
 use std::ffi::c_void;

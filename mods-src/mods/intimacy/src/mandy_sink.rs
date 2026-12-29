@@ -294,7 +294,7 @@ pub extern "win64" fn hook_native_get_game_timer_secs(ctx: usize) {
     }
 }
 
-/// Acquires a native Rockstar `fwTimer` UI pause token (`0x1422269B0(1)`) while our Channel 7
+/// Acquires a native game `fwTimer` UI pause token (`0x1422269B0(1)`) while our Channel 7
 /// choice modal is open, freezing the entire world, audio, subtitles, `CAnimScene`, `CConversation`,
 /// physics, and `scrThread` cleanly while Channel 7 UI remains 100% interactive on KB+M & Controller.
 pub fn acquire_modal_pause_token() {
@@ -312,7 +312,7 @@ pub fn acquire_modal_pause_token() {
     tracing::info!("intimacy: acquired native fwTimer modal PauseToken={tok:#x} (Phase A full world/audio pause)");
 }
 
-/// Releases our native Rockstar `fwTimer` UI pause token (`0x1459A31D0(&mut token)`) immediately on
+/// Releases our native game `fwTimer` UI pause token (`0x1459A31D0(&mut token)`) immediately on
 /// modal dismissal/selection so either Pipework resumes or Phase B intimacy animation runs at 60 FPS.
 pub fn release_modal_pause_token() {
     let b = base();
@@ -328,7 +328,7 @@ pub fn release_modal_pause_token() {
     unsafe { rem_req(&mut *slot) };
     *slot = 0;
     // Reset so the very first Phase B frame after Phase A calls `AudioUnPauseStreams` cleanly
-    // (undoing the `AudioPauseStreams` that Rockstar's pause path ran while the modal was open).
+    // (undoing the `AudioPauseStreams` that the game's pause path ran while the modal was open).
     AUDIO_SPEECH_PAUSED_PHASE_B.store(false, Ordering::Release);
     tracing::info!("intimacy: released native fwTimer modal PauseToken={old:#x}");
 }
@@ -336,7 +336,7 @@ pub fn release_modal_pause_token() {
 /// Detour of `ComputeSpeechTimerId(audSpeechInitParams*) -> u32` (`0x142A9B750`, sole caller
 /// `inner_sound::BaseInit` at `0x140C25811`).
 /// Redirects normal gameplay speech (`orig == 0`, which otherwise shares `Timer[0]` with ambient
-/// world audio) onto `Timer[6]` (`0x14AA31B40`, already inside Rockstar's `g_AudioPauseGroups = [0, 6]`).
+/// world audio) onto `Timer[6]` (`0x14AA31B40`, already inside the game's `g_AudioPauseGroups = [0, 6]`).
 /// During normal gameplay and native Pause Menu / Phase A modal pause, `Timer[6]` behaves identically
 /// to `Timer[0]`; during Phase B (sex scene), `hook_audio_unpause` holds ONLY `Timer[6]` paused so
 /// ambient background sounds on `Timer[0]` continue playing uninterrupted.
@@ -701,7 +701,7 @@ pub extern "win64" fn hook_ai_task_update(tree: usize, task: usize, dt: f32) -> 
     }
 }
 
-/// Mirrors Rockstar's own SecMo-disabled clear path (`0x144EECDEC..0x144EECE28` -> `0x14007A7D0`):
+/// Mirrors the game's own SecMo-disabled clear path (`0x144EECDEC..0x144EECE28` -> `0x14007A7D0`):
 /// looks up `CAnimDirectorComponentSecMo` via `[base + RVA_SECMO_COMP_TYPE]` and zeroes
 /// `[secmo + 0xC4] = 0` (`m_ColliderCount`). Without this, skipping `0x144EECDC0` leaves the
 /// actor's standing-pose body OBB/capsule colliders frozen in `[secmo + 0xC8]`, which `0x1403B0D70`
@@ -1225,7 +1225,7 @@ pub extern "system" fn hook_speech_line_play(line: usize, params: usize) -> u8 {
 
             // Primary trigger: `ig7_crash1_10` starts the 18s cigar-box kitchen counter sequence.
             // Let ALL `ig7_crash1_10..16` lines queue normally in `CConversation` (do NOT abort
-            // `12..16` with `return 0`!), then at +6.0s pause `CConversationDirector` AND Rockstar's
+            // `12..16` with `return 0`!), then at +6.0s pause `CConversationDirector` AND the game's
             // native `audSoundManager` gameplay timer groups (`0x14AA31A80`) so `ig7_crash1` freezes
             // silently mid-conversation and resumes seamlessly after the scene ends.
             if !crate::is_scene_active()

@@ -15,7 +15,7 @@ use std::fs;
 use std::path::Path;
 
 use crate::cbbe_calib_table::{
-    CALIB_CHANNELS, CBBE_OSD_SLIDERS, CBBE_ZERO_OFFSET, GTA_J_NEG, GTA_J_POS,
+    CALIB_CHANNELS, CBBE_OSD_SLIDERS, CBBE_ZERO_OFFSET, GAME_J_NEG, GAME_J_POS,
 };
 use crate::{BodyGender, BodyPreset, NormalTier, slugify};
 
@@ -351,7 +351,7 @@ fn solve_female_calibrated(target_dm: &[f32; 24]) -> [f32; 20] {
             .map(|m| (m.ext_min, m.ext_max))
             .unwrap_or((-1.2, 1.8));
         bounds[j] = match cid {
-            // Keep native in-game RIG0 breast & torso morphs inside Rockstar's clean GarmentSurface
+            // Keep native in-game RIG0 breast & torso morphs inside the game's clean GarmentSurface
             // deformation envelope (zero cone-shaped breasts, zero armpit pinching, zero torn tops!).
             "gcbreasts" => (lo.max(-0.80), hi.min(1.10)),
             "gcplasticbreasts" => {
@@ -403,11 +403,11 @@ fn solve_female_calibrated(target_dm: &[f32; 24]) -> [f32; 20] {
             let v = xv[j];
             if v >= 0.0 {
                 for i in 0..24 {
-                    p[i] += GTA_J_POS[j][i] * v;
+                    p[i] += GAME_J_POS[j][i] * v;
                 }
             } else {
                 for i in 0..24 {
-                    p[i] += GTA_J_NEG[j][i] * (-v);
+                    p[i] += GAME_J_NEG[j][i] * (-v);
                 }
             }
         }
@@ -421,11 +421,11 @@ fn solve_female_calibrated(target_dm: &[f32; 24]) -> [f32; 20] {
             let old = x[j];
             if old >= 0.0 {
                 for i in 0..24 {
-                    pred[i] -= GTA_J_POS[j][i] * old;
+                    pred[i] -= GAME_J_POS[j][i] * old;
                 }
             } else {
                 for i in 0..24 {
-                    pred[i] -= GTA_J_NEG[j][i] * (-old);
+                    pred[i] -= GAME_J_NEG[j][i] * (-old);
                 }
             }
             let mut num_p = 0.0f32;
@@ -438,10 +438,10 @@ fn solve_female_calibrated(target_dm: &[f32; 24]) -> [f32; 20] {
                     continue;
                 }
                 let r = target_dm[i] - pred[i];
-                let cp = GTA_J_POS[j][i];
+                let cp = GAME_J_POS[j][i];
                 num_p += wi * cp * r;
                 den_p += wi * cp * cp;
-                let cn = -GTA_J_NEG[j][i];
+                let cn = -GAME_J_NEG[j][i];
                 num_n += wi * cn * r;
                 den_n += wi * cn * cn;
             }
@@ -455,9 +455,9 @@ fn solve_female_calibrated(target_dm: &[f32; 24]) -> [f32; 20] {
                         continue;
                     }
                     let c = if v >= 0.0 {
-                        GTA_J_POS[j][i] * v
+                        GAME_J_POS[j][i] * v
                     } else {
-                        GTA_J_NEG[j][i] * (-v)
+                        GAME_J_NEG[j][i] * (-v)
                     };
                     let e = (pred[i] + c) - target_dm[i];
                     s += wi * e * e;
@@ -468,11 +468,11 @@ fn solve_female_calibrated(target_dm: &[f32; 24]) -> [f32; 20] {
             x[j] = best;
             if best >= 0.0 {
                 for i in 0..24 {
-                    pred[i] += GTA_J_POS[j][i] * best;
+                    pred[i] += GAME_J_POS[j][i] * best;
                 }
             } else {
                 for i in 0..24 {
-                    pred[i] += GTA_J_NEG[j][i] * (-best);
+                    pred[i] += GAME_J_NEG[j][i] * (-best);
                 }
             }
         }

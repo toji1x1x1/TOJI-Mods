@@ -1256,7 +1256,7 @@ unsafe fn play_ped_vocalization(
         if voice_hash != 0 {
             (p.add(OFF_PARAMS_VOICE_HASH) as *mut u32).write_unaligned(voice_hash);
         }
-        // Keep `[+0x197]` at Rockstar's default `1` so `ComputeSpeechTimerId` (`0x142A9B750`) stays on
+        // Keep `[+0x197]` at the game's default `1` so `ComputeSpeechTimerId` (`0x142A9B750`) stays on
         // unpaused `Timer[0]` via `mandy_sink::hook_compute_speech_timer_id` (and preserves `[snd+0xA8D]` bit 7).
         *p.add(OFF_PARAMS_SCRIPT_FLAG) = 1;
         // Allow repeating the same context across consecutive beats (randomizes across the pinned banks/takes),

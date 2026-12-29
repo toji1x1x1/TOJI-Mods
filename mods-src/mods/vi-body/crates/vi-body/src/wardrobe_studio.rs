@@ -5695,7 +5695,7 @@ pub fn tick(now_ms: u64) {
     } else {
         bones::set_armpit_preview(false, &[], now_ms);
     }
-    // Drive Rockstar's real native `camScriptDirector` zoom camera matching the focused row:
+    // Drive the game's real native `camScriptDirector` zoom camera matching the focused row:
     // - On the 9-category top menu (`focused_row == None`) -> Full body Wardrobe camera.
     // - Armpit Hair / Color        -> Armpits upper-torso closeup (`22°` FOV + arms raised)
     // - Fingernails / Hand Tattoos -> Hands closeup (`20°` FOV)
@@ -6681,7 +6681,7 @@ fn find_leaf_meta(node_ptr: usize, depth: usize) -> Option<[u8; 13]> {
 
 /// Searches native Wardrobe tabs (e.g. `NODE_ACCESSORIES -> Jewelry -> Necklaces`) for an
 /// authentic Level-2 intermediate category node (`num_kids > 0 && num_items == 0`) so our 9 Body
-/// Studio category nodes inherit exact Rockstar intermediate-node metadata.
+/// Studio category nodes inherit exact game intermediate-node metadata.
 fn find_intermediate_meta(w_kids: usize, w_num: usize) -> Option<[u8; 13]> {
     for i in 0..w_num.min(64) {
         let Some(tab) = (unsafe { rd::<usize>(w_kids + i * 8) }) else {

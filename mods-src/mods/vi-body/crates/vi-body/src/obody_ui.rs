@@ -1,6 +1,6 @@
 //! 100% native in-game Floating Scrollable OBody Preset Window (`generic_dynamic_list`, `0x2848_F83F`).
 //!
-//! Uses Rockstar's own `MV_Generic_Dynamic_List_Host` (`MENU_BLADE` floating translucent side window)
+//! Uses the game's own `MV_Generic_Dynamic_List_Host` (`MENU_BLADE` floating translucent side window)
 //! + `generic_dynamic_list_main` (`SV_List` + `SBAR_ScrollBar` + `TXT_ItemCount_X / Y`,
 //! `InputContextType = GENERIC_MENU` — full Keyboard, Mouse, Xbox & PlayStation DualSense support)
 //! while keeping the targeted NPC 100% live and unobstructed in 3D right in front of you!
@@ -1460,7 +1460,7 @@ fn open_window_for_target(now_ms: u64) {
 
     // Only freeze wandering ambient NPCs (`story_slot.is_none()`); NEVER freeze story companion
     // protagonists (Lucia/Mandy/Vicky), because starving their safehouse/companion `aiTaskTree`
-    // causes Rockstar's script to reset/despawn them the moment the freeze releases!
+    // causes the game's script to reset/despawn them the moment the freeze releases!
     if cfg.hold_npc_still && !target.is_player && target.story_slot.is_none() {
         HELD_NPC_PED.store(target.ped, Ordering::Release);
     } else {

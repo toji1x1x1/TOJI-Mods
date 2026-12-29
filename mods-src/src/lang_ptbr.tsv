@@ -121,7 +121,7 @@ Hot-reloads all solo .panim files from mods\lucia_emotes\poses\ right away.	Reca
 Custom Radio & Spotify	Rádio personalizada e Spotify
 Enable Custom Radio stations (local folders, streams, YouTube) and Spotify in the Radio Wheel.	Ativa emissoras personalizadas (pastas locais, transmissões, YouTube) e Spotify na roda de rádios.
 Active Station	Estação ativa
-Choose Stock GTA Radio, Spotify, or any Custom Radio station from custom-radios\.	Escolha rádio original do GTA, Spotify ou uma estação de custom-radios\.
+Choose Stock Game Radio, Spotify, or any Custom Radio station from custom-radios\.	Escolha rádio original do jogo, Spotify ou uma estação de custom-radios\.
 Skip Track	Pular faixa
 Hold Radio Wheel (D-Pad Left) + LT/RT to Skip, R3 for Volume, X to Pause (or PgUp/PgDn, Home/End, F6).	Segure a roda de rádio (direcional esquerdo) + LT/RT para pular, R3 para volume e X para pausar (ou PgUp/PgDn, Home/End, F6).
 Audio Output	Saída de áudio
@@ -352,7 +352,7 @@ Nose Piercing	Piercing no nariz
 Face Preset (Save One First)	Preset facial (salve um primeiro)
 Keyboard & Mouse	Teclado e mouse
 Controller	Controle
-Stock GTA Radio	Rádio original do GTA
+Stock Game Radio	Rádio original do jogo
 Use existing settings	Usar configurações existentes
 Sequential	Sequencial
 Shuffle	Aleatório

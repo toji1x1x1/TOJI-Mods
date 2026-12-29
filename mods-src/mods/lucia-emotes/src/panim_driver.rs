@@ -1379,7 +1379,7 @@ extern "win64" fn hook_update_groom_bbox(
 }
 
 /// Detour of `smhGroomInstance::BuildSimDispatch(groom, out_dispatch)` (`0x1451FC540`).
-/// Routes Lucia's strand hair natively through Rockstar's pure skinned `smh_pose` path while a
+/// Routes Lucia's strand hair natively through the game's pure skinned `smh_pose` path while a
 /// solo `.panim` pose is active, and issues a one-shot sim reset on exit so full GPU `smh_sim`
 /// resumes cleanly without stretched/exploding hair strands.
 extern "win64" fn hook_smh_build_sim_dispatch(groom: usize, out_dispatch: *mut u8) {

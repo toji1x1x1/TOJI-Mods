@@ -2,7 +2,7 @@
 //!
 //! Runs lock-free inside `skeleton::hook_expr_process_all` (`crExpressions::ProcessAll`, `RVA 0x0011_B580`),
 //! writing verified `GenericControl` (`0x2DEE_FADD`) and `FacialTranslation` (`0x364D_3BDB`) DOFs directly
-//! into each actor's live `crFrame` (`[frame_proxy + 0x20]`) so Rockstar's own `FaceEngine` evaluates all
+//! into each actor's live `crFrame` (`[frame_proxy + 0x20]`) so the game's own `FaceEngine` evaluates all
 //! facial bones, eyelids, brows, lips, cheeks, jaw, wrinkles, and GPU `MorphShape` blendshapes natively.
 //!
 //! Every DOF hash and value range below was decoded directly from `anim.rpf` human facial dictionaries

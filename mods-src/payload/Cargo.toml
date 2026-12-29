@@ -1,0 +1,39 @@
+[package]
+name = "bbc-mods-dll"
+version = "0.7.86"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Universal standalone DLL bundle of released BBC mods (Mod Settings, Undress/Character Swap/Wardrobe, Classic Mode, VISF WIP)"
+
+[lib]
+name = "TOJI"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+bbc-mods = { path = ".." }
+classic-mode = { path = "../mods/classic-mode" }
+intimacy = { path = "../mods/intimacy" }
+undress-wardrobe = { path = "../mods/undress-wardrobe" }
+car_wardrobe = { path = "../mods/car-wardrobe", features = ["bundled"] }
+lucia-emotes = { path = "../mods/lucia-emotes", features = ["bundled"] }
+toji-ui = { path = "../ui" }
+vi-body = { path = "../mods/vi-body/crates/vi-body", features = ["bundled", "appearance-trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "ansi"] }
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+] }
+
+[build-dependencies]
+cc = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

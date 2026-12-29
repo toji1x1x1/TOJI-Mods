@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>TOJI Instalador</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header data-tauri-drag-region>
+  <img src="icone.png" alt="" data-tauri-drag-region>
+  <strong data-tauri-drag-region>TOJI</strong>
+  <div id="langs" role="group">
+    <button data-lang="pt" title="Portugu&ecirc;s">PT</button><button data-lang="en" title="English">EN</button><button data-lang="es" title="Espa&ntilde;ol">ES</button>
+  </div>
+  <button id="min" class="win"><svg viewBox="0 0 12 12"><path d="M1.5 6h9"/></svg></button>
+  <button id="close" class="win"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+</header>
+<main>
+  <h1 id="title"></h1>
+  <div class="sheet">
+    <div class="row" data-folder="tequila">
+      <div><h2><span data-t="tequilaFolder"></span> <span class="tag">0.8.2</span></h2><output></output></div>
+      <button></button>
+    </div>
+    <div class="row" data-folder="game">
+      <div><h2 data-t="gameFolder"></h2><output></output></div>
+      <button></button>
+    </div>
+  </div>
+  <div class="sheet">
+    <div class="row" data-id="mods">
+      <div><h2>Mods</h2><p data-t="modsText"></p></div>
+      <span class="state"></span>
+    </div>
+    <div class="row" data-id="pester">
+      <div><h2 data-t="pester"></h2><p data-t="pesterText"></p></div>
+      <span class="state"></span><button></button>
+    </div>
+    <div class="row" data-id="mandy">
+      <div><h2 data-t="mandy"></h2><p data-t="mandyText"></p></div>
+      <span class="state"></span><button></button>
+    </div>
+  </div>
+  <footer>
+    <p id="message" role="status"></p>
+    <button id="remove" hidden></button>
+    <button id="install" class="main"></button>
+  </footer>
+</main>
+<div id="bar" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

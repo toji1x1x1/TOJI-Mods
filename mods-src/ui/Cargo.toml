@@ -1,0 +1,46 @@
+[package]
+name = "toji-ui"
+# The version of TOJI Mods: the menu's footer shows it and the installer is made with it. Changed only here.
+version = "1.6.2"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "TOJI's own windows over the game: the settings menu, the choice dialog and the OBody list"
+
+[dependencies]
+miniz_oxide = "0.8.9"
+texture2ddecoder = "0.1.2"
+tracing = "0.1"
+windows-numerics = "0.3"
+windows = { version = "0.62.2", features = [
+    "Foundation",
+    "Foundation_Numerics",
+    "Graphics_DirectX",
+    "System",
+    "UI",
+    "UI_Composition",
+    "UI_Composition_Desktop",
+    "Win32_Foundation",
+    "Win32_Graphics_Direct2D",
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_DirectWrite",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Imaging",
+    "Win32_Media_Audio",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_WinRT",
+    "Win32_System_WinRT_Composition",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }

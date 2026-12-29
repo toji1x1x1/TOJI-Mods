@@ -1,0 +1,179 @@
+"use strict";
+const { core, event, window: win } = window.__TAURI__;
+const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const TEXTS = {
+  pt: {
+    html: "pt-BR", window: "TOJI Instalador", language: "Idioma", minimize: "Minimizar", close: "Fechar",
+    tequilaFolder: "Pasta do Tequila", version: "Versão do Tequila compatível com estes mods", gameFolder: "Pasta do jogo",
+    modsText: "Body Studio, Intimacy, Lucia Emotes, guarda-roupa do carro, TOJIHook e instalador de presets.",
+    pester: "Arte do Pester e do Fappages", pesterText: "Retratos de perfil e ícones dos dois aplicativos no celular.",
+    mandy: "Textura de pele da Mandy", mandyText: "Ajuste na textura do corpo da personagem.",
+    states: { original: "Necessário", installed: "Ativado", partial: "Outra versão", unknown: "Versão desconhecida", missing: "Arquivo não encontrado" },
+    noFolder: "Escolha a pasta", change: "Trocar pasta", choose: "Escolher pasta", restore: "Restaurar original", install: "Instalar",
+    titleDone: "Mods instalados", titleUpdate: "Atualizar os mods", titleInstall: "Instalar os mods",
+    again: "Reinstalar", updateAll: "Atualizar tudo", installAll: "Instalar tudo", removeAll: "Desinstalar tudo", confirm: "Confirmar",
+    noPackage: "Este instalador está sem o pacote dos mods.", checking: "Conferindo os arquivos",
+    itemInstalled: "instalado", itemRestored: "original restaurado", allInstalled: "Tudo instalado. Pode abrir o jogo.",
+    sure: "Isto remove os mods e devolve os dois arquivos originais do jogo. Seus presets e ajustes ficam.",
+    removed: "Mods removidos e arquivos originais de volta. Seus presets e ajustes continuam na pasta mods.",
+    wait: "Espere terminar antes de fechar.",
+  },
+  en: {
+    html: "en", window: "TOJI Installer", language: "Language", minimize: "Minimize", close: "Close",
+    tequilaFolder: "Tequila folder", version: "Tequila version these mods work with", gameFolder: "Game folder",
+    modsText: "Body Studio, Intimacy, Lucia Emotes, car wardrobe, TOJIHook and preset installer.",
+    pester: "Pester and Fappages art", pesterText: "Profile portraits and icons for the two phone apps.",
+    mandy: "Mandy skin texture", mandyText: "Adjustment to the character's body texture.",
+    states: { original: "Required", installed: "Enabled", partial: "Other version", unknown: "Unknown version", missing: "File not found" },
+    noFolder: "Choose the folder", change: "Change folder", choose: "Choose folder", restore: "Restore original", install: "Install",
+    titleDone: "Mods installed", titleUpdate: "Update the mods", titleInstall: "Install the mods",
+    again: "Reinstall", updateAll: "Update all", installAll: "Install all", removeAll: "Uninstall all", confirm: "Confirm",
+    noPackage: "This installer is missing the mods package.", checking: "Checking the files",
+    itemInstalled: "installed", itemRestored: "original restored", allInstalled: "All installed. You can start the game.",
+    sure: "This removes the mods and brings back the two original game files. Your presets and settings stay.",
+    removed: "Mods removed and original files restored. Your presets and settings are still in the mods folder.",
+    wait: "Wait until it has finished before closing.",
+  },
+  es: {
+    html: "es", window: "TOJI Instalador", language: "Idioma", minimize: "Minimizar", close: "Cerrar",
+    tequilaFolder: "Carpeta de Tequila", version: "Versión de Tequila compatible con estos mods", gameFolder: "Carpeta del juego",
+    modsText: "Body Studio, Intimacy, Lucia Emotes, armario del coche, TOJIHook e instalador de presets.",
+    pester: "Arte de Pester y Fappages", pesterText: "Retratos de perfil e iconos de las dos aplicaciones del móvil.",
+    mandy: "Textura de piel de Mandy", mandyText: "Ajuste en la textura del cuerpo del personaje.",
+    states: { original: "Necesario", installed: "Activado", partial: "Otra versión", unknown: "Versión desconocida", missing: "Archivo no encontrado" },
+    noFolder: "Elige la carpeta", change: "Cambiar carpeta", choose: "Elegir carpeta", restore: "Restaurar original", install: "Instalar",
+    titleDone: "Mods instalados", titleUpdate: "Actualizar los mods", titleInstall: "Instalar los mods",
+    again: "Reinstalar", updateAll: "Actualizar todo", installAll: "Instalar todo", removeAll: "Desinstalar todo", confirm: "Confirmar",
+    noPackage: "A este instalador le falta el paquete de los mods.", checking: "Comprobando los archivos",
+    itemInstalled: "instalado", itemRestored: "original restaurado", allInstalled: "Todo instalado. Ya puedes abrir el juego.",
+    sure: "Esto quita los mods y devuelve los dos archivos originales del juego. Tus presets y ajustes se quedan.",
+    removed: "Mods quitados y archivos originales restaurados. Tus presets y ajustes siguen en la carpeta mods.",
+    wait: "Espera a que termine antes de cerrar.",
+  },
+};
+let T = TEXTS.en;
+let busy = false;
+
+function speak(code) {
+  T = TEXTS[code] ?? TEXTS.en;
+  document.documentElement.lang = T.html;
+  document.title = T.window;
+  for (const el of $$("[data-t]")) el.textContent = T[el.dataset.t];
+  $(".tag").title = T.version;
+  $("#langs").setAttribute("aria-label", T.language);
+  $("#min").setAttribute("aria-label", T.minimize);
+  $("#close").setAttribute("aria-label", T.close);
+  for (const b of $$("#langs button")) b.setAttribute("aria-pressed", String(b.dataset.lang === code));
+}
+
+function say(text, error = false) {
+  $("#message").textContent = text;
+  $("#message").classList.toggle("error", error);
+}
+
+function setBusy(on) {
+  busy = on;
+  $("#bar").hidden = !on;
+  for (const b of $$("main button, #langs button")) b.disabled = on || b.dataset.off === "1";
+}
+
+const allow = (button, on) => { button.dataset.off = on ? "0" : "1"; };
+
+function show(status) {
+  speak(status.language);
+  for (const row of $$("[data-folder]")) {
+    const path = status.folders[row.dataset.folder];
+    $("output", row).textContent = $("output", row).title = path ?? T.noFolder;
+    $("button", row).textContent = path ? T.change : T.choose;
+    $("button", row).classList.toggle("main", !path);
+  }
+  for (const row of $$("[data-id]")) {
+    const mods = row.dataset.id === "mods";
+    const info = mods ? { state: status.mods } : status.items.find((i) => i.id === row.dataset.id);
+    const label = $(".state", row);
+    label.textContent = T.states[info?.state] ?? "";
+    label.dataset.state = info?.state ?? "";
+    if (mods) continue;
+    row.title = info?.file ?? "";
+    const button = $("button", row);
+    const restore = info?.state === "installed" || (info?.state === "missing" && info.backup);
+    button.textContent = restore ? T.restore : T.install;
+    button.dataset.action = restore ? "restore" : "install";
+    allow(button, restore ? info.backup : ["original", "partial"].includes(info?.state));
+  }
+  const ready = status.folders.tequila && status.folders.game;
+  const complete = status.mods === "installed" && status.items.every((i) => i.state === "installed");
+  const recorded = status.mods === "installed" || status.mods === "partial";
+  const removable = status.recorded;
+  $("#title").textContent = complete ? T.titleDone : recorded ? T.titleUpdate : T.titleInstall;
+  $("#install").textContent = complete ? T.again : recorded ? T.updateAll : T.installAll;
+  $("#install").classList.toggle("main", !!ready && !complete);
+  allow($("#install"), ready && status.version);
+  $("#remove").textContent = T.removeAll;
+  $("#remove").hidden = !removable;
+  allow($("#remove"), ready);
+  setBusy(false);
+  return status;
+}
+
+async function call(command, args, done) {
+  if (busy) return;
+  setBusy(true);
+  try {
+    const status = show(await core.invoke(command, args));
+    say(done ?? (status.version ? "" : T.noPackage), !done && !status.version);
+  } catch (e) {
+    try { show(await core.invoke("status")); } catch { setBusy(false); }
+    say(String(e), true);
+  }
+}
+
+for (const row of $$("[data-folder]")) {
+  $("button", row).onclick = () => { say(""); call("pick_folder", { which: row.dataset.folder }); };
+}
+for (const row of $$("[data-id]:not([data-id=mods])")) {
+  $("button", row).onclick = (e) => {
+    const { action } = e.currentTarget.dataset;
+    const name = $("h2", row).textContent;
+    say(T.checking);
+    call("run", { action, item: row.dataset.id }, `${name}: ${action === "install" ? T.itemInstalled : T.itemRestored}.`);
+  };
+}
+$("#install").onclick = () => {
+  say(T.checking);
+  call("run", { action: "install", item: null }, T.allInstalled);
+};
+
+// Desinstalar pede um segundo clique.
+let sure = 0;
+$("#remove").onclick = () => {
+  if (!sure) {
+    say(T.sure);
+    $("#remove").textContent = T.confirm;
+    sure = setTimeout(calm, 6000);
+    return;
+  }
+  calm();
+  call("run", { action: "uninstall", item: null }, T.removed);
+};
+function calm() {
+  clearTimeout(sure);
+  sure = 0;
+  $("#remove").textContent = T.removeAll;
+  if (!busy) say("");
+}
+
+for (const b of $$("#langs button")) {
+  b.onclick = () => {
+    if (busy) return;
+    if (sure) calm();
+    say("");
+    call("set_language", { code: b.dataset.lang });
+  };
+}
+
+event.listen("step", (e) => busy && say(e.payload));
+$("#min").onclick = () => win.getCurrentWindow().minimize();
+$("#close").onclick = () => (busy ? say(T.wait, true) : win.getCurrentWindow().close());
+call("status");

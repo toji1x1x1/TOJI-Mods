@@ -1,0 +1,7 @@
+target/
+gen/
+*.exe
+*.dll
+*.asi
+*.panim
+*.log

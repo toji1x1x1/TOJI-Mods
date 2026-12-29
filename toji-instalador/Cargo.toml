@@ -1,0 +1,32 @@
+[package]
+name = "toji-instalador"
+version = "1.0.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Instala e remove os mods TOJI no Tequila, com os dois arquivos do jogo que eles usam"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+mandy-areola-patcher = { path = "../mods-src/tools/mandy-areola-patcher" }
+pester-ui-patcher = { path = "../mods-src/tools/pester-ui-patcher" }
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+rfd = "0.16"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Diagnostics_ToolHelp",
+] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

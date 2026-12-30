@@ -1,6 +1,14 @@
-# TOJI Mods
+<h1 align="center">TOJI Mods&nbsp; | &nbsp;All-In-One Mods</h1>
 
-![TOJI Mods](.github/images/cover.png)
+<p align="center"><img src=".github/images/cover.png" alt="TOJI Mods: Velvet, Body Studio, OBody, Lucia Emotes, Wardrobe, Classic Mode, Fixes and more"></p>
+
+<p align="center">
+  <a href="https://github.com/toji1x1x1/TOJI-Mods/releases/latest"><b>Download</b></a> &nbsp;•&nbsp;
+  <a href="#installation"><b>Installation</b></a> &nbsp;•&nbsp;
+  <a href="#included-mods"><b>Included mods</b></a> &nbsp;•&nbsp;
+  <a href="#ostimgta-support"><b>OStimGTA</b></a> &nbsp;•&nbsp;
+  <a href="https://github.com/toji1x1x1/TOJI-Mods/issues/new"><b>Report a problem</b></a>
+</p>
 
 A set of mods for PC, made for **[Tequila](https://github.com/recompdev/tequila)** in **Native Rendering**. It brings NPC interactions, character customization, emotes and fixes together in one in-game menu.
 

@@ -18,7 +18,6 @@ The project carries on the BBC mods with different ideas, integrations and new f
 |---|---|
 | **Version** | 1.6.7 |
 | **Compatible with** | Tequila 0.8.2, **Native Rendering only** |
-| **Classic version** | Untested: we don't know whether it works |
 | **Menu key** | **Home** |
 | **Menu languages** | English, Portuguese and Spanish (some texts are still only in English) |
 | **License** | GPL-3.0 |
@@ -31,9 +30,6 @@ The project carries on the BBC mods with different ideas, integrations and new f
 
 > [!IMPORTANT]
 > **Adults only (18+).** This is a non-profit fan project. It is not affiliated with or endorsed by the owners of the game. You need your own copy of the game: none of its files are distributed here.
-
-> [!NOTE]
-> **Velvet's animation packs are optional.** If you want them, the installer has a button that downloads and installs them for you. OStimGTA is a separate, optional mod: see [how to add it](#ostimgta-support).
 
 ## Installation
 
@@ -67,13 +63,13 @@ The installer is available in English, Portuguese and Spanish. It keeps your own
 Get-FileHash .\TOJI-Installer-*.exe
 ```
 
-If they match, choose **More info** and then **Run anyway**. All the source code is in this repository.
+If they match, choose **More info** and then **Run anyway**. The source code of the mods and the installer is in this repository; the only exception is [TOJIHook](#what-is-not-included).
 
 ## Included mods
 
 | Module | What it does |
 |---|---|
-| **TOJI Menu** (`mods-src/ui`, `mods-src/payload/src/menu.rs`) | A standalone overlay opened with **Home**, drawn with Direct2D/DirectWrite and Windows Composition in its own window above the game. One tab per mod, live search, adjustable accent color (0–355°), mouse and keyboard navigation. Changes apply live unless an option says it needs a restart, and are saved to `mods\toji.ini`. The **Mod Settings** entry in the pause menu is optional. |
+| **TOJI Menu** (`mods-src/ui`, `mods-src/payload/src/menu.rs`) | Opened with **Home**, in its own window above the game. One tab per mod, live search, adjustable color, mouse and keyboard navigation. Changes apply live unless an option says it needs a restart, and are saved to `mods\toji.ini`. |
 | **Velvet** (`mods-src/mods/intimacy`) | The continuation of **Intimacy (VISF)**: NPC flirting, street and club interactions, phone contacts and the paired-animation framework for `.panim` packs, now in English, Brazilian Portuguese and Spanish. See [Velvet in detail](#velvet-in-detail). |
 | **Body Studio** (`mods-src/mods/vi-body`) | Based on **VI CBBE**. Body, face, hair and makeup editing for Lucia, Mandy, Vicki and Jason, with live preview, inside the safehouse wardrobe. Presets are JSON files in `mods\body_studio`, with an auto-load preset per character. **Character Swap** mixes compatible faces, hair and bodies. A saved look is reapplied when the game rebuilds the character after loading, sleeping, showering or changing clothes. |
 | **OBody** (`mods-src/mods/vi-body`) | Live preset list for the NPC you are looking at: **O** on the keyboard, **LB + D-Pad Down** on the controller. Can also spread presets at random across female street and club NPCs (optional). |
@@ -103,13 +99,10 @@ If they match, choose **More info** and then **Run anyway**. All the source code
 
 **New or changed in Velvet**
 
-- **Three languages.** The menu, prompts, notices, flirting and club texts are available in **English, Brazilian Portuguese and Spanish**. Some phone conversations are still in English.
-- **Flirting (F8 or the native Flirt prompt).** Talks to the NPC closest to the center of the screen. Smooth or bold lines, adjustable rejection odds, and an option to talk to any gender. The NPC ignores threats and stays in place while the conversation lasts, then gets its normal behavior back.
-- **Dancing in clubs.** Dance in a nightclub and up to six NPCs join in.
-- **Club.** Adjustable client refusal chance, mouse-wheel zoom while dancing, a smoothed, per-frame pole camera, and the outfit worn before the shift is given back at the end.
+- **Three languages.** Available in **English, Brazilian Portuguese and Spanish**. Some phone conversations are still in English.
+- **Flirting (F8 or the native Flirt prompt).** Talk to the NPC you are looking at, with smooth or bold lines, adjustable rejection odds, and an option to talk to any gender.
+- **Clubs.** Dance in a nightclub and up to six NPCs join in. Shifts have a smoother pole camera and an adjustable client refusal chance.
 - **With OStimGTA.** OStimGTA takes over almost all animations, and Velvet rests while its menu or a scene is open. See [OStimGTA support](#ostimgta-support).
-
-The animation packs for the paired scenes are optional: get them with the **Download** button in the [installer](#installation).
 
 ### Fixes in detail
 
@@ -122,7 +115,7 @@ The animation packs for the paired scenes are optional: get them with the **Down
 | **Lucia's makeup stays** | Adapted from Persistent Makeup: refuses the wear caused by water, sweat, time, showers and sleep. Paused during OStimGTA scenes. |
 | **Steadier hair with DLSS** (experimental) | For hair that flickers or breaks up with DLSS. Needs a restart and may leave trails behind sparks and smoke. FSR has no equivalent. |
 
-Modules check the target bytes before hooking the game. If they are not the expected ones, that part stays off.
+If the game's version is not the expected one, the affected part stays off instead of crashing the game.
 
 **More fixes are coming in future versions.** If something bothers you in the game, [open an issue](https://github.com/toji1x1x1/TOJI-Mods/issues/new) and tell us.
 
@@ -227,6 +220,7 @@ The installer is made by `toji-instalador\montar-publico.ps1`. GitHub builds eac
 - Velvet's animation packs and the extra poses of Lucia Emotes. They are in [Velvet-Animations](https://github.com/toji1x1x1/Velvet-Animations), and the installer downloads them if you want them.
 - Game files.
 - The source code of TOJIHook.
+
 ## Credits
 
 | Author | Contribution | License |

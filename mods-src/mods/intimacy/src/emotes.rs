@@ -2,7 +2,7 @@
 //! brings the camera closer, people in a nightclub join in, and by the road a client may stop.
 //! Everything here rests as long as no emote plays.
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::Instant;
 
@@ -64,8 +64,11 @@ pub(crate) fn street_pull() -> Option<u32> {
 // ------------------------------------------------------------------ the camera
 
 /// So close the camera comes.
-const CLOSEST_M: f32 = 1.45;
-const NOTCH: f32 = 0.14;
+const CLOSEST_M: f32 = 0.65;
+const NOTCH: f32 = 0.11;
+/// What the camera looks at, from the hips (0) to the head (1): from afar, and from so near that
+/// only the face and the shoulders fit.
+const LOOK_AT: (f32, f32) = (0.4, 0.85);
 
 #[derive(Clone, Copy, Debug)]
 struct Zoom {
@@ -113,14 +116,30 @@ impl Zoom {
     }
 }
 
-/// Whether the wheel is the camera's: during an emote, a dance by the street, and as long as a
-/// client is there. (At the pole and in a scene of OStimGTA there are other cameras.)
+/// Looks only now and then whether the player is in a club: the answer stays for this long.
+const CLUB_EVERY_MS: u64 = 500;
+
+/// On foot in a club or bar, with the phone put away.
+fn in_club() -> bool {
+    static LOOKED_MS: AtomicU64 = AtomicU64::new(0);
+    static INSIDE: AtomicBool = AtomicBool::new(false);
+    let now = crate::now_ms();
+    if now.saturating_sub(LOOKED_MS.load(Ordering::Relaxed)) >= CLUB_EVERY_MS {
+        LOOKED_MS.store(now, Ordering::Relaxed);
+        let inside = local_player_ped().and_then(entity_world_pos).is_some_and(|pos| detect_club_context(pos).is_some());
+        INSIDE.store(inside, Ordering::Relaxed);
+    }
+    INSIDE.load(Ordering::Relaxed) && !crate::rva::is_cellphone_active()
+}
+
+/// Whether the wheel is the camera's: during an emote, a dance by the street, as long as a client
+/// is there, and everywhere in a club. (At the pole and in a scene of OStimGTA there are other cameras.)
 pub(crate) fn may_zoom() -> bool {
     use crate::escort::{is_dancing_fast, is_pole_cam_active, with_client_fast};
     playing().is_some()
         || (!is_pole_cam_active()
             && !bbc_mods::ostim::busy()
-            && (is_dancing_fast() || with_client_fast())
+            && (is_dancing_fast() || with_client_fast() || in_club())
             && local_player_ped().is_some_and(|p| ped_current_vehicle(p).is_none()))
 }
 
@@ -147,11 +166,11 @@ pub(crate) fn zoomed() -> bool {
 pub(crate) fn camera(pos: Vec3, fwd: Vec3) -> Option<(Vec3, Vec3)> {
     let player = local_player_ped()?;
     let root = entity_world_pos(player)?;
-    // Between the hips and the head: this way all of the upper body stays in the picture.
+    // Between the hips and the head: this way the upper body stays in the picture, and close by the face.
     let hips = entity_bone_world_pos(player, joaat32("SKEL_Pelvis")).unwrap_or(root);
     let head = entity_bone_world_pos(player, joaat32("SKEL_Head")).unwrap_or(Vec3::new(root.x, root.y, root.z + 0.65));
-    let body = hips.add(head.sub(hips).scale(0.4));
     let mut zoom = ZOOM.lock().ok()?;
+    let body = hips.add(head.sub(hips).scale(LOOK_AT.0 + (LOOK_AT.1 - LOOK_AT.0) * zoom.now.clamp(0.0, 1.0)));
     let now = Instant::now();
     let dt = zoom.last.replace(now).map_or(0.0, |t| now.duration_since(t).as_secs_f32());
     let (mut at, look) = zoom.step(body, pos, fwd, dt)?;
@@ -163,13 +182,15 @@ pub(crate) fn camera(pos: Vec3, fwd: Vec3) -> Option<(Vec3, Vec3)> {
 
 const LOOK_EVERY_MS: u64 = 2_000;
 const JOIN_CHANCE_PCT: u32 = 25;
-const MOST: usize = 6;
-const JOIN_RANGE_M: f32 = 5.0;
-const BESIDE_M: f32 = 1.15;
+const MOST: usize = 2;
+const JOIN_RANGE_M: f32 = 6.0;
+const BESIDE_M: f32 = 2.5;
 /// Near enough to begin.
-const NEAR_M: f32 = 1.40;
+const NEAR_M: f32 = 2.75;
+/// Nearer than this they do not begin: they step back to their place first.
+const TOO_NEAR_M: f32 = 2.2;
 /// So much room each of them has.
-const APART_M: f32 = 0.95;
+const APART_M: f32 = 1.2;
 /// While they dance they turn to the player and come nearer, as slowly as dancers do.
 const TURN_FROM: f32 = 0.35;
 const TURN_SPEED: f32 = 1.8;
@@ -183,7 +204,7 @@ const AGAIN_MS: u64 = 60_000;
 const ROUND_MS: u64 = 30_000;
 const GO_ON_PCT: u32 = 75;
 /// Farther away the player is not with them any more: they stay where they are and look at others.
-const WITH_M: f32 = 2.6;
+const WITH_M: f32 = 4.0;
 const FOCUS_MS: u64 = 1_500;
 const FOCUS_M: (f32, f32) = (0.8, 4.5);
 /// They take another dance after 15 to 30 seconds.
@@ -377,8 +398,8 @@ fn next_step(p: &Partner, now: u64, s: Seen, stays: impl Fn() -> bool, busy: imp
         Step::Staying => (spent >= STAY_MS).then_some(Step::Gone),
         // (Nobody dances yet: nothing to end slowly.)
         Step::Coming if s.away > 9.0 || s.quiet.is_some_and(|q| q >= 1_500) => Some(Step::Returning),
-        Step::Coming if s.away <= NEAR_M || s.moved <= 0.30 => Some(Step::Turning),
-        Step::Coming if spent >= WALK_MS => Some(if s.away <= 3.0 { Step::Turning } else { Step::Returning }),
+        Step::Coming if (TOO_NEAR_M..=NEAR_M).contains(&s.away) || s.moved <= 0.30 => Some(Step::Turning),
+        Step::Coming if spent >= WALK_MS => Some(if s.away <= WITH_M { Step::Turning } else { Step::Returning }),
         Step::Coming => None,
         // Something else of the game made them walk: they go back, and are not called again and again.
         _ if s.moved > 1.3 => Some(Step::Returning),
@@ -598,8 +619,8 @@ unsafe fn look_around(party: &mut Party, player: usize, here: Vec3, now: u64) {
         (free && unsafe { may_join(player, here, ped, pos) }).then_some((ped, handle, pos))
     });
     let Some((ped, handle, pos)) = found else { return };
-    // Whoever stands beside the player already stays there.
-    let near = pos.dist_2d(here) <= NEAR_M;
+    // Whoever stands at the right distance already stays there.
+    let near = (TOO_NEAR_M..=NEAR_M).contains(&pos.dist_2d(here));
     let low = |v: Vec3| Vec3::new(v.x, v.y, v.z - 0.45);
     let spot = if near {
         pos
@@ -852,6 +873,9 @@ mod tests {
     #[test]
     fn a_partner_comes_turns_and_dances() {
         assert_eq!(then(Step::Coming, 1_000, seen(4.0, 2.5, 0.0, None)), None);
+        assert_eq!(then(Step::Coming, 1_000, seen(2.6, 0.9, 0.0, None)), Some(Step::Turning));
+        // Too near: on to their own place first.
+        assert_eq!(then(Step::Coming, 1_000, seen(1.0, 1.5, 0.0, None)), None);
         assert_eq!(then(Step::Coming, 1_000, seen(1.3, 0.2, 0.0, None)), Some(Step::Turning));
         assert_eq!(then(Step::Coming, WALK_MS, seen(5.0, 3.0, 0.0, None)), Some(Step::Returning));
         assert_eq!(then(Step::Coming, 1_000, seen(4.0, 2.5, 0.0, Some(1_500))), Some(Step::Returning));
@@ -863,7 +887,7 @@ mod tests {
 
     #[test]
     fn nobody_turns_after_a_player_who_walks_away() {
-        for away in [2.7, 4.0, 6.0, 12.0] {
+        for away in [4.1, 6.0, 12.0] {
             assert_eq!(then(Step::Dancing, 5_000, seen(away, 0.0, 2.5, Some(3_000))), None);
             assert_eq!(then(Step::Turning, 100, seen(away, 0.0, 2.5, None)), Some(Step::Dancing));
         }
@@ -911,7 +935,7 @@ mod tests {
 
     #[test]
     fn dancers_turn_and_come_nearer_little_by_little() {
-        let (mut pos, mut yaw) = (Vec3::new(2.2, 0.0, 1.0), 0.0f32);
+        let (mut pos, mut yaw) = (Vec3::new(3.6, 0.0, 1.0), 0.0f32);
         let (mut turning, mut gliding) = (false, false);
         for _ in 0..200 {
             let Some((at, to)) = nearer(pos, yaw, Vec3::ZERO, &[], 0.033, &mut turning, &mut gliding) else { break };
@@ -922,8 +946,8 @@ mod tests {
         assert!(!turning && !gliding);
         // Small differences are left alone, and nobody is pushed into somebody else.
         assert!(nearer(pos, yaw + 0.2, Vec3::ZERO, &[], 0.033, &mut turning, &mut gliding).is_none());
-        let at = Vec3::new(2.0, 0.0, 1.0);
-        let other = [Vec3::new(1.1, 0.0, 1.0)];
+        let at = Vec3::new(3.4, 0.0, 1.0);
+        let other = [Vec3::new(2.3, 0.0, 1.0)];
         assert!(nearer(at, yaw_to(at, Vec3::ZERO), Vec3::ZERO, &other, 0.033, &mut turning, &mut gliding).is_none());
     }
 
@@ -963,7 +987,7 @@ mod tests {
     }
 
     #[test]
-    fn six_partners_from_the_same_side_do_not_stand_in_each_other() {
+    fn partners_from_the_same_side_do_not_stand_in_each_other() {
         let here = Vec3::new(3.0, 4.0, 1.0);
         let mut taken = Vec::new();
         for i in 0..MOST {

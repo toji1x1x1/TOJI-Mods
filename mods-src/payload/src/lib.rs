@@ -6,6 +6,7 @@
 //! recompiling or replacing `larp.exe`.
 
 pub(crate) mod larp_loader;
+mod extras;
 mod fixes;
 mod guest;
 mod menu;
@@ -355,6 +356,7 @@ pub(crate) fn core_init(base: usize, tls_index: u32) {
         intimacy::install(base);
         bbc_mods::pause_entries::install(base);
         fixes::install(base);
+        extras::install(base);
         truekeys::install(base);
         menu::install();
         tracing::info!("TOJI.dll: all released mods installed cleanly");

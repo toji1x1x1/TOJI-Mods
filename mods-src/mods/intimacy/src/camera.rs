@@ -1001,8 +1001,48 @@ unsafe fn zoom_in(frame: usize) {
     };
     let (Some(pos), Some(f), Some(fov), Some(near)) = (pos, fwd, fov, near) else { return };
     if let Some((at, look)) = crate::emotes::camera(unpack_world_pos(pos), Vec3::new(f[0], f[1], f[2])) {
-        unsafe { write_cam_frame(frame, at, look, fov, near.min(0.10)) };
+        let closer = at.dist(unpack_world_pos(pos));
+        unsafe {
+            write_cam_frame(frame, at, look, fov, near.min(0.10));
+            set_lens(frame, at.dist(look), closer, crate::ZOOM_BLUR.load(Ordering::Relaxed));
+        }
     }
+}
+
+/// The lens of the `camFrame`: how far it is closed (the f-number), and the distance it is sharp at.
+/// The game keeps the distance of its own camera, which is wrong once the camera is closer.
+const F_STOP: usize = 0x70;
+const F_FOCUS: usize = 0x74;
+/// How much of the blur is let through (0 to 1): the game takes it back for what is very near.
+/// It comes right after the other two.
+const CLOSED: f32 = 1_000.0;
+/// As open as the lens gets, and how much closer the camera has to come for it.
+const OPEN: f32 = 2.0;
+const OPEN_AFTER_M: f32 = 1.0;
+/// The face is so much nearer than the middle of the head and the neck.
+const FACE_M: f32 = 0.08;
+
+/// The lens for a camera that came `closer` and is `far` from what it looks at.
+unsafe fn set_lens(frame: usize, far: f32, closer: f32, blur: bool) {
+    let lens = unsafe { crate::rva::rd::<[f32; 3]>(frame + F_STOP) };
+    if let Some(lens) = lens.and_then(|l| lens_for(l, far, closer, blur)) {
+        unsafe { std::ptr::write_unaligned((frame + F_STOP) as *mut [f32; 3], lens) };
+    }
+}
+
+/// With `blur` the lens opens as the camera comes closer: the face is sharp, what is behind is not.
+/// Without, all is sharp. None if what is there does not look like a lens: then it stays untouched.
+fn lens_for([stop, focus, part]: [f32; 3], far: f32, closer: f32, blur: bool) -> Option<[f32; 3]> {
+    if !(0.5..=CLOSED).contains(&stop) || !(0.05..=2_000.0).contains(&focus) || !far.is_finite() || !closer.is_finite() {
+        return None;
+    }
+    if !blur {
+        return Some([CLOSED, far.max(0.2), part]);
+    }
+    let w = (closer / OPEN_AFTER_M).clamp(0.0, 1.0);
+    // (In steps of light, as a lens is opened. One that is more open already stays so.)
+    let open = stop * (OPEN.min(stop) / stop).powf(w);
+    Some([open, (far - FACE_M * w).max(0.2), part + (1.0 - part) * w])
 }
 
 /// Whether a scene holds the actors and the camera.
@@ -1203,6 +1243,31 @@ pub extern "C" fn hook_propagate_frame(frame: usize) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_lens_is_closed_and_anything_else_is_left_alone() {
+        // (As the game had them.)
+        assert_eq!(lens_for([14.07, 2.417, 1.0], 0.65, 1.8, false), Some([CLOSED, 0.65, 1.0]));
+        for odd in [[0.0, 2.4], [14.0, 0.0], [f32::NAN, 2.4], [14.0, f32::INFINITY], [-3.0, 2.0]] {
+            for blur in [false, true] {
+                assert_eq!(lens_for([odd[0], odd[1], 1.0], 0.65, 1.8, blur), None);
+            }
+        }
+    }
+
+    #[test]
+    fn the_lens_opens_as_the_camera_comes_closer() {
+        let at = |closer: f32| lens_for([15.5, 2.4, 0.5], 2.4 - closer, closer, true).unwrap();
+        // Not moved: as the game has it.
+        let start = at(0.0);
+        assert!((start[0] - 15.5).abs() < 1e-3 && (start[1] - 2.4).abs() < 1e-3 && (start[2] - 0.5).abs() < 1e-3);
+        let stops: Vec<f32> = [0.0, 0.25, 0.5, 0.75, 1.0].map(|m| at(m)[0]).to_vec();
+        assert!(stops.windows(2).all(|s| s[1] < s[0]), "{stops:?}");
+        let close = at(1.75);
+        assert!((close[0] - OPEN).abs() < 1e-3 && (close[1] - 0.57).abs() < 1e-3 && close[2] == 1.0);
+        // A lens the game has opened further is not closed.
+        assert!((lens_for([1.4, 2.4, 1.0], 0.65, 1.8, true).unwrap()[0] - 1.4).abs() < 1e-3);
+    }
 
     #[test]
     fn hardcoded_camera_bone_hashes_match_joaat32() {

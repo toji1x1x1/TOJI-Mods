@@ -72,11 +72,12 @@ fn place_of(tab: &str) -> u8 {
     match tab {
         "Language" => 1,
         crate::fixes::GROUP => 2,
-        OWN => 3,
-        COMPATIBILITY => 4,
-        CREDITS => 5,
+        crate::extras::GROUP => 3,
+        OWN => 4,
+        COMPATIBILITY => 5,
+        CREDITS => 6,
         // (What is optional comes last, a little apart.)
-        OSTIM => 6,
+        OSTIM => 7,
         _ => 0,
     }
 }
@@ -266,6 +267,7 @@ extern "C" fn on_frame() {
     LAST_FRAME_MS.store(now_ms(), Ordering::Release);
     apply_waiting(true);
     crate::fixes::on_frame();
+    crate::extras::on_frame();
     crate::guest::on_frame();
 }
 

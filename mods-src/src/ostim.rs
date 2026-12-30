@@ -489,6 +489,10 @@ pub static SETTINGS: &[Setting] = &[
     setting("Gameplay", "autoUseFurniture", "false", "Use Furniture by Itself", "Chooses furniture near you without asking.", SettingKind::Switch),
     setting("Gameplay", "suppressWantedInScene", "true", "No Police During a Scene", "The wanted level rests while a scene of OStimGTA runs.", SettingKind::Switch),
     setting("Gameplay", "resetPositionOnEnd", "true", "Back to the Place Before", "At the end everybody returns to where they were.", SettingKind::Switch),
+    // (Each step loads the whole look anew: in steps the character blinks three times.)
+    setting("Undressing", "vsuMode", "1", "Clothes Come Off", "All at once: the look is loaded only one time. In steps: up to three times. For all at once, turn off Only What Is Needed too.",
+        SettingKind::Choice(&[("0", "All at Once"), ("1", "In Steps")])),
+    setting("Undressing", "partialUndressing", "true", "Only What Is Needed", "Takes off only what a scene asks for, one piece after another.", SettingKind::Switch),
     setting("Undressing", "redressOnEnd", "true", "Dress Again at the End", "At the end everybody has their clothes back.", SettingKind::Switch),
     setting("Audio", "enableAudio", "true", "OStimGTA Sound", "All the sounds of OStimGTA.", SettingKind::Switch),
     setting("Audio", "audioVolume", "0.75", "OStimGTA Volume", "The volume of all its sounds.", SettingKind::Slider(0.0, 1.0, 0.05, percent)),

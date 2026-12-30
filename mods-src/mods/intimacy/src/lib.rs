@@ -122,6 +122,9 @@ mod undress;
 mod vip_cash;
 mod vip_hud;
 
+/// Whether the game may blur the picture while the mouse wheel has brought the camera closer.
+pub static ZOOM_BLUR: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};

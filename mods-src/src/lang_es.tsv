@@ -1646,6 +1646,12 @@ No Police During a Scene	Sin policía durante una escena
 The wanted level rests while a scene of OStimGTA runs.	El nivel de búsqueda descansa mientras hay una escena de OStimGTA.
 Back to the Place Before	Volver al lugar anterior
 At the end everybody returns to where they were.	Al final, todos vuelven adonde estaban.
+Clothes Come Off	Quitar la ropa
+All at once: the look is loaded only one time. In steps: up to three times. For all at once, turn off Only What Is Needed too.	De una vez: el aspecto se carga una sola vez. Por etapas: hasta tres veces. Para quitarla de una vez, desactiva también Solo lo necesario.
+All at Once	De una vez
+In Steps	Por etapas
+Only What Is Needed	Solo lo necesario
+Takes off only what a scene asks for, one piece after another.	Quita solo lo que pide la escena, una prenda tras otra.
 Dress Again at the End	Vestirse al final
 At the end everybody has their clothes back.	Al final, todos recuperan su ropa.
 OStimGTA Sound	Sonido de OStimGTA
@@ -1780,3 +1786,12 @@ Follow him to his car and get in. He won't wait long.	Síguelo hasta su coche y 
 The client left without paying.	El cliente se fue sin pagar.
 You didn't come along. He took it as a no.	No lo seguiste. Lo tomó como un no.
 It is his car, so he drives. Take the other seat.	Es su coche, así que conduce él. Usa el otro asiento.
+Extras	Extras
+Key to Hide the HUD	Tecla para ocultar el HUD
+Press this key in the game to hide the map, the money, the button hints and everything else on the screen. The messages of TOJI Mods still show. Press it again to bring it all back.	Pulsa esta tecla en el juego para ocultar el mapa, el dinero, las indicaciones de botones y todo lo demás de la pantalla. Los mensajes de TOJI Mods siguen apareciendo. Púlsala otra vez para que vuelva todo.
+Blur When the Camera Is Close	Desenfoque con la cámara cerca
+The background gets blurred when you bring the camera closer with the mouse wheel. Depth of field has to be on in Tequila (F10). Off: everything stays sharp.	El fondo se desenfoca cuando acercas la cámara con la rueda del ratón. Depth of field debe estar activado en Tequila (F10). Desactivado: todo queda nítido.
+HUD HIDDEN	HUD OCULTO
+HUD SHOWN	HUD VISIBLE
+Press {} to bring it back.	Pulsa {} para recuperarlo.
+Everything is back on the screen.	Todo ha vuelto a la pantalla.

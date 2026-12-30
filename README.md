@@ -10,13 +10,13 @@
   <a href="https://github.com/toji1x1x1/TOJI-Mods/issues/new"><b>Report a problem</b></a>
 </p>
 
-A set of mods for PC, made for **[Tequila](https://github.com/recompdev/tequila)** in **Native Rendering**. It brings NPC interactions, character customization, emotes and fixes together in one in-game menu.
+A set of mods for PC, made for **[Tequila](https://github.com/recompdev/tequila)** in **Native Rendering**. It brings NPC interactions, character customization, emotes, extras and fixes together in one in-game menu.
 
 The project carries on the BBC mods with different ideas, integrations and new fixes.
 
 | | |
 |---|---|
-| **Version** | 1.6.7 |
+| **Version** | 1.6.9 |
 | **Compatible with** | Tequila 0.8.2, **Native Rendering only** |
 | **Menu key** | **Home** |
 | **Menu languages** | English, Portuguese and Spanish (some texts are still only in English) |
@@ -26,7 +26,7 @@ The project carries on the BBC mods with different ideas, integrations and new f
 > **TOJI Mods is only compatible with Tequila's Native Rendering.** It was made for and tested in that mode only. We don't know whether it works with the Classic version, so use it there at your own risk.
 
 > [!CAUTION]
-> **1.6.7 is the first public version.** It is stable enough to play, but unusual behavior may still happen during gameplay. If you notice any, please [open an issue](https://github.com/toji1x1x1/TOJI-Mods/issues/new) so we can fix it. What was added and fixed is listed in [Releases](https://github.com/toji1x1x1/TOJI-Mods/releases).
+> **TOJI Mods is still a young project.** It is stable enough to play, but unusual behavior may still happen during gameplay. If you notice any, please [open an issue](https://github.com/toji1x1x1/TOJI-Mods/issues/new) so we can fix it. What was added and fixed is listed in [Releases](https://github.com/toji1x1x1/TOJI-Mods/releases).
 
 > [!IMPORTANT]
 > **Adults only (18+).** This is a non-profit fan project. It is not affiliated with or endorsed by the owners of the game. You need your own copy of the game: none of its files are distributed here.
@@ -78,6 +78,7 @@ If they match, choose **More info** and then **Run anyway**. The source code of 
 | **Car Trunk Wardrobe** (`mods-src/mods/car-wardrobe`) | Stand behind your personal vehicle, or the last one you drove, for a native 3D **Wardrobe** prompt. It opens the game's real safehouse wardrobe controller at the car, with the native camera, savegame persistence, Body Studio and the Mandy and Vicki tab. |
 | **Classic Mode** (`mods-src/mods/classic-mode`) | Six independent options: **Free combat** (no restricted weapon areas or protected targets), **Steal any car**, **Kill essential characters**, **Kill mission allies**, **Free karma**, and **Reset karma & relationship to positive max**. |
 | **Fixes** (`mods-src/payload/src/fixes.rs`, `mods-src/payload/src/truekeys`) | See [Fixes in detail](#fixes-in-detail). |
+| **Extras** (`mods-src/payload/src/extras.rs`) | A key that hides the HUD, and a background blur for close-ups. See [Extras in detail](#extras-in-detail). |
 | **TOJIHook** (`tojihook`) | Loads ViceHook `.asi` plugins, VISE plugins and Luau scripts from `mods\TOJIHook`. Based on [BBCVIHook](https://github.com/Bd105/BBCVIHook), by fxceless. It only starts when there is something to load, and it steps back when VISE or ViceHook is installed on its own. The two files in its `compat` folder come ready-made from BBCVIHook and make it work with [ViceHook](https://github.com/0x000NULL/vicehook) and VISE mods. |
 
 ### Velvet in detail
@@ -101,8 +102,20 @@ If they match, choose **More info** and then **Run anyway**. The source code of 
 
 - **Three languages.** Available in **English, Brazilian Portuguese and Spanish**. Some phone conversations are still in English.
 - **Flirting (F8 or the native Flirt prompt).** Talk to the NPC you are looking at, with smooth or bold lines, adjustable rejection odds, and an option to talk to any gender.
-- **Clubs.** Dance in a nightclub and up to six NPCs join in. Shifts have a smoother pole camera and an adjustable client refusal chance.
+- **Clubs.** Dance in a nightclub and up to two NPCs join in, at a comfortable distance. The mouse wheel brings the camera close to your character. Shifts have a smoother pole camera and an adjustable client refusal chance.
 - **With OStimGTA.** OStimGTA takes over almost all animations, and Velvet rests while its menu or a scene is open. See [OStimGTA support](#ostimgta-support).
+
+### Extras in detail
+
+![Extras: a key that hides the HUD, a blur for close-ups, 24 keys to choose from, and messages that stay](.github/images/extras.jpg)
+
+| Option | How it works |
+|---|---|
+| **Key to Hide the HUD** | Choose a key, then press it in the game to hide the map, the money, the button hints and everything else the game draws. Press it again to bring it all back. The buttons keep working and TOJI Mods' messages still show. Off by default. |
+| **Blur When the Camera Is Close** | The background gets blurred as you bring the camera closer with the mouse wheel, during an emote or in a club. On by default. |
+
+> [!WARNING]
+> **The blur needs Depth of field turned on in Tequila.** Press **F10**, set **Depth of field** to **On** and restart the game. Without it, the option in **Extras** has no effect.
 
 ### Fixes in detail
 

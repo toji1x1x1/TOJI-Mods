@@ -220,6 +220,8 @@ The result is `mods-src\payload\target\release\TOJI.dll`.
 
 The installer is made by `toji-instalador\montar-publico.ps1`. GitHub builds each release with it: see `.github\workflows\release.yml`.
 
+**About the PowerShell files:** there are only two, `montar-publico.ps1` and `release-notes\write.ps1`. They put the installer together and write the release page on GitHub. They are not part of the installer or the mods, and neither the installer nor the mods run PowerShell.
+
 ### What is not included
 
 - OStimGTA. Get it from its official repository.

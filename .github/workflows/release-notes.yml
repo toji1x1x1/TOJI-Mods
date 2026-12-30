@@ -1,0 +1,38 @@
+name: Update the release notes
+
+# A change in release-notes/<version>.md goes to the page of that release, without building it again.
+on:
+  push:
+    branches: [main]
+    paths: ["release-notes/**"]
+  workflow_run:
+    workflows: ["Build the release"]
+    types: [completed]
+
+permissions:
+  contents: write
+
+concurrency: release-notes
+
+jobs:
+  notes:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write the notes of every release that has them
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          foreach ($file in Get-ChildItem release-notes/*.md) {
+            $v = $file.BaseName
+            $names = @(gh release view "v$v" --json assets --jq ".assets[].name" 2>$null)
+            if ("TOJI-Installer-$v.exe" -notin $names -or "TOJI-Mods-$v-dll-only.zip" -notin $names) { "v$v is not published yet"; continue }
+            gh release download "v$v" --dir "files-$v"
+            if ($LASTEXITCODE) { exit 1 }
+            ./release-notes/write.ps1 -Version $v -Folder "files-$v" -OutFile "notes-$v.md"
+            gh release edit "v$v" --notes-file "notes-$v.md"
+            if ($LASTEXITCODE) { exit 1 }
+          }
+          exit 0

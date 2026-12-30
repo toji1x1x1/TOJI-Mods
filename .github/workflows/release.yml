@@ -54,23 +54,7 @@ jobs:
           Copy-Item LICENSE, README.md, toji-instalador/TOJI-CREDITOS.txt, mods-src/payload/native/persistent_makeup.LICENSE $n
           Compress-Archive $n "$n.zip"
           $exe = "TOJI-Installer-$env:VERSION.exe"
-          @(
-            "**Download ``$exe`` and run it** with the game and Tequila closed.",
-            "",
-            "> [!WARNING]",
-            "> **This version may contain bugs.** If you find one, please [open an issue](https://github.com/toji1x1x1/TOJI-Mods/issues/new) and tell us what happened, so we can fix it as soon as possible.",
-            "",
-            "**Native Rendering only.** The Classic version is untested.",
-            "",
-            "OStimGTA is not included. It is a separate, optional mod: the README explains how to add it.",
-            "Velvet's animation packs are optional: the installer downloads them from github.com/toji1x1x1/Velvet-Animations if you want them (adult content, 18+).",
-            "",
-            "The .zip has only TOJI.dll, for installing by hand.",
-            "",
-            "SHA-256:",
-            "- ``$exe``: ``$((Get-FileHash $exe).Hash)``",
-            "- ``$n.zip``: ``$((Get-FileHash "$n.zip").Hash)``"
-          ) -join "`n" | Out-File notes.md -Encoding utf8
+          ./release-notes/write.ps1 -Version $env:VERSION -Folder . -OutFile notes.md
           gh release view $env:GITHUB_REF_NAME 2>$null | Out-Null
           if ($LASTEXITCODE) { gh release create $env:GITHUB_REF_NAME --title "TOJI Mods $env:VERSION" --notes-file notes.md }
           else {

@@ -7,14 +7,8 @@ use bbc_mods::switches::{self, Choice, Switch};
 
 pub const GROUP: &str = "Extras";
 
-/// The keys to choose from; the first one is none. (F10 is Tequila's.)
-const KEYS: [(&str, i32); 25] = [
-    ("Off", 0),
-    ("F1", 0x70), ("F2", 0x71), ("F3", 0x72), ("F4", 0x73), ("F5", 0x74), ("F6", 0x75),
-    ("F7", 0x76), ("F8", 0x77), ("F9", 0x78), ("F11", 0x7A), ("F12", 0x7B),
-    ("Insert", 0x2D), ("Delete", 0x2E), ("Home", 0x24), ("End", 0x23), ("Page Up", 0x21), ("Page Down", 0x22),
-    ("H", 0x48), ("J", 0x4A), ("K", 0x4B), ("L", 0x4C), ("N", 0x4E), ("O", 0x4F), ("P", 0x50),
-];
+/// The keys to choose from, the usual one first and none last. None of them opens the menu.
+const KEYS: [(&str, u32); 3] = [("F1", 0x70), ("Alt+2", toji_ui::WITH_ALT | 0x32), ("Off", 0)];
 
 static BASE: AtomicUsize = AtomicUsize::new(0);
 static KEY: AtomicUsize = AtomicUsize::new(0);
@@ -23,6 +17,7 @@ static ZOOM: AtomicBool = AtomicBool::new(false);
 
 pub fn install(base: usize) {
     BASE.store(base, Ordering::Release);
+    toji_ui::set_hud_key(KEYS[0].1);
     place(base);
     place_tips(base);
     switches::register_saved_choice(Choice {
@@ -30,9 +25,14 @@ pub fn install(base: usize) {
         key: "extras.hud_key",
         label: "Key to Hide the HUD",
         help: "Press this key in the game to hide the map, the money, the button hints and everything else on the screen. The messages of TOJI Mods still show. Press it again to bring it all back.",
-        values: || KEYS.iter().map(|k| k.0.to_owned()).collect(),
+        // (A key saved by an earlier version that is not here any more becomes the usual one.)
+        values: || KEYS.iter().enumerate().map(|(i, k)| if i == 0 { format!("{} (default)", k.0) } else { k.0.to_owned() }).collect(),
         get: || KEY.load(Ordering::Relaxed),
-        set: |i| KEY.store(i.min(KEYS.len() - 1), Ordering::Relaxed),
+        set: |i| {
+            let i = i.min(KEYS.len() - 1);
+            KEY.store(i, Ordering::Relaxed);
+            toji_ui::set_hud_key(KEYS[i].1);
+        },
     });
     switches::register(Switch {
         group: GROUP,
@@ -68,9 +68,7 @@ pub fn on_frame() {
         lucia_emotes::set_walk_keys(intimacy::walk_keys());
     }
     static DOWN: AtomicBool = AtomicBool::new(false);
-    // (The menu goes before it if both have the same key. Then nothing stays hidden.)
-    let vk = Some(KEYS[KEY.load(Ordering::Relaxed).min(KEYS.len() - 1)].1).filter(|&vk| vk != toji_ui::menu_key() as i32).unwrap_or(0);
-    let down = vk != 0 && toji_ui::game_in_front() && !bbc_mods::shopping::open() && toji_ui::real_key(vk);
+    let down = toji_ui::game_in_front() && !bbc_mods::shopping::open() && toji_ui::hud_key_down();
     let pressed = down && !DOWN.swap(down, Ordering::Relaxed);
     if !down {
         DOWN.store(false, Ordering::Relaxed);
@@ -84,7 +82,7 @@ pub fn on_frame() {
     let mark = unsafe { bbc_mods::natives::waypoint() };
     let marked = new_mark(std::mem::replace(&mut *MARKED.lock().unwrap_or_else(|e| e.into_inner()), mark), mark);
     let back = hidden && (marked || left && BACK.load(Ordering::Relaxed));
-    if WORKS.load(Ordering::Acquire) && wants_change(hidden, pressed || back, vk != 0) {
+    if WORKS.load(Ordering::Acquire) && wants_change(hidden, pressed || back, toji_ui::hud_key() != 0) {
         HIDE.store(!hidden, Ordering::Relaxed);
         AGAIN.store(AGAIN_FRAMES, Ordering::Relaxed);
         // (A window of our own: it shows either way, as all the others of TOJI Mods.)
@@ -387,11 +385,11 @@ mod tests {
 
     #[test]
     fn every_key_is_there_once() {
-        assert_eq!(KEYS[0], ("Off", 0));
+        assert_eq!((KEYS[0].0, KEYS[KEYS.len() - 1]), ("F1", ("Off", 0)));
         for (i, k) in KEYS.iter().enumerate() {
             assert!(KEYS[i + 1..].iter().all(|o| o.0 != k.0 && o.1 != k.1), "{k:?}");
         }
-        // Tequila's own menu.
-        assert!(KEYS.iter().all(|k| k.1 != 0x79));
+        // Tequila's own menu, and ours.
+        assert!(KEYS.iter().all(|k| k.1 != 0x79 && toji_ui::MENU_KEYS.iter().all(|o| o.1 != k.1)));
     }
 }

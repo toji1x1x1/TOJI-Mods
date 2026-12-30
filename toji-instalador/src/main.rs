@@ -44,8 +44,6 @@ struct Status {
     /// Installed by this program, so it can also remove them.
     recorded: bool,
     animations: Option<files::State>,
-    /// The mods are there, so the animations can be added.
-    present: bool,
     source: &'static str,
     bundled: bool,
     items: Vec<Info>,
@@ -109,7 +107,6 @@ fn read_status(app: &App) -> Status {
         mods: folders.tequila.as_ref().map(|t| mods::state(t, app.version.as_deref())),
         recorded: folders.tequila.as_ref().is_some_and(|t| mods::recorded(t)),
         animations: folders.tequila.as_ref().map(|t| animations::state(t)),
-        present: folders.tequila.as_ref().is_some_and(|t| mods::present(t)),
         source: animations::PAGE,
         bundled: app.bundled,
         items: folders.game.iter().flat_map(|g| ITEMS.map(|i| i.info(g))).collect(),

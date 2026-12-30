@@ -1937,8 +1937,9 @@ On foot with the HUD hidden, the mouse wheel moves the camera closer or farther 
 Key to Open This Menu	Tecla para abrir este menu
 Open When the Game Starts	Abrir ao iniciar o jogo
 This menu opens by itself once, as soon as your save has loaded.	Este menu abre sozinho uma vez, assim que o seu save carrega.
-The key that opens and closes this menu. If the HUD is hidden with the same key, this menu gets it.	A tecla que abre e fecha este menu. Se a HUD estiver com a mesma tecla, ela fica com o menu.
+The key that opens and closes this menu.	A tecla que abre e fecha este menu.
 F2 (default)	F2 (padrão)
+F1 (default)	F1 (padrão)
 Alt+1 (recommended for 60%)	Alt+1 (recomendado para 60%)
 Tell Me About New Versions	Avisar quando houver uma versão nova
 When you enter the game, looks at the official page of TOJI Mods and tells you if there is a newer version. Nothing is installed by itself.	Ao entrar no jogo, consulta a página oficial do TOJI Mods e avisa se há uma versão mais nova. Nada é instalado sozinho.

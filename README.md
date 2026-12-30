@@ -17,7 +17,7 @@ The project carries on the BBC mods with different ideas, integrations and new f
 
 | | |
 |---|---|
-| **Version** | 1.8.0 |
+| **Version** | 1.8.1 |
 | **Compatible with** | Tequila 1.0 and 0.8.2, **Native Rendering only** |
 | **Menu key** | **F2** (can be changed) |
 | **Menu languages** | English, Portuguese and Spanish (some texts are still only in English) |
@@ -125,7 +125,7 @@ If they match, choose **More info** and then **Run anyway**. The source code of 
 
 | Option | How it works |
 |---|---|
-| **Key to Hide the HUD** | Choose a key, then press it in the game to hide the map, the money, the button hints and everything else the game draws. Press it again to bring it all back. The buttons keep working and TOJI Mods' messages still show. Off by default. |
+| **Key to Hide the HUD** | Press **F1** (default) or **Alt+2** in the game to hide the map, the money, the button hints and everything else the game draws. Press it again to bring it all back. The buttons keep working and TOJI Mods' messages still show. It can be turned off. |
 | **HUD Comes Back After Safe Areas** | If you hid the HUD, it comes back when you leave an area where weapons are not allowed. On by default. |
 | **Zoom While the HUD Is Hidden** | Lets the mouse wheel zoom work anywhere on foot while the HUD is hidden. Off by default. |
 | **Mouse wheel zoom** | On foot, wherever the game does not let you use weapons, the mouse wheel brings the camera close to your character. It also works anywhere during an emote, a dance or with a client. Where weapons are allowed, or with **Free combat** on, the camera goes back to the game's normal view by itself. Always on. |

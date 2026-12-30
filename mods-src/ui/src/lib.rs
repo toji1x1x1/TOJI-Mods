@@ -21,10 +21,10 @@ use std::time::{Duration, Instant};
 
 pub use guest::Mark;
 pub use photos::photo_of;
-pub use input::{blocking, buttons_kept, game_in_front, keep_game_out, keep_left_click, keep_menu_closed, keep_mouse, pointer, raw_wheel, real_key, reserve_key, take_menu_wheel, take_wheel};
+pub use input::{blocking, buttons_kept, game_in_front, hud_key_down, keep_game_out, keep_left_click, keep_menu_closed, keep_mouse, pointer, raw_wheel, real_key, reserve_key, take_menu_wheel, take_wheel};
 
 /// The version players see. Cargo knows only three numbers; this one may have a fourth.
-pub const VERSION: &str = "1.8.0";
+pub const VERSION: &str = "1.8.1";
 
 #[cfg(test)]
 #[test]
@@ -148,6 +148,17 @@ pub fn menu_key() -> u32 {
 
 pub fn set_menu_key(vk: u32) {
     MENU_KEY.store(vk, Ordering::Release);
+}
+
+/// The key that hides the HUD, 0 for none. As in [`MENU_KEYS`] it can go with Alt.
+static HUD_KEY: AtomicU32 = AtomicU32::new(0);
+
+pub fn hud_key() -> u32 {
+    HUD_KEY.load(Ordering::Acquire)
+}
+
+pub fn set_hud_key(vk: u32) {
+    HUD_KEY.store(vk, Ordering::Release);
 }
 
 /// How large the menu and all the other windows can be shown, in percent, and how large they are at first.

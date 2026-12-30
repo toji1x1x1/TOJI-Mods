@@ -91,7 +91,7 @@ pub fn install() {
         group: OWN,
         key: MENU_KEY,
         label: "Key to Open This Menu",
-        help: "The key that opens and closes this menu. If the HUD is hidden with the same key, this menu gets it.",
+        help: "The key that opens and closes this menu.",
         values: || {
             let name = |(i, k): (usize, &(&str, u32))| match k.1 {
                 _ if i == 0 => format!("{} (default)", k.0),
@@ -277,7 +277,13 @@ fn groups() -> Vec<Group> {
             if name == OWN {
                 items.push(crate::updates::row());
             }
-            items.extend(choices.into_iter().map(choice));
+            let choices = choices.into_iter().map(choice);
+            if name == crate::extras::GROUP {
+                // (The key that hides the HUD comes before what belongs to it.)
+                items.splice(0..0, choices);
+            } else {
+                items.extend(choices);
+            }
             items.extend(sliders.into_iter().map(slider));
             Group { name: name.to_owned(), items, locked: false, addon: None }
         })

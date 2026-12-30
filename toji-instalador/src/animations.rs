@@ -49,9 +49,6 @@ pub fn state(tequila: &Path) -> State {
 }
 
 pub fn install(tequila: &Path, step: &dyn Fn(&str)) -> Result<(), String> {
-    if !mods::present(tequila) {
-        return Err(t!("Instale os mods primeiro.", "Install the mods first.", "Instala los mods primero."));
-    }
     if free_space(tequila).is_some_and(|free| free < 450 * 1024 * 1024) {
         return Err(t!("falta espaço no disco do Tequila: são precisos 450 MB livres.", "not enough space on the Tequila drive: 450 MB free are needed.", "falta espacio en el disco de Tequila: se necesitan 450 MB libres."));
     }
@@ -212,15 +209,15 @@ mod tests {
     }
 
     #[test]
-    fn the_mods_come_first() {
+    fn they_can_come_before_the_mods() {
         let t = scratch("animacoes-sem-mods");
-        assert!(install(&t, &|_| {}).is_err());
-        fs::remove_dir_all(&t).unwrap();
-        // The record alone is not enough.
-        let t = with_mods("animacoes-so-registro");
-        fs::remove_file(t.join("mods/TOJI.dll")).unwrap();
-        assert!(install(&t, &|_| {}).is_err());
-        assert!(!t.join("mods/intimacy").exists());
+        let mut zip = archive(&[("intimacy/packs/a/1.panim", "um")]);
+        let expected = digest(&[sum("mods/intimacy/packs/a/1.panim", "um")]);
+        unpack(&t, &mut zip, &expected, &|_| {}).unwrap();
+        assert_eq!(state(&t), State::Installed);
+        assert_eq!(mods::state(&t, Some("1")), State::Original, "the mods are still to be installed");
+        remove(&t, &|_| {}).unwrap();
+        assert!(!mods::recorded(&t) && !t.join("mods/intimacy").exists());
         fs::remove_dir_all(&t).unwrap();
     }
 

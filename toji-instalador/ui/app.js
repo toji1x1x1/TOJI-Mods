@@ -127,7 +127,7 @@ function show(status) {
       const button = $("button", row);
       button.textContent = there ? T.take : T.download;
       button.dataset.action = there ? "restore" : "install";
-      allow(button, there ? status.recorded : status.present);
+      allow(button, there ? status.recorded : status.folders.tequila);
       // Where the download comes from: written in the row, and on hover.
       source = status.source.replace("https://", "");
       $("#source").textContent = source;

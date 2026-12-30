@@ -58,6 +58,13 @@ pub struct Record {
     pub files: Vec<Entry>,
 }
 
+impl Record {
+    /// Written by the animations alone: the mods were not installed by this program.
+    fn only_animations(&self) -> bool {
+        self.version.is_empty()
+    }
+}
+
 #[derive(Serialize, Deserialize, Clone)]
 pub struct Entry {
     pub path: String,
@@ -133,7 +140,10 @@ fn write_record(tequila: &Path, record: &Record) -> Result<(), String> {
 
 /// Adds files to what is noted as installed.
 pub fn note(tequila: &Path, files: Vec<Entry>) -> Result<(), String> {
-    let Some(mut record) = read_record(tequila) else { return Ok(()) };
+    if files.is_empty() {
+        return Ok(());
+    }
+    let mut record = read_record(tequila).unwrap_or(Record { version: String::new(), files: Vec::new() });
     record.files.retain(|f| !files.iter().any(|n| n.path == f.path));
     record.files.extend(files);
     write_record(tequila, &record)
@@ -147,13 +157,11 @@ pub fn take_out(tequila: &Path, which: impl Fn(&str) -> bool) -> Result<(), Stri
     if left > 0 {
         return Err(t!("{left} arquivos dos mods não puderam ser apagados. Feche o jogo e tente de novo.", "{left} mod files could not be deleted. Close the game and try again.", "no se pudieron borrar {left} archivos de los mods. Cierra el juego e inténtalo de nuevo."));
     }
+    if stay.is_empty() && record.version.is_empty() {
+        return fs::remove_file(record_file(tequila)).map_err(no_write);
+    }
     record.files = stay;
     write_record(tequila, &record)
-}
-
-/// Installed by this program and still there: the player may have deleted them by hand, and the record stayed.
-pub fn present(tequila: &Path) -> bool {
-    recorded(tequila) && tequila.join(DLL).is_file()
 }
 
 /// `Partial`: another version, put there without this program, or with files missing.
@@ -229,7 +237,7 @@ pub fn install(tequila: &Path, zip: &mut ZipArchive<impl Source>, step: impl Fn(
         }
         if name == DLL {
             step(&t!("Mods: separando as versões antigas", "Mods: setting old versions aside", "Mods: apartando las versiones antiguas"));
-            set_aside(tequila, previous.is_none())?;
+            set_aside(tequila, previous.as_ref().is_none_or(Record::only_animations))?;
         }
         let mut bytes = Vec::with_capacity(entry.size() as usize);
         entry.read_to_end(&mut bytes).map_err(|_| t!("o pacote dos mods está danificado. Baixe o instalador de novo.", "the mods package is damaged. Download the installer again.", "el paquete de los mods está dañado. Descarga el instalador de nuevo."))?;
@@ -528,10 +536,10 @@ mod tests {
         assert_eq!(state(&t, Some(&version)), State::Partial);
         fs::remove_file(t.join(DLL)).unwrap();
         fs::remove_dir_all(t.join("mods/TOJIHook")).unwrap();
-        assert!(recorded(&t) && !present(&t));
+        assert!(recorded(&t) && !t.join(DLL).is_file());
         assert_eq!(state(&t, Some(&version)), State::Original);
         install(&t, &mut zip, |_| {}).unwrap();
-        assert!(present(&t) && t.join("mods/TOJIHook.dll").is_file() && t.join("mods/TOJIHook/compat/ViceHook.dll").is_file());
+        assert!(recorded(&t) && t.join(DLL).is_file() && t.join("mods/TOJIHook.dll").is_file() && t.join("mods/TOJIHook/compat/ViceHook.dll").is_file());
         assert_eq!(state(&t, Some(&version)), State::Installed);
         let record = read_record(&t).unwrap();
         assert_eq!(record.files.len(), zip.len() - 1);
@@ -555,6 +563,24 @@ mod tests {
         let file = |name| PathBuf::from(std::env::var_os(name).expect(name));
         assert!(is_old_loader(&file("BBC_XINPUT")));
         assert!(!is_old_loader(&file("VISE_XINPUT")));
+    }
+
+    /// Downloaded before the mods: they stay when the mods come, and a DLL from elsewhere is still kept aside.
+    #[test]
+    fn animations_from_before_the_mods_stay() {
+        let t = scratch("animacoes-antes");
+        let pack = "mods/intimacy/packs/a/1.panim";
+        put(&t, pack, b"um").unwrap();
+        note(&t, vec![Entry { path: pack.into(), sha256: hex(&Sha256::digest("um")) }]).unwrap();
+        fs::write(t.join(DLL), "de outro lugar").unwrap();
+        install(&t, &mut package("1.0", &[(DLL, "nova")]), |_| {}).unwrap();
+        assert_eq!(state(&t, Some("1.0")), State::Installed);
+        assert_eq!(crate::animations::state(&t), State::Installed);
+        let aside = fs::read_dir(t.join("TOJI-versoes-antigas")).unwrap().next().unwrap().unwrap().path();
+        assert_eq!(fs::read_to_string(aside.join("TOJI.dll")).unwrap(), "de outro lugar");
+        uninstall(&t, |_| {}).unwrap();
+        assert!(!t.join(pack).exists() && !recorded(&t));
+        fs::remove_dir_all(&t).unwrap();
     }
 
     #[test]

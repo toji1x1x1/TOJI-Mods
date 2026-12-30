@@ -167,25 +167,38 @@ pub(crate) fn key(vk: i32) -> bool {
 /// The figure of the menu's key with Alt was pressed with it and is not up again yet.
 static FIGURE: AtomicBool = AtomicBool::new(false);
 
+/// The same for the key that hides the HUD.
+static HUD_FIGURE: AtomicBool = AtomicBool::new(false);
+
 /// Whether the menu's key is really down, Alt too if it goes with that. Asked again and again.
 pub(crate) fn menu_key_down() -> bool {
-    let chord = crate::menu_key();
+    chord_down(crate::menu_key(), &FIGURE)
+}
+
+/// Whether the key that hides the HUD is really down, and not meant for a window of ours.
+pub fn hud_key_down() -> bool {
+    let chord = crate::hud_key();
+    chord != 0 && !blocking() && KEY.load(Ordering::Acquire) != 0 && chord_down(chord, &HUD_FIGURE)
+}
+
+fn chord_down(chord: u32, figure: &AtomicBool) -> bool {
     let down = key((chord & 0xFF) as i32);
     if chord & crate::WITH_ALT == 0 {
-        FIGURE.store(false, Ordering::Release);
+        figure.store(false, Ordering::Release);
         return down;
     }
     let with = down && key(0x12);
     if with || !down {
-        FIGURE.store(with, Ordering::Release);
+        figure.store(with, Ordering::Release);
     }
     with
 }
 
 /// That figure is not the game's until it is up again, or the weapon would change.
 fn figure_kept(vk: i32) -> bool {
-    let chord = crate::menu_key();
-    chord & crate::WITH_ALT != 0 && (chord & 0xFF) as i32 == vk && (menu_key_down() || FIGURE.load(Ordering::Acquire))
+    [(crate::menu_key(), &FIGURE), (crate::hud_key(), &HUD_FIGURE)].into_iter().any(|(chord, figure)| {
+        chord & crate::WITH_ALT != 0 && (chord & 0xFF) as i32 == vk && (chord_down(chord, figure) || figure.load(Ordering::Acquire))
+    })
 }
 
 /// All pads as one, really.

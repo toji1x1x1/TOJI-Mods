@@ -73,6 +73,14 @@ pub fn install() {
     });
     switches::register(switches::Switch {
         group: OWN,
+        key: "toji.open_at_start",
+        label: "Open When the Game Starts",
+        help: "This menu opens by itself once, as soon as your save has loaded.",
+        get: || OPENS.load(Ordering::Relaxed),
+        set: |on| OPENS.store(on, Ordering::Relaxed),
+    });
+    switches::register(switches::Switch {
+        group: OWN,
         key: "toji.pause_menu",
         label: "Also Show in the Pause Menu",
         help: "Keeps the Mod Settings entry in the game's own pause menu, besides this window.",
@@ -84,7 +92,14 @@ pub fn install() {
         key: MENU_KEY,
         label: "Key to Open This Menu",
         help: "The key that opens and closes this menu. If the HUD is hidden with the same key, this menu gets it.",
-        values: || toji_ui::MENU_KEYS.iter().enumerate().map(|(i, k)| if i == 0 { format!("{} (default)", k.0) } else { k.0.to_owned() }).collect(),
+        values: || {
+            let name = |(i, k): (usize, &(&str, u32))| match k.1 {
+                _ if i == 0 => format!("{} (default)", k.0),
+                toji_ui::SMALL_KEYBOARD => format!("{} (recommended for 60%)", k.0),
+                _ => k.0.to_owned(),
+            };
+            toji_ui::MENU_KEYS.iter().enumerate().map(name).collect()
+        },
         get: || toji_ui::MENU_KEYS.iter().position(|k| k.1 == toji_ui::menu_key()).unwrap_or(0),
         set: |i| toji_ui::set_menu_key(toji_ui::MENU_KEYS[i.min(toji_ui::MENU_KEYS.len() - 1)].1),
     });
@@ -355,9 +370,13 @@ extern "C" fn on_frame() {
     crate::updates::on_frame(|| INTRODUCED.load(Ordering::Acquire) && in_the_open(), now_ms());
 }
 
-// ------------------------------------------------------------------ the first start ever
+// ------------------------------------------------------------------ it opens by itself
 
 static INTRODUCED: AtomicBool = AtomicBool::new(false);
+/// The menu opens by itself in each game.
+static OPENS: AtomicBool = AtomicBool::new(true);
+/// Not any more so long after the world was first seen: whoever starts in a mission is not surprised by it later.
+const TOO_LATE_MS: u64 = 120_000;
 
 fn is_introduced() -> bool {
     if !INTRODUCED.load(Ordering::Acquire) && place_file().and_then(|f| std::fs::read_to_string(f).ok()).is_some_and(|t| parse_introduced(&t)) {
@@ -379,15 +398,22 @@ fn broke(before: u64, since: u64, now: u64) -> bool {
     before != 0 && since == 0 && now - before >= REAL_MS
 }
 
-/// Somebody new is shown the first pages as soon as they are in the open world: not while it loads,
-/// in the dark, on the map, in a shop or in a mission.
+/// The menu opens as soon as the player is in the open world: not while it loads, in the dark, on the
+/// map, in a shop or in a mission. Somebody new is shown the first pages, however long that takes.
 fn invite_when_there() {
     static NEW: OnceLock<bool> = OnceLock::new();
     static NEXT: AtomicU64 = AtomicU64::new(0);
     static SINCE: AtomicU64 = AtomicU64::new(0);
     static BROKE: AtomicBool = AtomicBool::new(false);
-    if !*NEW.get_or_init(|| !is_introduced()) || INTRODUCED.load(Ordering::Acquire) {
+    static FIRST_SEEN: AtomicU64 = AtomicU64::new(0);
+    static OVER: AtomicBool = AtomicBool::new(false);
+    if OVER.load(Ordering::Relaxed) {
         return;
+    }
+    let new = *NEW.get_or_init(|| !is_introduced());
+    if if new { INTRODUCED.load(Ordering::Acquire) } else { !OPENS.load(Ordering::Relaxed) } {
+        OVER.store(true, Ordering::Relaxed);
+        return toji_ui::invite(false);
     }
     let now = now_ms();
     if now < NEXT.load(Ordering::Relaxed) {
@@ -396,6 +422,13 @@ fn invite_when_there() {
     NEXT.store(now + 200, Ordering::Relaxed);
     // SAFETY: on the script thread.
     let (world, free, shop) = (unsafe { bbc_mods::natives::in_the_world() }, intimacy::in_free_roam(), bbc_mods::shopping::open());
+    if world && FIRST_SEEN.load(Ordering::Relaxed) == 0 {
+        FIRST_SEEN.store(now.max(1), Ordering::Relaxed);
+    }
+    if !new && too_late(FIRST_SEEN.load(Ordering::Relaxed), now) {
+        OVER.store(true, Ordering::Relaxed);
+        return toji_ui::invite(false);
+    }
     let there = world && free && !shop;
     let before = SINCE.load(Ordering::Relaxed);
     let since = settled(before, there, now);
@@ -404,10 +437,14 @@ fn invite_when_there() {
         BROKE.store(true, Ordering::Relaxed);
     }
     if (since == 0) != (before == 0) {
-        tracing::info!("toji menu: first start, in the open world: {there} (seen={world} no mission={free} shop={shop})");
+        tracing::info!("toji menu: to open by itself, in the open world: {there} (seen={world} no mission={free} shop={shop})");
     }
     let wait = if BROKE.load(Ordering::Relaxed) { AFTER_BREAK_MS } else { SETTLED_MS };
     toji_ui::invite(since != 0 && now - since >= wait);
+}
+
+fn too_late(first_seen: u64, now: u64) -> bool {
+    first_seen != 0 && now.saturating_sub(first_seen) >= TOO_LATE_MS
 }
 
 /// Since when the player is there; 0 while they are not.
@@ -607,6 +644,11 @@ mod tests {
         });
         assert_eq!(value_at("value_test.size", 7).as_deref(), Some("85%"));
         assert_eq!(value_at("value_test.none", 7), None);
+    }
+
+    #[test]
+    fn it_does_not_open_by_itself_much_later() {
+        assert!(!too_late(0, 900_000) && !too_late(1_000, 60_000) && too_late(1_000, 121_000));
     }
 
     #[test]

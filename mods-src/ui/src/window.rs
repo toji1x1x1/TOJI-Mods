@@ -119,6 +119,12 @@ fn hear(heard: Heard) {
     });
 }
 
+/// The key as the menu's with Alt, if there is such a one.
+fn with_alt(key: u32, alt: bool) -> Option<u32> {
+    let chord = crate::WITH_ALT | key;
+    (alt && crate::MENU_KEYS.iter().any(|k| k.1 == chord)).then_some(chord)
+}
+
 unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     let at = || [(lparam.0 & 0xFFFF) as i16 as f32, (lparam.0 >> 16 & 0xFFFF) as i16 as f32];
     // SAFETY: calls about our own window, on its thread.
@@ -140,7 +146,13 @@ unsafe extern "system" fn procedure(window: HWND, message: u32, wparam: WPARAM, 
                 let again = lparam.0 >> 30 & 1 != 0;
                 // (A key held since before must not answer anything; moving on by holding is fine.)
                 if !again || matches!(key, vk::LEFT | vk::UP | vk::RIGHT | vk::DOWN | vk::PAGE_UP | vk::PAGE_DOWN | vk::BACK) {
-                    hear(Heard::Key(key));
+                    // (The right Alt comes this way, as Ctrl and Alt.)
+                    hear(Heard::Key(with_alt(key, input::key(0x12)).unwrap_or(key)));
+                }
+            }
+            WM_SYSKEYDOWN if with_alt(wparam.0 as u32, true).is_some() => {
+                if lparam.0 >> 30 & 1 == 0 {
+                    hear(Heard::Key(crate::WITH_ALT | wparam.0 as u32));
                 }
             }
             WM_CHAR => {
@@ -795,6 +807,12 @@ fn run() -> Result<()> {
 
 #[cfg(test)]
 #[test]
+fn only_the_menus_figures_go_with_alt() {
+    assert_eq!(with_alt(0x31, true), Some(crate::SMALL_KEYBOARD));
+    assert!(with_alt(0x31, false).is_none() && with_alt(0x32, true).is_none() && with_alt(0x73, true).is_none());
+}
+
+#[test]
 fn the_window_can_be_made_on_windows_10_too() {
     // SAFETY: a window of this thread's, never shown.
     unsafe {
@@ -878,9 +896,9 @@ impl App {
         self.floats(front, game_in_front);
         self.offer(front, game_in_front, now);
 
-        let home = input::key(crate::menu_key() as i32);
-        // (Once in all, somebody new sees it without asking for it.)
-        let invited = !self.invited && crate::INVITED.load(Ordering::Acquire) && SOURCE.get().is_some_and(|s| !(s.is_introduced)());
+        let home = input::menu_key_down();
+        // (Once in each game it opens without being asked for.)
+        let invited = !self.invited && crate::INVITED.load(Ordering::Acquire);
         if (home && !self.home_down || invited && !self.menus) && !input::menu_kept_closed() && self.open.is_none() && self.leaving.is_none() && game_in_front {
             self.slowly = invited;
             self.invited |= invited;
@@ -1258,8 +1276,8 @@ impl App {
         if let Some(&source) = SOURCE.get() {
             let mut menu = Menu::new(source);
             let first = !(source.is_introduced)();
-            // (Who has seen it and put it away is not shown it again unasked.)
-            self.invited |= first;
+            // (Who has seen it is not shown it again unasked.)
+            self.invited = true;
             if first || !crate::intro::welcomed() {
                 menu = menu.begun(first);
             }

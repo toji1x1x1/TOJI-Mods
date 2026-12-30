@@ -129,9 +129,16 @@ pub struct MenuSource {
 
 /// The keys the menu can be opened with, the usual one first. Those that Tequila, Velvet or the menu
 /// itself use for something else are left out. (Many keyboards have no Home key: it is not the usual one.)
-pub const MENU_KEYS: [(&str, u32); 8] = [
+///
+/// The one with Alt is for keyboards without the F keys. (Not with Ctrl: the character dives with that.)
+pub const MENU_KEYS: [(&str, u32); 9] = [
     ("F2", 0x71), ("Home", 0x24), ("Insert", 0x2D), ("End", 0x23), ("F4", 0x73), ("F12", 0x7B), ("Pause", 0x13), ("Scroll Lock", 0x91),
+    ("Alt+1", SMALL_KEYBOARD),
 ];
+/// In a key of [`MENU_KEYS`]: Alt has to be down with it.
+pub const WITH_ALT: u32 = 0x1_0000;
+/// The one we recommend for small keyboards.
+pub const SMALL_KEYBOARD: u32 = WITH_ALT | 0x31;
 static MENU_KEY: AtomicU32 = AtomicU32::new(MENU_KEYS[0].1);
 
 /// The key that opens and closes the menu.
@@ -184,8 +191,8 @@ pub fn set_low_vision(on: bool) {
 
 static INVITED: AtomicBool = AtomicBool::new(false);
 
-/// Whether the player may be shown the first pages now, without having asked for the menu. That
-/// happens once at most.
+/// Whether the menu may open now without having been asked for: with the first pages for somebody new.
+/// That happens once in each game at most.
 pub fn invite(now: bool) {
     INVITED.store(now, Ordering::Release);
 }

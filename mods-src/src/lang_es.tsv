@@ -432,7 +432,6 @@ Deep Espresso	Espresso profundo
 Deep Purple	Morado profundo
 Default (Preset)	Predeterminado (preajuste)
 Default (Stock)	Predeterminado (original)
-Delete	Eliminar
 Delete Custom Preset (Select Custom)	Eliminar preajuste (elige uno personalizado)
 Delete Face Preset (Select Saved)	Eliminar preajuste de rostro (elige uno guardado)
 Earring	Pendiente
@@ -748,7 +747,6 @@ Take Off	Quitarse
 Wear	Vestir
 Paired	En pareja
 Paused	En pausa
-Pause	Pausar
 Resume	Reanudar
 Sleep	Dormir
 Chair	Silla
@@ -779,7 +777,6 @@ swing by.	pasa por aquí.
 scoop me up.	ven a buscarme.
 you up?	¿despierto?
 Great	Genial
-Home	Inicio
 Profile	Perfil
 Messages	Mensajes
 Send Message	Enviar mensaje
@@ -1840,8 +1837,11 @@ If you hid the HUD with the key above, it comes back by itself when you leave an
 Zoom While the HUD Is Hidden	Zoom con el HUD oculto
 On foot with the HUD hidden, the mouse wheel moves the camera closer or farther instead of changing the weapon. When the HUD comes back, so does the normal camera.	A pie y con el HUD oculto, la rueda del ratón acerca o aleja la cámara en vez de cambiar de arma. Cuando vuelve el HUD, también vuelve la cámara normal.
 Key to Open This Menu	Tecla para abrir este menú
+Open When the Game Starts	Abrir al iniciar el juego
+This menu opens by itself once, as soon as your save has loaded.	Este menú se abre solo una vez, en cuanto se carga tu partida.
 The key that opens and closes this menu. If the HUD is hidden with the same key, this menu gets it.	La tecla que abre y cierra este menú. Si el HUD usa la misma tecla, se queda con ella el menú.
-Home (default)	Home (predeterminada)
+F2 (default)	F2 (predeterminada)
+Alt+1 (recommended for 60%)	Alt+1 (recomendado para 60%)
 Tell Me About New Versions	Avisar cuando haya una versión nueva
 When you enter the game, looks at the official page of TOJI Mods and tells you if there is a newer version. Nothing is installed by itself.	Al entrar en el juego, consulta la página oficial de TOJI Mods y avisa si hay una versión más nueva. Nada se instala solo.
 Check for Updates	Buscar actualizaciones

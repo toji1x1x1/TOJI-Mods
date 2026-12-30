@@ -429,6 +429,16 @@ fn ptbr_phone_composed_profile_preserves_markup() {
         assert!(profile_body("Unknown bio~n~~n~Meet me at Ocean Beach or invite me over from your place.~n~~n~~g~~INPUT_CELLPHONE_SELECT~ Invite for Free on WhatUp!~s~", false).is_none());
     }
 
+    /// A key is called what is written on it.
+    #[test]
+    fn the_names_of_keys_are_not_translated() {
+        for key in ["Home", "End", "Insert", "Delete", "Pause", "Scroll Lock", "Page Up", "Page Down", "Space", "Enter", "Tab",
+            "Backspace", "Shift", "Ctrl", "Alt", "Left", "Up", "Right", "Down", "F1", "F2", "F4", "F12", "Alt+1"] {
+            assert_eq!((&*translate(key, false), &*translate(key, true)), (key, key));
+        }
+        assert_eq!((&*translate("F2 (default)", false), &*translate("F2 (default)", true)), ("F2 (padrão)", "F2 (predeterminada)"));
+    }
+
     #[test]
     fn ptbr_listing_status_preserves_markup_and_narrative() {
         for title in [

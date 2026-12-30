@@ -164,6 +164,30 @@ pub(crate) fn key(vk: i32) -> bool {
     f != 0 && unsafe { std::mem::transmute::<usize, Key>(f)(vk) } < 0
 }
 
+/// The figure of the menu's key with Alt was pressed with it and is not up again yet.
+static FIGURE: AtomicBool = AtomicBool::new(false);
+
+/// Whether the menu's key is really down, Alt too if it goes with that. Asked again and again.
+pub(crate) fn menu_key_down() -> bool {
+    let chord = crate::menu_key();
+    let down = key((chord & 0xFF) as i32);
+    if chord & crate::WITH_ALT == 0 {
+        FIGURE.store(false, Ordering::Release);
+        return down;
+    }
+    let with = down && key(0x12);
+    if with || !down {
+        FIGURE.store(with, Ordering::Release);
+    }
+    with
+}
+
+/// That figure is not the game's until it is up again, or the weapon would change.
+fn figure_kept(vk: i32) -> bool {
+    let chord = crate::menu_key();
+    chord & crate::WITH_ALT != 0 && (chord & 0xFF) as i32 == vk && (menu_key_down() || FIGURE.load(Ordering::Acquire))
+}
+
 /// All pads as one, really.
 pub(crate) fn pad() -> Pad {
     let f = PAD.load(Ordering::Acquire);
@@ -207,7 +231,7 @@ unsafe extern "system" fn no_foreground_here() -> *mut c_void {
 
 unsafe extern "system" fn no_key(vk: i32) -> i16 {
     let f = KEY.load(Ordering::Acquire);
-    if blocking() || alone() || f == 0 || answers(vk as u32) || (matches!(vk, 1 | 2) && buttons_kept()) {
+    if blocking() || alone() || f == 0 || answers(vk as u32) || figure_kept(vk) || (matches!(vk, 1 | 2) && buttons_kept()) {
         return 0;
     }
     unsafe { std::mem::transmute::<usize, Key>(f)(vk) }

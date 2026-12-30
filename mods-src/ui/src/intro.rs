@@ -389,7 +389,7 @@ impl Intro {
 
     /// Over everything else, and the only thing the mouse finds meanwhile.
     fn draw_list(&self, p: &Painter, h: f32, cap: Rect, spots: &mut Vec<(Rect, Spot)>) {
-        const LINE: f32 = 34.0;
+        const LINE: f32 = 31.0;
         spots.clear();
         let high = MENU_KEYS.len() as f32 * LINE + 12.0;
         let r = Rect::new(cap.x, (cap.bottom() + 6.0).min(h - 12.0 - high), cap.w, high);
@@ -411,7 +411,12 @@ impl Intro {
 
     fn key_name(&self, i: usize) -> String {
         let name = MENU_KEYS[i].0;
-        if i == 0 { format!("{name} {}", self.say("(default)", "(padrão)", "(predeterminada)")) } else { name.to_owned() }
+        let more = match MENU_KEYS[i].1 {
+            _ if i == 0 => self.say("(default)", "(padrão)", "(predeterminada)"),
+            crate::SMALL_KEYBOARD => self.say("(recommended for 60%)", "(recomendado para 60%)", "(recomendado para 60%)"),
+            _ => return name.to_owned(),
+        };
+        format!("{name} {more}")
     }
 }
 
@@ -449,6 +454,10 @@ mod tests {
         assert_eq!(i.language, Language::Portuguese);
         press(&mut i, vk::ENTER);
         assert_eq!((i.step, i.key, i.key_name(0)), (Step::Key, 0, "F2 (padrão)".to_owned()));
+        // One with Alt is chosen by pressing it, too.
+        press(&mut i, crate::SMALL_KEYBOARD);
+        assert_eq!(i.key_name(i.key), "Alt+1 (recomendado para 60%)");
+        i.pick(0, &source());
         // A key that is taken changes nothing, and Shift is not even that.
         press(&mut i, 0x10);
         assert!(!i.refused);

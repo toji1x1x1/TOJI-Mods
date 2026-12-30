@@ -494,7 +494,6 @@ Deep Espresso	Café expresso intenso
 Deep Purple	Roxo intenso
 Default (Preset)	Padrão (predefinição)
 Default (Stock)	Padrão original
-Delete	Excluir
 Delete Custom Preset (Select Custom)	Excluir predefinição personalizada (selecione uma)
 Delete Face Preset (Select Saved)	Excluir predefinição facial (selecione uma salva)
 Earring	Brinco
@@ -817,7 +816,6 @@ Take Off	Tirar
 Wear	Vestir
 Paired	Em dupla
 Paused	Pausado
-Pause	Pausar
 Resume	Retomar
 Sleep	Dormir
 Chair	Cadeira
@@ -858,7 +856,6 @@ swing by.	Passa aqui.
 scoop me up.	Me busca.
 you up?	Está acordado(a)?
 Great	Ótimo
-Home	Início
 Profile	Perfil
 Messages	Mensagens
 Send Message	Enviar mensagem
@@ -1938,8 +1935,11 @@ If you hid the HUD with the key above, it comes back by itself when you leave an
 Zoom While the HUD Is Hidden	Zoom com a HUD escondida
 On foot with the HUD hidden, the mouse wheel moves the camera closer or farther instead of changing the weapon. When the HUD comes back, so does the normal camera.	A pé e com a HUD escondida, a roda do mouse aproxima ou afasta a câmera em vez de trocar de arma. Quando a HUD volta, a câmera normal volta junto.
 Key to Open This Menu	Tecla para abrir este menu
+Open When the Game Starts	Abrir ao iniciar o jogo
+This menu opens by itself once, as soon as your save has loaded.	Este menu abre sozinho uma vez, assim que o seu save carrega.
 The key that opens and closes this menu. If the HUD is hidden with the same key, this menu gets it.	A tecla que abre e fecha este menu. Se a HUD estiver com a mesma tecla, ela fica com o menu.
-Home (default)	Home (padrão)
+F2 (default)	F2 (padrão)
+Alt+1 (recommended for 60%)	Alt+1 (recomendado para 60%)
 Tell Me About New Versions	Avisar quando houver uma versão nova
 When you enter the game, looks at the official page of TOJI Mods and tells you if there is a newer version. Nothing is installed by itself.	Ao entrar no jogo, consulta a página oficial do TOJI Mods e avisa se há uma versão mais nova. Nada é instalado sozinho.
 Check for Updates	Procurar atualizações

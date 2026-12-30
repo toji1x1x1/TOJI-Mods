@@ -105,7 +105,7 @@ If they match, choose **More info** and then **Run anyway**. All the source code
 
 - **Three languages.** The menu, prompts, notices, flirting and club texts are available in **English, Brazilian Portuguese and Spanish**. Some phone conversations are still in English.
 - **Flirting (F8 or the native Flirt prompt).** Talks to the NPC closest to the center of the screen. Smooth or bold lines, adjustable rejection odds, and an option to talk to any gender. The NPC ignores threats and stays in place while the conversation lasts, then gets its normal behavior back.
-- **Dancing with NPCs.** Up to six nearby NPCs join in, move closer without interrupting the clip, follow you with their head and neck, and walk back to what they were doing afterwards.
+- **Dancing in clubs.** Dance in a nightclub and up to six NPCs join in.
 - **Club.** Adjustable client refusal chance, mouse-wheel zoom while dancing, a smoothed, per-frame pole camera, and the outfit worn before the shift is given back at the end.
 - **With OStimGTA.** OStimGTA takes over almost all animations, and Velvet rests while its menu or a scene is open. See [OStimGTA support](#ostimgta-support).
 

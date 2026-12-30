@@ -181,6 +181,10 @@ Changes made in the OStimGTA tab of the TOJI menu take effect the next time the 
 - **The menu opens but there are no animations:** the `OStimGTA\` folder is missing next to the `.asi` file. Run its installer again.
 - **Anything else:** check `logs\toji.log` in your Tequila folder. It only has warnings and errors, stays on your PC and is restarted every time the game opens, so copy it before launching again.
 
+### Animations for OStimGTA
+
+**OStimGTA's animations are separate.** They don't come with TOJI Mods, and the **Download** button in our installer only gets Velvet's animations. You need to find OStim Standalone animation packs elsewhere on the internet, download them yourself and import them with the OStimGTA installer.
+
 ## Found a problem? Open an issue
 
 Reports help us find and fix more problems, so **please [open an issue](https://github.com/toji1x1x1/TOJI-Mods/issues/new)**, even for something small. Suggestions and translation corrections are welcome too.

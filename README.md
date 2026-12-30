@@ -18,6 +18,9 @@ The project carries on the BBC mods with different ideas, integrations and new f
 > [!WARNING]
 > **TOJI Mods is only compatible with Tequila's Native Rendering.** It was made for and tested in that mode only. We don't know whether it works with the Classic version, so use it there at your own risk.
 
+> [!CAUTION]
+> **This version may contain bugs.** If you find one, please [open an issue](https://github.com/toji1x1x1/TOJI-Mods/issues/new) and tell us what happened, so we can fix it as soon as possible.
+
 > [!IMPORTANT]
 > **Adults only (18+).** This is a non-profit fan project. It is not affiliated with or endorsed by the owners of the game. You need your own copy of the game: none of its files are distributed here.
 

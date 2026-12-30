@@ -57,6 +57,9 @@ jobs:
           @(
             "**Download ``$exe`` and run it** with the game and Tequila closed.",
             "",
+            "> [!WARNING]",
+            "> **This version may contain bugs.** If you find one, please [open an issue](https://github.com/toji1x1x1/TOJI-Mods/issues/new) and tell us what happened, so we can fix it as soon as possible.",
+            "",
             "**Native Rendering only.** The Classic version is untested.",
             "",
             "OStimGTA is not included. It is a separate, optional mod: the README explains how to add it.",

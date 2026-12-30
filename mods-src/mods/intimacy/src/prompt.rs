@@ -247,6 +247,31 @@ struct PromptManager {
     club_holds: [FlirtHold; 3],
     /// `slot[6]` goes on to the next move: a tap does it, also in a club.
     primary_taps: bool,
+    /// "Spend Time With ..." (`slots[0]`), which is held as well.
+    spend_hold: FlirtHold,
+}
+
+/// Whether a prompt the game is about to show is one of these.
+pub fn is_own(id: u64) -> bool {
+    (PROMPT_ID_SPEND_TIME..=PROMPT_ID_FLIRT).contains(&id)
+}
+
+/// The player's own key for "Spend Time With ...": it counts from a fresh press, once held as long
+/// as the prompt wants it.
+pub(crate) struct OwnKeyHold {
+    down: bool,
+    hold: FlirtHold,
+}
+
+impl OwnKeyHold {
+    pub(crate) const fn new() -> Self {
+        Self { down: false, hold: FlirtHold::new() }
+    }
+
+    pub(crate) fn step(&mut self, now_ms: u64, pressed: bool, held: bool) -> bool {
+        self.down = held && (self.down || pressed);
+        self.hold.step(now_ms, self.down, false)
+    }
 }
 
 impl PromptManager {
@@ -380,6 +405,7 @@ impl PromptManager {
             flirt_hold: FlirtHold::new(),
             club_holds: [const { FlirtHold::new() }; 3],
             primary_taps: false,
+            spend_hold: FlirtHold::new(),
         }
     }
 }
@@ -1086,7 +1112,8 @@ pub fn poll_triggered(kb_active: bool) -> (bool, bool) {
     let Ok(mut mgr) = PROMPTS.try_lock() else {
         return (false, false);
     };
-    let primary = poll_slot_triggered(&mut mgr.slots[0], "Spend Time With Mandy", kb_active);
+    let PromptManager { slots, spend_hold, .. } = &mut *mgr;
+    let primary = poll_held_slot(&slots[0], spend_hold, crate::now_ms(), kb_active);
     let secondary = poll_slot_triggered(&mut mgr.slots[1], "Send Mandy Home", kb_active);
     (primary, secondary)
 }
@@ -1143,6 +1170,7 @@ pub fn reset_trigger_latches() {
             slot.prev_pressed = false;
             slot.armed_release = false;
         }
+        mgr.spend_hold = FlirtHold::new();
     }
 }
 
@@ -1261,7 +1289,12 @@ pub fn set_prompts_with_binds(
     if secondary.is_some() {
         unsafe { sync_slot_controls(base, &mut mgr.slots[1], 1, secondary_pad, allow_shared) };
     }
-    apply_slot(base, &mut mgr.slots[0], primary);
+    let primary = primary.map(held_label);
+    if primary.as_deref().is_some_and(|l| bbc_mods::lang::tr(l) != mgr.slots[0].last_text.as_str()) {
+        // Somebody else now: the key that is down was not pressed for them.
+        mgr.spend_hold = FlirtHold::new();
+    }
+    apply_slot(base, &mut mgr.slots[0], primary.as_deref());
     apply_slot(base, &mut mgr.slots[1], secondary);
 }
 
@@ -1351,7 +1384,7 @@ pub fn poll_escort_triggered() -> (bool, bool, bool) {
             if i == 0 && *primary_taps {
                 return poll_slot_triggered(&mut slots[6], "Next move", false);
             }
-            poll_held_slot(&slots[6 + i], &mut club_holds[i], now_ms)
+            poll_held_slot(&slots[6 + i], &mut club_holds[i], now_ms, false)
         });
         return (p, s, c);
     }
@@ -1428,8 +1461,8 @@ pub fn update_flirt_prompt(club: Option<&str>, changed: bool, now_ms: u64) -> Op
     Some(pressed)
 }
 
-/// A prompt of a club: true once it was held long enough, and not again before it is let go.
-fn poll_held_slot(slot: &PromptSlot, hold: &mut FlirtHold, now_ms: u64) -> bool {
+/// A prompt of a club, or "Spend Time With ...": true once it was held long enough, and not again before it is let go.
+fn poll_held_slot(slot: &PromptSlot, hold: &mut FlirtHold, now_ms: u64, kb_active: bool) -> bool {
     let bits = if slot.visible && is_valid_ptr(slot.ptr) {
         unsafe { rd::<usize>(slot.ptr + UIPROMPT_MODE_OFF) }
             .filter(|&mode| is_valid_ptr(mode))
@@ -1442,7 +1475,7 @@ fn poll_held_slot(slot: &PromptSlot, hold: &mut FlirtHold, now_ms: u64) -> bool 
         return false;
     };
     // (The progress goes on for a moment after a tap: only what is down now counts.)
-    let done = hold.step(now_ms, eval_slot_down(slot.ctrl_count, bits, 0.0, false), false);
+    let done = hold.step(now_ms, eval_slot_down(slot.ctrl_count, bits, 0.0, kb_active), false);
     if done {
         tracing::info!("intimacy::prompt: '{}' was held (slot={:#x})", slot.last_text, slot.ptr);
     }
@@ -1511,7 +1544,7 @@ mod tests {
         (slot.ptr, slot.visible) = (prompt.as_ptr() as usize, true);
         let mut at = |down: u8, now| {
             mode[STD_MODE_PRESSED_BITS_OFF] = down;
-            let done = poll_held_slot(slot, hold, now);
+            let done = poll_held_slot(slot, hold, now, false);
             std::hint::black_box((&mode, &prompt));
             done
         };
@@ -1523,6 +1556,24 @@ mod tests {
         assert_eq!(held_label("Hold for Happy Ending (Free)").matches('(').count(), 1);
         assert!(goes_on("Next Lap Move") && goes_on("Next Pole Move") && goes_on("Next Cage Dance"));
         assert!(!goes_on("Finish Dance (+$150)") && !goes_on("Offer Private Dance"));
+    }
+
+    #[test]
+    fn the_players_own_key_is_held_as_well() {
+        let mut k = OwnKeyHold::new();
+        // A tap.
+        assert!(!k.step(0, false, false) && !k.step(100, true, true) && !k.step(200, false, false));
+        // Held, but never freshly pressed (it came with another key).
+        assert!((3..12).all(|i| !k.step(i * 100, false, true)));
+        assert!(!k.step(1200, false, false) && !k.step(1300, true, true));
+        assert!(!k.step(1450, false, true) && !k.step(1600, false, true) && k.step(1700, false, true));
+        assert!(!k.step(1800, false, true));
+    }
+
+    #[test]
+    fn only_our_prompts_are_ours() {
+        assert!(is_own(PROMPT_ID_SPEND_TIME) && is_own(PROMPT_ID_CAR_PRIMARY) && is_own(PROMPT_ID_FLIRT));
+        assert!(!is_own(0) && !is_own(1) && !is_own(PROMPT_ID_SPEND_TIME - 1) && !is_own(PROMPT_ID_FLIRT + 1));
     }
 
     #[test]

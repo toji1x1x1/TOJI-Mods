@@ -995,8 +995,8 @@ impl KbmIconMap {
     /// FIRST labelable key per gamepad button).
     pub fn parse_bindings_ini(text: &str) -> Self {
         let mut map = Self::vodka_default();
-        for raw in text.lines() {
-            let line = raw.trim();
+        for raw in text.trim_start_matches('\u{FEFF}').lines() {
+            let line = raw.split('#').next().unwrap_or("").trim();
             if line.is_empty() || line.starts_with('#') || line.starts_with(';') {
                 continue;
             }
@@ -1102,9 +1102,11 @@ pub(super) fn extract_json_str_field(json: &str, key: &str) -> Option<String> {
     None
 }
 
-fn find_bindings_ini_path() -> Option<PathBuf> {
+pub(crate) fn find_bindings_ini_path() -> Option<PathBuf> {
     let exe_dir = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf));
-    let mut candidates: Vec<PathBuf> = Vec::new();
+    // (Tequila says where it is.)
+    let told = std::env::var_os("LARP_MNK_BINDINGS").filter(|v| !v.is_empty()).map(PathBuf::from);
+    let mut candidates: Vec<PathBuf> = told.into_iter().collect();
     if let Some(ref dir) = exe_dir {
         let cfg_path = dir.join("launcher-config.json");
         if let Ok(raw) = fs::read_to_string(&cfg_path) {
@@ -1270,7 +1272,24 @@ pub fn init() {
 pub fn current() -> Bindings {
     let mut binds = as_set();
     make_way(&mut binds, bbc_mods::ostim::menu_key());
+    // (With Home nothing changes: it was always both.)
+    if toji_ui::menu_key() != 0x24 {
+        leave_out(&mut binds, toji_ui::menu_key() as i32);
+    }
     binds
+}
+
+/// The key that opens TOJI's menu does nothing else. Where an action has a second key, that one stays.
+fn leave_out(binds: &mut Bindings, vk: i32) {
+    let taken = |c: KeyChord| c.modifier == 0 && c.key == vk;
+    for pair in &mut binds.keys {
+        if taken(pair.1) {
+            pair.1 = KeyChord::NONE;
+        }
+        if taken(pair.0) {
+            *pair = KeyPair(pair.1, KeyChord::NONE);
+        }
+    }
 }
 
 /// Where the quick start has the very key that opens the menu of OStimGTA, it takes another one.
@@ -2060,6 +2079,15 @@ pub fn name_to_vk(name: &str) -> Option<i32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_key_of_the_menu_does_nothing_else() {
+        let mut b = Bindings::for_preset(Preset::VodkaSafe);
+        leave_out(&mut b, 0x2D);
+        assert_eq!(b.keys[Action::NextPack.idx()], KeyPair::single(0xDC));
+        leave_out(&mut b, 0xDC);
+        assert!(b.keys[Action::NextPack.idx()].is_none());
+    }
 
     #[test]
     fn keys_are_found_by_what_is_printed_on_them() {

@@ -23,6 +23,20 @@ pub(super) fn set_by_dance(on: bool) {
     BY_DANCE.store(on, Ordering::Relaxed);
 }
 
+/// Also while nobody would come: the log then tells when a mission begins and ends.
+pub(super) fn watch(now: u64) {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    if now >= NEXT.load(Ordering::Relaxed) {
+        NEXT.store(now + 1_000, Ordering::Relaxed);
+        guard::free_roam();
+    }
+}
+
+/// No mission goes on. False too while nobody can tell.
+pub fn in_free_roam() -> bool {
+    guard::free_roam()
+}
+
 pub(super) fn allowed() -> bool {
     (enabled() || BY_DANCE.load(Ordering::Relaxed)) && guard::free_roam()
 }

@@ -55,6 +55,11 @@ const PROMPT_ID_NEXT: u64 = 0x0000_0000_BEBE_8201;
 const PROMPT_ID_MOOD: u64 = 0x0000_0000_BEBE_8202;
 const PROMPT_ID_STOP: u64 = 0x0000_0000_BEBE_8203;
 
+/// Whether a prompt the game is about to show is one of these.
+pub fn is_own(id: u64) -> bool {
+    (PROMPT_ID_NEXT..=PROMPT_ID_STOP).contains(&id)
+}
+
 const Y_HASHES: &[(&str, u32)] = &[
     ("INPUT_CONTEXT_Y", 0xD51B_784F),
     ("INPUT_PICKUP", 0xE636_0A8E),
@@ -271,6 +276,20 @@ fn is_pressed_now(prompt: usize) -> bool {
     (bits & 1) != 0 || prog >= 0.99
 }
 
+/// What the hints say now, for whoever draws them in place of the game: stop, mood, next.
+static SAYS: Mutex<([Option<String>; 3], u64)> = Mutex::new(([const { None }; 3], 0));
+const SAYS_MS: u64 = 300;
+
+/// The hints from the top down, each with the button of a controller it stands for (`B`, `X`, `Y`).
+/// Empty while there is nothing to say.
+pub fn hints() -> Vec<(char, String)> {
+    let Ok(says) = SAYS.lock() else { return Vec::new() };
+    if crate::now_ms().saturating_sub(says.1) > SAYS_MS {
+        return Vec::new();
+    }
+    [('B', 2), ('X', 1), ('Y', 0)].into_iter().filter_map(|(b, i)| Some((b, says.0[i].clone()?))).collect()
+}
+
 #[derive(Clone, Copy, Default)]
 pub struct PromptEvents {
     pub next_variant: bool,
@@ -370,6 +389,10 @@ pub unsafe fn update_locked(
             }
             s.prev_pressed = down;
         }
+    }
+
+    if let Ok(mut says) = SAYS.lock() {
+        *says = (std::array::from_fn(|i| (slots[i].visible && slots[i].ptr != 0).then(|| slots[i].last_text.clone())), now);
     }
 
     PromptEvents {

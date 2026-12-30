@@ -934,6 +934,8 @@ pub const TASK_ID_VEHICLE_DRIVE_TO_COORD: u32 = 0xCD;
 /// Verified `CTaskScriptedAnimation` script task ID passed to `GivePedTask` inside `TASK::TASK_SCRIPTED_ANIMATION`
 /// (`0x1444F2D54: mov r8d, 0x97`) and polled via `GET_SCRIPT_TASK_STATUS(ped, 0x97)`.
 pub const TASK_ID_SCRIPTED_ANIM: u32 = 0x97;
+/// Of `TASK_WANDER_STANDARD` (`0x1444D4FD6: mov r8d, 0FBh`).
+pub const TASK_ID_WANDER: u32 = 0xFB;
 /// Verified `TASK::GET_SCRIPT_TASK_STATUS(const EntityRef16* ped_ref, u32 script_task_id) -> i32`
 /// (`0x1444F5070`, wrapper `0x1444BF470`, hash `0x79CD772A880E4147`).
 /// Returns `0` (Waiting) or `1` (Performing) while active, `7` when finished/not running.

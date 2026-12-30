@@ -14,7 +14,7 @@ use windows::Foundation::Size;
 use windows::System::DispatcherQueueController;
 use windows::UI::Composition::Desktop::DesktopWindowTarget;
 use windows::UI::Composition::{
-    AnimationIterationBehavior, CompositionDrawingSurface, CompositionGraphicsDevice, CompositionStretch, Compositor, ContainerVisual, RectangleClip, SpriteVisual,
+    AnimationIterationBehavior, CompositionDrawingSurface, CompositionGraphicsDevice, CompositionRoundedRectangleGeometry, CompositionStretch, Compositor, ContainerVisual, RectangleClip, SpriteVisual,
 };
 use windows::Win32::Foundation::{HMODULE, HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM};
 use windows::Win32::Graphics::Direct2D::Common::{D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_COLOR_F, D2D1_PIXEL_FORMAT};
@@ -39,13 +39,17 @@ use windows_numerics::{Matrix3x2, Vector2, Vector3};
 use crate::guest::Sheet;
 use crate::paint::{Fonts, Painter, Rect};
 use crate::sound::{Sound, play};
-use crate::views::{Ask, Event, Marker, Menu, Message, Panel, Reply, Rows, View, vk};
+use crate::views::{Ask, Event, Marker, Menu, Message, Panel, Reply, Rows, Tips, View, vk};
 use crate::{DIALOG_OPEN, LIST_OPEN, ListEvent, READY, SOURCE, Sample, input, shared};
 
 /// Around what is drawn, for nothing to be cut.
 const MARGIN: f32 = 2.0;
 /// How long the keys that closed a window may still be down before the game reads them.
 const LET_GO_MS: u64 = 1500;
+/// So long the menu takes to appear.
+const MENU_COMES_MS: u64 = 380;
+/// So long the game is in front again before what was open over it follows.
+const BACK_MS: u64 = 180;
 
 static WINDOW: AtomicIsize = AtomicIsize::new(0);
 
@@ -207,6 +211,49 @@ fn prepare(dc: &ID2D1DeviceContext, offset: [f32; 2], scale: f32) {
 /// a moment later than the glass, and bright glass alone would flash.
 pub(crate) const SHADE: ([u8; 3], f32) = ([12, 10, 12], 0.60);
 
+/// Without the blur (Windows 10) the ground has to do alone.
+const PLAIN_SHADE: f32 = 0.93;
+
+/// The rounded shape everything is cut to.
+enum Shape {
+    Clip(RectangleClip),
+    /// Windows 10 does not know the other one, and does not blur what is behind a window like ours.
+    Older(CompositionRoundedRectangleGeometry),
+}
+
+impl Shape {
+    fn new(compositor: &Compositor, on: &ContainerVisual, older: bool) -> Result<Self> {
+        if !older && let Ok(clip) = compositor.CreateRectangleClip() {
+            on.SetClip(&clip)?;
+            return Ok(Self::Clip(clip));
+        }
+        let shape = compositor.CreateRoundedRectangleGeometry()?;
+        on.SetClip(&compositor.CreateGeometricClipWithGeometry(&shape)?)?;
+        Ok(Self::Older(shape))
+    }
+
+    fn set(&self, w: f32, h: f32, radius: f32) -> Result<()> {
+        let round = Vector2 { X: radius, Y: radius };
+        match self {
+            Self::Clip(s) => {
+                (s.SetLeft(0.0)?, s.SetTop(0.0)?, s.SetRight(w)?, s.SetBottom(h)?);
+                s.SetTopLeftRadius(round)?;
+                s.SetTopRightRadius(round)?;
+                s.SetBottomLeftRadius(round)?;
+                s.SetBottomRightRadius(round)
+            }
+            Self::Older(s) => {
+                s.SetSize(Vector2 { X: w, Y: h })?;
+                s.SetCornerRadius(round)
+            }
+        }
+    }
+
+    fn older(&self) -> bool {
+        matches!(self, Self::Older(_))
+    }
+}
+
 struct Stage {
     _device: Device,
     _graphics: CompositionGraphicsDevice,
@@ -216,7 +263,8 @@ struct Stage {
     panel: ContainerVisual,
     /// The glass and its shade.
     back: ContainerVisual,
-    shape: RectangleClip,
+    shade: Option<SpriteVisual>,
+    shape: Shape,
     picture: SpriteVisual,
     surface: CompositionDrawingSurface,
     /// Of the surface, which only ever grows: a new size empties it.
@@ -227,6 +275,11 @@ struct Stage {
 impl Stage {
     /// `glass`: with the blurred game behind it.
     fn new(window: HWND, device: &Device, glass: bool) -> Result<Self> {
+        Self::made(window, device, glass, false)
+    }
+
+    /// `older`: as on Windows 10.
+    fn made(window: HWND, device: &Device, glass: bool, older: bool) -> Result<Self> {
         let compositor = Compositor::new()?;
         // SAFETY: the compositor's interfaces for desktop programs, with our own window.
         let (target, graphics) = unsafe {
@@ -245,24 +298,28 @@ impl Stage {
         root.Children()?.InsertAtTop(&panel)?;
 
         let back = compositor.CreateContainerVisual()?;
-        let shape = compositor.CreateRectangleClip()?;
-        back.SetClip(&shape)?;
+        let shape = Shape::new(&compositor, &back, older)?;
         panel.Children()?.InsertAtTop(&back)?;
+        let mut shades = None;
         if glass {
             let all = Vector2 { X: 1.0, Y: 1.0 };
             let blur = compositor.CreateSpriteVisual()?;
             blur.SetRelativeSizeAdjustment(all)?;
             // (Without the blur the ground is dark enough alone.)
-            match compositor.CreateHostBackdropBrush() {
-                Ok(brush) => blur.SetBrush(&brush)?,
-                Err(e) => tracing::info!("toji ui: no glass: {e}"),
+            if !shape.older() {
+                match compositor.CreateHostBackdropBrush() {
+                    Ok(brush) => blur.SetBrush(&brush)?,
+                    Err(e) => tracing::info!("toji ui: no glass: {e}"),
+                }
+                back.Children()?.InsertAtTop(&blur)?;
             }
-            back.Children()?.InsertAtTop(&blur)?;
             let shade = compositor.CreateSpriteVisual()?;
             shade.SetRelativeSizeAdjustment(all)?;
             let ([r, g, b], alpha) = SHADE;
-            shade.SetBrush(&compositor.CreateColorBrushWithColor(windows::UI::Color { A: (alpha * 255.0) as u8, R: r, G: g, B: b })?)?;
+            shade.SetBrush(&compositor.CreateColorBrushWithColor(windows::UI::Color { A: 255, R: r, G: g, B: b })?)?;
+            shade.SetOpacity(alpha)?;
             back.Children()?.InsertAtTop(&shade)?;
+            shades = Some(shade);
         }
 
         let size = SIZE { cx: 16, cy: 16 };
@@ -279,7 +336,7 @@ impl Stage {
         brush.SetVerticalAlignmentRatio(0.0)?;
         picture.SetBrush(&brush)?;
         panel.Children()?.InsertAtTop(&picture)?;
-        Ok(Self { _device: device.clone(), _graphics: graphics, compositor, _target: target, panel, back, shape, picture, surface, size, empty: true })
+        Ok(Self { _device: device.clone(), _graphics: graphics, compositor, _target: target, panel, back, shade: shades, shape, picture, surface, size, empty: true })
     }
 
     fn move_to(&self, frame: Rect, k: f32) -> Result<()> {
@@ -313,20 +370,18 @@ impl Stage {
         self.picture.SetOffset(Vector3 { X: -edge, Y: -edge, Z: 0.0 })?;
         self.picture.SetSize(Vector2 { X: size.cx as f32, Y: size.cy as f32 })?;
         self.back.SetSize(Vector2 { X: w, Y: h })?;
-        let round = Vector2 { X: view.radius() * k, Y: view.radius() * k };
-        let s = &self.shape;
-        (s.SetLeft(0.0)?, s.SetTop(0.0)?, s.SetRight(w)?, s.SetBottom(h)?);
-        s.SetTopLeftRadius(round)?;
-        s.SetTopRightRadius(round)?;
-        s.SetBottomLeftRadius(round)?;
-        s.SetBottomRightRadius(round)?;
+        if let Some(shade) = &self.shade {
+            let ground = if self.shape.older() { PLAIN_SHADE } else { SHADE.1 };
+            shade.SetOpacity((ground * view.solid()).min(1.0))?;
+        }
+        self.shape.set(w, h, view.radius() * k)?;
         self.panel.SetSize(Vector2 { X: w, Y: h })?;
         self.panel.SetCenterPoint(Vector3 { X: w / 2.0, Y: h / 2.0, Z: 0.0 })
     }
 
     /// Comes or goes, softly.
-    fn fade(&self, comes: bool) -> Result<()> {
-        let lasts = TimeSpan { Duration: if comes { 1_700_000 } else { 1_100_000 } };
+    fn fade(&self, comes: bool, ms: u64) -> Result<()> {
+        let lasts = TimeSpan { Duration: ms as i64 * 10_000 };
         let ease = self.compositor.CreateCubicBezierEasingFunction(Vector2 { X: 0.2, Y: 0.8 }, Vector2 { X: 0.2, Y: 1.0 })?;
         let seen = self.compositor.CreateScalarKeyFrameAnimation()?;
         seen.InsertKeyFrameWithEasingFunction(1.0, if comes { 1.0 } else { 0.0 }, &ease)?;
@@ -397,7 +452,7 @@ impl Float {
 
     fn show(&mut self, view: &mut dyn View, fonts: &Fonts, over: RECT, room: [f32; 2], k: f32, again: bool) -> Result<()> {
         let frame = view.place(fonts, room);
-        if again || (frame.w, frame.h) != (self.frame.w, self.frame.h) || !self.seen {
+        if again || (frame.w, frame.h) != (self.frame.w, self.frame.h) || !self.seen || k != self.scale {
             self.stage.draw(view, fonts, frame, k, [frame.w, frame.h])?;
         }
         let edge = (MARGIN.max(view.around()) * k).ceil() as i32;
@@ -406,7 +461,7 @@ impl Float {
         let (w, h) = ((frame.w * k).ceil() as i32 + 2 * edge, (frame.h * k).ceil() as i32 + 2 * edge);
         // SAFETY: our own window.
         unsafe { SetWindowPos(self.window, Some(HWND_TOPMOST), x, y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW)? };
-        (self.seen, self.frame) = (true, frame);
+        (self.seen, self.frame, self.scale) = (true, frame, k);
         Ok(())
     }
 
@@ -531,6 +586,12 @@ enum Open {
     Rows(Rows),
 }
 
+/// How large the windows beside the menu are: as the player chose for all of them, and larger for who
+/// sees badly, as they have no larger letters of their own.
+fn aid() -> f32 {
+    crate::menu_size() as f32 / 100.0 * if crate::low_vision() { 1.25 } else { 1.0 }
+}
+
 impl Open {
     fn view(&mut self) -> &mut dyn View {
         match self {
@@ -538,6 +599,11 @@ impl Open {
             Open::Ask(v) => v,
             Open::Rows(v) => v,
         }
+    }
+
+    /// The menu goes softly to its size, the others have it at once.
+    fn size(&self) -> f32 {
+        if let Open::Menu(v) = self { v.size() } else { aid() }
     }
 }
 
@@ -595,6 +661,8 @@ struct App {
     seen_in_front: Option<Instant>,
     /// What the panel shows now.
     shown: Panel,
+    tips: Option<Float>,
+    tips_shown: Tips,
     /// After a failure they are not tried any more.
     no_floats: bool,
     fonts: Fonts,
@@ -606,10 +674,20 @@ struct App {
     drawn: bool,
     /// Another program is in front meanwhile.
     away: bool,
+    /// Since when the game is in front again, while what is open waits to follow it.
+    back: Option<u64>,
     opened: u64,
     /// Closed, but the keys that did it are still down.
     leaving: Option<u64>,
     home_down: bool,
+    /// How often the menu key did nothing.
+    refused: u8,
+    /// The first pages were shown by themselves.
+    invited: bool,
+    /// What is opened now is to take its time.
+    slowly: bool,
+    /// How long what is leaving takes to fade.
+    goes_ms: u64,
     pad: u16,
     pad_since: u64,
     failed: u32,
@@ -671,6 +749,8 @@ fn run() -> Result<()> {
             message_ends: None,
             seen_in_front: None,
             shown: Panel::default(),
+            tips: None,
+            tips_shown: Tips::default(),
             no_floats: false,
             fonts: Fonts::new()?,
             game: HWND::default(),
@@ -679,9 +759,14 @@ fn run() -> Result<()> {
             frame: Rect::default(),
             drawn: false,
             away: false,
+            back: None,
             opened: 0,
             leaving: None,
             home_down: true,
+            refused: 0,
+            invited: false,
+            slowly: false,
+            goes_ms: 110,
             pad: 0,
             pad_since: 0,
             failed: 0,
@@ -704,6 +789,27 @@ fn run() -> Result<()> {
                 DispatchMessageW(&message);
             }
             app.turn();
+        }
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn the_window_can_be_made_on_windows_10_too() {
+    // SAFETY: a window of this thread's, never shown.
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let options =
+            DispatcherQueueOptions { dwSize: size_of::<DispatcherQueueOptions>() as u32, threadType: DQTYPE_THREAD_CURRENT, apartmentType: DQTAT_COM_NONE };
+        let _queue: DispatcherQueueController = CreateDispatcherQueueController(options).unwrap();
+        let device = Device::new().unwrap();
+        for older in [false, true] {
+            let window = CreateWindowExW(WS_EX_NOREDIRECTIONBITMAP, w!("Static"), w!(""), WS_POPUP, 0, 0, 16, 16, None, None, None, None).unwrap();
+            let stage = Stage::made(window, &device, true, older).unwrap();
+            assert!(stage.shape.older() || !older);
+            stage.shape.set(300.0, 200.0, 20.0).unwrap();
+            drop(stage);
+            let _ = DestroyWindow(window);
         }
     }
 }
@@ -744,6 +850,16 @@ impl App {
         [(self.over.right - self.over.left) as f32 / k, (self.over.bottom - self.over.top) as f32 / k]
     }
 
+    /// The same two for the view that is open.
+    fn open_scale(&self) -> f32 {
+        self.scale() * self.open.as_ref().map_or(1.0, Open::size)
+    }
+
+    fn open_room(&self) -> [f32; 2] {
+        let by = self.open.as_ref().map_or(1.0, Open::size);
+        self.room().map(|v| v / by)
+    }
+
     /// One look at everything.
     fn turn(&mut self) {
         let now = self.now();
@@ -762,9 +878,18 @@ impl App {
         self.floats(front, game_in_front);
         self.offer(front, game_in_front, now);
 
-        let home = input::key(vk::HOME as i32);
-        if home && !self.home_down && !input::menu_kept_closed() && self.open.is_none() && self.leaving.is_none() && game_in_front {
+        let home = input::key(crate::menu_key() as i32);
+        // (Once in all, somebody new sees it without asking for it.)
+        let invited = !self.invited && crate::INVITED.load(Ordering::Acquire) && SOURCE.get().is_some_and(|s| !(s.is_introduced)());
+        if (home && !self.home_down || invited && !self.menus) && !input::menu_kept_closed() && self.open.is_none() && self.leaving.is_none() && game_in_front {
+            self.slowly = invited;
+            self.invited |= invited;
             self.open_menu(front);
+            self.slowly = false;
+        } else if home && !self.home_down && self.open.is_none() && self.leaving.is_none() && self.refused < 3 {
+            // (In the log people send us: why the key did nothing.)
+            self.refused += 1;
+            tracing::warn!("toji ui: the menu key did nothing (the game in front={game_in_front}, another mod has the keys={})", input::menu_kept_closed());
         }
         self.home_down = home;
 
@@ -782,7 +907,7 @@ impl App {
             HEARD.with_borrow_mut(Vec::clear);
             return;
         }
-        let k = self.scale();
+        let k = self.open_scale();
         let mut reply = Reply::default();
         // (What was pressed for the game an instant ago is no answer.)
         let deaf = self.open.as_mut().is_some_and(|open| now < self.opened + open.view().deaf_ms());
@@ -807,6 +932,8 @@ impl App {
         }
         if let Some(open) = &mut self.open {
             reply.redraw |= open.view().tick(now);
+            // (It waited long enough.)
+            reply.close |= matches!(open, Open::Ask(ask) if ask.answered.is_some());
         }
         if let Some(sound) = reply.sound {
             play(sound);
@@ -835,7 +962,7 @@ impl App {
         all.sound = r.sound.or(all.sound);
         // (Dragged by the mouse: the next place it says is measured from the new one.)
         if r.redraw {
-            let room = self.room();
+            let room = self.open_room();
             if let Some(open) = &mut self.open {
                 self.frame = open.view().place(&self.fonts, room);
             }
@@ -946,7 +1073,7 @@ impl App {
         let by_keys = [0x57, 0x41, 0x53, 0x44].into_iter().any(input::key);
         let was = offer.ask.pad;
         offer.ask.pad = !by_keys && (by_pad || was);
-        let k = ((over.bottom - over.top) as f32 / 1080.0).clamp(0.6, 4.0);
+        let k = ((over.bottom - over.top) as f32 / 1080.0).clamp(0.6, 4.0) * aid();
         let room = [(over.right - over.left) as f32 / k, (over.bottom - over.top) as f32 / k];
         let again = !offer.drawn || was != offer.ask.pad || k != offer.float.scale;
         offer.float.scale = k;
@@ -980,6 +1107,12 @@ impl App {
         let game = if game_in_front { front } else { self.game };
         let own = front == self.window && !front.is_invalid();
         let panel = shared(|s| s.hud.clone()).filter(|(_, until)| Instant::now() < *until && game_in_front && self.open.is_none());
+        let tips = shared(|s| s.tips.clone()).filter(|(_, until)| Instant::now() < *until && game_in_front && self.open.is_none());
+        if tips.is_none()
+            && let Some(t) = &mut self.tips
+        {
+            t.hide();
+        }
         let marker = shared(|s| s.marker).filter(|(_, until)| Instant::now() < *until && (game_in_front || own));
         if panel.is_none()
             && let Some(p) = &mut self.panel
@@ -996,12 +1129,15 @@ impl App {
             self.guests.iter_mut().flatten().for_each(|(window, _)| window.hide());
         }
         let toast = self.message(game_in_front || own);
-        if panel.is_none() && marker.is_none() && toast.is_none() && guest.is_none() {
+        if panel.is_none() && tips.is_none() && marker.is_none() && toast.is_none() && guest.is_none() {
             return;
         }
         let Some(over) = picture_of(game) else { return };
         let k = ((over.bottom - over.top) as f32 / 1080.0).clamp(0.6, 4.0);
         let room = [(over.right - over.left) as f32 / k, (over.bottom - over.top) as f32 / k];
+        // (What lies on the picture of another mod has its place and size from there.)
+        let (plain, plain_room) = (k, room);
+        let (k, room) = (k * aid(), room.map(|v| v / aid()));
         let done = (|| -> Result<()> {
             if let Some((hud, _)) = panel {
                 let wanted = Panel::new(hud, crate::paint::hue());
@@ -1015,8 +1151,20 @@ impl App {
                 let (Some(p), shown) = (&mut self.panel, &mut self.shown) else { return Ok(()) };
                 p.show(shown, &self.fonts, over, room, k, again)?;
             }
+            if let Some((tips, _)) = tips {
+                let wanted = Tips::new(tips, crate::paint::hue());
+                let again = !wanted.same(&self.tips_shown);
+                if again {
+                    self.tips_shown = wanted;
+                }
+                if self.tips.is_none() {
+                    self.tips = Some(Float::new(&self.device, true)?);
+                }
+                let (Some(t), shown) = (&mut self.tips, &mut self.tips_shown) else { return Ok(()) };
+                t.show(shown, &self.fonts, over, room, k, again)?;
+            }
             if let Some(marks) = guest {
-                self.guest(marks, over, room, k)?;
+                self.guest(marks, over, plain_room, plain)?;
             }
             if let Some((at, _)) = marker {
                 if self.marker.is_none() {
@@ -1040,7 +1188,7 @@ impl App {
         if let Err(e) = done {
             self.failed += 1;
             tracing::warn!("toji ui: the panel could not be drawn: {e}");
-            (self.panel, self.marker, self.message, self.message_ends) = (None, None, None, None);
+            (self.panel, self.marker, self.message, self.message_ends) = (None, None, None, None); self.tips = None;
             (self.guests, self.guest) = (Default::default(), None);
             match Device::new() {
                 Ok(device) if self.failed < 4 => self.device = device,
@@ -1108,7 +1256,14 @@ impl App {
 
     fn open_menu(&mut self, game: HWND) {
         if let Some(&source) = SOURCE.get() {
-            self.show(Open::Menu(Menu::new(source)), game);
+            let mut menu = Menu::new(source);
+            let first = !(source.is_introduced)();
+            // (Who has seen it and put it away is not shown it again unasked.)
+            self.invited |= first;
+            if first || !crate::intro::welcomed() {
+                menu = menu.begun(first);
+            }
+            self.show(Open::Menu(menu), game);
         }
     }
 
@@ -1128,7 +1283,7 @@ impl App {
         }
         self.leaving = None;
         self.drawn = false;
-        self.away = false;
+        (self.away, self.back) = (false, None);
         self.opened = self.now();
         self.pad = u16::MAX;
         self.game = game;
@@ -1147,7 +1302,8 @@ impl App {
             let _ = SetForegroundWindow(self.window);
             let _ = SetFocus(Some(self.window));
         }
-        if let Err(e) = self.stage.fade(true) {
+        let menu = matches!(self.open, Some(Open::Menu(_)));
+        if let Err(e) = self.stage.fade(true, if self.slowly { 900 } else if menu { MENU_COMES_MS } else { 170 }) {
             tracing::warn!("toji ui: {e}");
             let _ = self.stage.panel.SetOpacity(1.0);
         }
@@ -1170,7 +1326,7 @@ impl App {
     }
 
     fn draw(&mut self) {
-        let (room, k) = (self.room(), self.scale());
+        let (room, k) = (self.open_room(), self.open_scale());
         let Some(open) = &mut self.open else { return };
         let view = open.view();
         self.frame = view.place(&self.fonts, room);
@@ -1191,7 +1347,7 @@ impl App {
         match if self.failed < 4 { again() } else { None } {
             Some((stage, device)) => {
                 (self.stage, self.device) = (stage, device);
-                (self.panel, self.marker, self.message, self.message_ends) = (None, None, None, None);
+                (self.panel, self.marker, self.message, self.message_ends) = (None, None, None, None); self.tips = None;
                 (self.guests, self.guest) = (Default::default(), None);
                 let _ = self.stage.panel.SetOpacity(1.0);
             }
@@ -1210,15 +1366,39 @@ impl App {
                 self.gone();
                 return;
             }
-            if game_in_front {
-                self.away = false;
+            if game_in_front && self.away {
+                let now = self.now();
+                let Some(since) = self.back else {
+                    let _ = ShowWindow(self.window, SW_HIDE);
+                    let _ = self.stage.panel.SetOpacity(0.0);
+                    self.back = Some(now);
+                    return;
+                };
+                if now < since + BACK_MS {
+                    return;
+                }
+                (self.back, self.away) = (None, false);
+                self.cover();
+                let _ = SetWindowPos(self.window, Some(HWND_TOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+                let _ = SetForegroundWindow(self.window);
+                let _ = SetFocus(Some(self.window));
+                let _ = ClipCursor(None);
+                if self.stage.fade(true, MENU_COMES_MS).is_err() {
+                    let _ = self.stage.panel.SetOpacity(1.0);
+                }
+            } else if game_in_front {
                 self.cover();
                 let _ = SetWindowPos(self.window, Some(HWND_TOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
                 let _ = SetForegroundWindow(self.window);
                 let _ = ClipCursor(None);
             } else if front == self.window {
-                if std::mem::take(&mut self.away) {
-                    let _ = SetWindowPos(self.window, Some(HWND_TOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+                // A click on it brings only our window. The game's has to come first, from behind the
+                // others; ours follows as soon as it is there (above).
+                if self.away {
+                    let given = SetForegroundWindow(self.game).as_bool();
+                    let _ = ShowWindow(self.window, SW_HIDE);
+                    tracing::info!("toji ui: the game comes back to the front first ({given})");
+                    return;
                 }
                 if !self.cover() {
                     self.gone();
@@ -1232,12 +1412,13 @@ impl App {
                 {
                     let _ = SetWindowPos(self.window, Some(above), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                 }
-                self.away = true;
+                (self.away, self.back) = (true, None);
             }
         }
     }
 
     fn close(&mut self) {
+        self.goes_ms = if matches!(self.open, Some(Open::Menu(_))) { 280 } else { 110 };
         match self.open.take() {
             Some(Open::Ask(ask)) => {
                 DIALOG_OPEN.store(false, Ordering::Release);
@@ -1248,7 +1429,7 @@ impl App {
             Some(Open::Rows(_)) => LIST_OPEN.store(false, Ordering::Release),
             Some(Open::Menu(_)) | None => {}
         }
-        let _ = self.stage.fade(false);
+        let _ = self.stage.fade(false, self.goes_ms);
         play(Sound::Close);
         self.leaving = Some(self.now());
     }
@@ -1257,7 +1438,7 @@ impl App {
     fn leave(&mut self, since: u64, now: u64) {
         let pressed = (1..0xFF).any(|k| !matches!(k, 0x90 | 0x91 | 0x14) && input::key(k)) || input::pad().buttons != 0;
         // (Until the window has faded, too.)
-        if now < since + 120 || (pressed && now < since + LET_GO_MS) {
+        if now < since + self.goes_ms + 10 || (pressed && now < since + LET_GO_MS) {
             return;
         }
         self.gone();
@@ -1285,7 +1466,7 @@ impl App {
 
     /// The pad's buttons as keys, those held for moving on again and again.
     fn pad_keys(&mut self, now: u64) -> Vec<u32> {
-        const KEYS: [(u16, u32); 9] = [
+        let keys: [(u16, u32); 9] = [
             (0x0001, vk::UP),
             (0x0002, vk::DOWN),
             (0x0004, vk::LEFT),
@@ -1294,7 +1475,7 @@ impl App {
             (0x2000, vk::ESC),
             (0x0100, vk::PAGE_UP),
             (0x0200, vk::PAGE_DOWN),
-            (0x0010, vk::HOME),
+            (0x0010, crate::menu_key()),
         ];
         const HELD: u16 = 0x000F;
         let pad = input::pad();
@@ -1310,7 +1491,7 @@ impl App {
             new = buttons & HELD;
         }
         self.pad = buttons;
-        KEYS.iter().filter(|(b, _)| new & b != 0).map(|&(_, k)| k).collect()
+        keys.iter().filter(|(b, _)| new & b != 0).map(|&(_, k)| k).collect()
     }
 }
 
@@ -1371,6 +1552,7 @@ pub(crate) fn draw_to_file(sample: Sample, k: f32, path: &std::path::Path) -> Re
             view_to_file(&mut panel, k, path)?;
             return view_to_file(&mut marker, k, &path.with_extension("sinal.bmp"));
         }
+        Sample::Tips(tips) => return view_to_file(&mut Tips::new(tips, 0), k, path),
         Sample::Toast(toast) => return view_to_file(&mut Message::new(toast), k, path),
         Sample::Guest(marks) => {
             for (i, mut sheet) in crate::guest::sheets(&marks, [1920.0, 1080.0], crate::paint::hue()).into_iter().enumerate() {
@@ -1384,6 +1566,26 @@ pub(crate) fn draw_to_file(sample: Sample, k: f32, path: &std::path::Path) -> Re
                 // (From 0x10000 on it is a place for the mouse: x * 0x10000 + y.)
                 menu.event(if key < 0x10000 { Event::Key(key) } else { Event::Moved([(key >> 16) as f32, (key & 0xFFFF) as f32]) });
             }
+            Open::Menu(menu)
+        }
+        Sample::Intro(source, first, keys, after) => {
+            let mut menu = Menu::new(source).begun(first);
+            menu.tick(1);
+            let mut at = [-1.0; 2];
+            for key in keys {
+                // (A place for the mouse as above; the same one again is a click.)
+                let place = [(key >> 16) as f32, (key & 0xFFFF) as f32];
+                menu.event(match key {
+                    0..0x10000 => Event::Key(key),
+                    _ if place == at => Event::Down(place),
+                    _ => Event::Moved(place),
+                });
+                at = place;
+                menu.tick(1);
+                menu.tick(1 + after);
+                view_to_file(&mut menu, k, path)?;
+            }
+            menu.tick(1 + after);
             Open::Menu(menu)
         }
         Sample::Dialog(dialog) => Open::Ask(Ask::new(dialog)),
@@ -1422,7 +1624,7 @@ fn view_to_file(view: &mut dyn View, k: f32, path: &std::path::Path) -> Result<(
             dc.BeginDraw();
             prepare(&dc, [beside * k, 0.0], k);
             // In place of the game.
-            let (shade, much) = SHADE;
+            let (shade, much) = (SHADE.0, (SHADE.1 * view.solid()).min(1.0));
             let mix = |game: f32, i: usize| game * (1.0 - much) + shade[i] as f32 / 255.0 * much;
             dc.Clear(Some(&D2D1_COLOR_F { r: mix(0.32, 0), g: mix(0.34, 1), b: mix(0.40, 2), a: 1.0 }));
             view.draw(&Painter { dc: &dc, fonts: &fonts });

@@ -58,10 +58,10 @@ pub fn keep_game_out(on: bool) {
     ALONE.store(if on { now + 500 } else { 0 }, Ordering::Release);
 }
 
-/// Until when Home does not open our menu.
+/// Until when the menu's key does not open our menu.
 static CLOSED: AtomicU64 = AtomicU64::new(0);
 
-/// Another mod has all the keys now, Home too. To be said again all the time, like [`keep_game_out`].
+/// Another mod has all the keys now, the menu's too. To be said again all the time, like [`keep_game_out`].
 pub fn keep_menu_closed(on: bool) {
     CLOSED.store(if on { tick() + 500 } else { 0 }, Ordering::Release);
 }

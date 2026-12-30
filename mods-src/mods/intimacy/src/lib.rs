@@ -26,6 +26,8 @@ mod climax;
 mod mesh_contact;
 mod live_mesh;
 pub use live_mesh::receive_drawable;
+mod company;
+mod seat;
 pub mod emotes;
 mod escort;
 mod face;
@@ -36,6 +38,7 @@ mod friendly;
 mod focus;
 mod furniture;
 mod furniture_catalog;
+mod game_keys;
 mod gamepad;
 mod haptics;
 mod keybinds;
@@ -94,6 +97,10 @@ pub fn phone_request(op:u32,arg:u32)->i32 {
 }
 mod phone;
 mod prompt;
+pub use game_keys::walk as walk_keys;
+pub use ambient::in_free_roam;
+pub use panel::hint_key;
+pub use prompt::is_own as is_own_prompt;
 mod rva;
 mod script_update;
 mod skeleton;
@@ -462,6 +469,12 @@ impl KeyLatch {
     fn clear(&mut self) {
         self.prev = [false; 256];
         self.cur = [false; 256];
+        self.wheel = 0;
+    }
+
+    /// What is held now counts as held before.
+    fn settle(&mut self) {
+        self.prev = self.cur;
         self.wheel = 0;
     }
 
@@ -1864,13 +1877,26 @@ fn tick_frame() {
         LAST_KB_KEY_MS.load(Ordering::Relaxed),
     );
     pad.poll(suppress_iopad, foreground);
-    focus::poll(foreground && !game_paused && !active, &pad, &keys);
+    // In the wardrobe and in shops no key is ours.
+    static SHOPPING: AtomicBool = AtomicBool::new(false);
+    let shopping = !active && bbc_mods::shopping::open();
+    if SHOPPING.swap(shopping, Ordering::Relaxed) && !shopping {
+        // (What is still held from there was not pressed for us.)
+        keys.settle();
+        pad.settle();
+    }
+    focus::poll(foreground && !game_paused && !active && !shopping, &pad, &keys);
 
     let pad_any = pad.any_input_active();
     if kb_any || mouse_active {
         ACTIVE_INPUT_KBM.store(true, Ordering::Relaxed);
     } else if pad_any {
         ACTIVE_INPUT_KBM.store(false, Ordering::Relaxed);
+    }
+
+    if shopping {
+        keys.clear();
+        pad.silence();
     }
 
     let kb_move_held = foreground && active && !game_paused && keys.action_held(&binds, keybinds::Action::MoveMod);
@@ -1887,8 +1913,9 @@ fn tick_frame() {
     mouse::set_capture(want_mouse);
 
     // Nothing is hit, aimed at or drawn with the mouse during a dance; and the wheel is the camera's.
-    let own_mouse = foreground && !active && !game_paused && !native_ui::is_modal_open() && !emotes::choosing();
+    let own_mouse = foreground && !active && !game_paused && !shopping && !native_ui::is_modal_open() && !emotes::choosing();
     let emoting = own_mouse && emotes::playing().is_some();
+    emotes::watch_place();
     let zooms = emotes::may_zoom();
     toji_ui::keep_mouse(
         emoting || (own_mouse && (escort::is_dancing_fast() || strip_club::is_performing_fast())),
@@ -1952,6 +1979,11 @@ fn tick_frame() {
     let spend_custom = crib_vis
         && (kb_act_ex(keybinds::Action::SpendTime, &crib_kb_mods)
             || pad_act_ex(keybinds::PadAction::SpendTime, crib_mods));
+    static SPEND_KEY: Mutex<prompt::OwnKeyHold> = Mutex::new(prompt::OwnKeyHold::new());
+    let spend_down = crib_vis
+        && (keys.action_held(&binds, keybinds::Action::SpendTime)
+            || (spend_p.button != 0 && [spend_p.modifier, spend_p.button].iter().all(|&b| b == 0 || pad.any_held(b))));
+    let spend_custom = SPEND_KEY.lock().is_ok_and(|mut k| k.step(now_ms(), spend_custom, spend_down));
     let dismiss_kb_pressed = !active && !game_paused && kb_act_ex(keybinds::Action::SendHome, &crib_kb_mods);
     let dismiss_pad_pressed =
         !active && !game_paused && pad_act_ex(keybinds::PadAction::SendHome, crib_mods);
@@ -2036,6 +2068,7 @@ fn tick_frame() {
             && !pad.any_held(gamepad::BTN_LB | gamepad::BTN_RB | gamepad::BTN_B),
     };
     strip_club::tick_frame(foreground, game_paused, active, vip_input);
+    ambient::watch(now);
     escort::tick_frame(true, game_paused, active, kb_twerk_toggle || pad_twerk_toggle);
     flirt::tick_frame(foreground, game_paused, active);
     flirt::tick_marker(game_paused || active);
@@ -2863,7 +2896,7 @@ fn register_switches() {
         group: "Intimacy",
         key: "intimacy.escort_dance",
         label: "Pole Dance & Street Twerk (Lucia)",
-        help: "Let Lucia/Mandy/Vicki dance on real stripper poles ([Y/E]) and twerk anywhere on foot (T / LB+D-Pad Down).",
+        help: "Let Lucia/Mandy/Vicki dance on real stripper poles and twerk anywhere on foot (T / LB+D-Pad Down).",
         get: escort::enabled,
         set: escort::set_enabled,
     });
@@ -3072,7 +3105,7 @@ fn register_switches() {
         group: "Intimacy",
         key: "intimacy.only_scene_keys",
         label: "Only Scene Keys During a Scene",
-        help: "During a scene the keyboard and the controller do nothing but what the scene panel says. Home still opens this menu.",
+        help: "During a scene the keyboard and the controller do nothing but what the scene panel says. The key of this menu still opens it.",
         get: || ONLY_SCENE_KEYS.load(Ordering::Relaxed),
         set: |on| ONLY_SCENE_KEYS.store(on, Ordering::Relaxed),
     });
@@ -4114,6 +4147,16 @@ fn speed_override_tracks_positions_until_scene_end() {
     assert_eq!(chosen_speed(1.1), 1.6);
     USER_SPEED.store(0, Ordering::Relaxed);
     assert_eq!(chosen_speed(1.1), 1.1);
+}
+
+#[cfg(test)]
+#[test]
+fn a_key_still_held_from_the_wardrobe_is_not_pressed_anew() {
+    let mut keys = KeyLatch::new();
+    keys.cur[b'T' as usize] = true;
+    assert!(keys.pressed(b'T' as i32));
+    keys.settle();
+    assert!(keys.held(b'T' as i32) && !keys.pressed(b'T' as i32));
 }
 
 #[cfg(test)]

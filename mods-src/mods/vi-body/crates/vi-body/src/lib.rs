@@ -1759,7 +1759,23 @@ unsafe extern "system" fn hook_scr_update_all(ins_count: u32) {
                 if is_player && !cur_in_salon && !wardrobe_exiting && !currently_in_native_shower && !hair_makeup::has_pending_groom_apply(now)
                     && now.saturating_sub(OWN_HAIR_AT.load(Ordering::Relaxed)) >= 250 {
                     OWN_HAIR_AT.store(now, Ordering::Relaxed);
-                    hair_makeup::remember_own_hair(slot, &wardrobe_naked::worn_pieces(row.ped), now);
+                    let worn = wardrobe_naked::worn_pieces(row.ped);
+                    hair_makeup::remember_own_hair(slot, &worn, now);
+                    hair_makeup::remember_own_makeup(slot, row.ped, &worn, now);
+                    if headwear_context && allow_bg_persist && composer_settled_for_mix && native_req_settled
+                        && state::is_enabled() && !char_mix::has_pending_mix_apply(now)
+                        && let Some(steps) = hair_makeup::lost_makeup_steps(slot, &worn, now)
+                    {
+                        if steps.is_empty() {
+                            char_mix::queue_own_wardrobe(row.ped, now);
+                        } else {
+                            let result = wardrobe_naked::apply_pieces_locked(row.ped, &steps);
+                            tracing::info!("vi_body [lost_makeup]: {slot:?} the headwear took {} piece(s) of makeup off, giving them back: {result:?}", steps.len());
+                            next.last_composer_submit_ms = now;
+                        }
+                    }
+                } else if is_player && cur_in_salon {
+                    hair_makeup::forget_own_makeup(slot, 0);
                 }
                 if headwear_context {
                     if next.headwear_hair.last_observed == 0 || now.saturating_sub(next.headwear_hair.last_observed) >= 100 {
@@ -1954,6 +1970,11 @@ unsafe extern "system" fn hook_scr_update_all(ins_count: u32) {
         bones::refresh_tracked_skeletons(&bone_entries, &refit_cfg);
         face_lips::refresh_tracked_faces(&face_entries);
     }
+}
+
+/// Whether the wardrobe, or the menu of a shop, is open.
+pub fn wardrobe_open() -> bool {
+    wardrobe_studio::in_wardrobe() || rva::is_uiapp_active(rva::SHOP_MENU_APP_HASH)
 }
 
 /// Entry point invoked automatically by `xinput1_4.dll` right before the game's `mainCRTStartup`.

@@ -43,6 +43,16 @@ h1 { margin: 0 0 4px; font: 700 28px/1.2 Unbounded, sans-serif; letter-spacing: 
 .row > div { flex: 1; min-width: 0; }
 h2 { margin: 0; font: 650 16px/1.35 Archivo, sans-serif; }
 output, .row p { display: block; margin: 2px 0 0; color: var(--muted); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.warn { background: rgba(255, 207, 92, 0.12); }
+.warn h2 { color: #ffcf5c; }
+.warn p { white-space: normal; overflow-wrap: anywhere; }
+#native { border-radius: 15px; min-height: 0; }
+/* Telas baixas: tudo mais junto, para os botões de baixo não sumirem. */
+@media (max-height: 830px) {
+  main { gap: 10px; padding-bottom: 12px; }
+  h1 { font-size: 23px; }
+  main .row { min-height: 56px; padding: 7px 22px; }
+}
 .state {
   --c: 255, 207, 92;
   display: inline-flex; flex: none; align-items: center; gap: 8px; height: 28px; padding: 0 13px 0 11px;

@@ -30,6 +30,26 @@ pub const SET_ENTITY_ALPHA: Native = native(0xE261_8458_F208_96D4, 0x03C1_2E30);
 pub const IS_PED_ARMED: Native = native(0xF5C1_568E_3496_F097, 0x04A8_9230);
 pub const SUPPRESS_AGITATION_EVENTS_NEXT_FRAME: Native = native(0xAC6D_FA7D_490B_7DAE, 0x03C1_77C0);
 pub const RESET_ENTITY_ALPHA: Native = native(0xB886_2654_8BB4_610B, 0x03C1_1D20);
+pub const IS_WAYPOINT_ACTIVE: Native = native(0x3954_A11B_DFD4_E440, 0x044C_0DE0);
+pub const GET_WAYPOINT_COORDS: Native = native(0x3C08_78C4_D64C_F2F8, 0x044B_E440);
+
+pub const IS_PED_USING_ACTION_MODE: Native = native(0x2F7A_08BA_FF18_CB97, 0x04BD_1C70);
+pub const SET_PED_USING_ACTION_MODE: Native = native(0x1F04_AC98_28A5_330A, 0x04BD_A960);
+pub const IS_PED_STRAFING: Native = native(0xD21B_81F6_1BA4_80DD, 0x044C_1530);
+
+pub const IS_PED_EXITING_SCENARIO: Native = native(0xFF37_6882_F3C3_4D19, 0x0445_FB30);
+pub const SET_PED_SHOULD_PLAY_NORMAL_SCENARIO_EXIT: Native = native(0xB0D5_2467_5C56_D663, 0x0446_24F0);
+pub const CLEAR_PED_TASKS: Native = native(0xE950_0D32_1E10_C3ED, 0x044B_D630);
+pub const PED_HAS_USE_SCENARIO_TASK: Native = native(0x3786_3328_D6A1_C331, 0x0446_0AF0);
+pub const GET_SCENARIO_POINT_PED_IS_USING: Native = native(0x90AD_CA65_2086_6CCA, 0x0445_F080);
+pub const DOES_SCENARIO_POINT_EXIST: Native = native(0x6918_6B2E_7BEB_8A53, 0x0446_1EF0);
+pub const TASK_USE_SCENARIO_POINT: Native = native(0xB495_7DE3_3325_19CD, 0x044C_8B70);
+pub const STOP_PED_SPEAKING: Native = native(0xAADF_1C2C_629B_28BF, 0x04BF_8B40);
+pub const IS_AMBIENT_SPEECH_PLAYING: Native = native(0x66F8_4052_6F8D_374B, 0x04BF_5270);
+
+pub const GET_IS_LOADING_SCREEN_ACTIVE: Native = native(0x6F9A_64F3_8E2B_40A7, 0x03CC_E040);
+pub const IS_SCREEN_FADED_IN: Native = native(0x0430_B50D_C806_5BD9, 0x03CD_48C0);
+pub const IS_PLAYER_SWITCH_IN_PROGRESS: Native = native(0xAD68_86E2_12DF_34E0, 0x0445_FE00);
 
 /// A person or thing as the scripts name it.
 pub type Entity = [u64; 2];
@@ -151,6 +171,30 @@ pub unsafe fn in_melee(ped: Entity) -> bool {
     yes(unsafe { call(IS_PED_IN_MELEE_COMBAT, &ped) })
 }
 
+/// Whether they stand and move as if a fight was about to begin.
+///
+/// # Safety
+/// See [`player`].
+pub unsafe fn on_guard(ped: Entity) -> bool {
+    yes(unsafe { call(IS_PED_USING_ACTION_MODE, &ped) })
+}
+
+/// They stand and move as usual again.
+///
+/// # Safety
+/// See [`player`].
+pub unsafe fn at_ease(ped: Entity) {
+    unsafe { call(SET_PED_USING_ACTION_MODE, &[ped[0], ped[1], 0, u64::from(u32::MAX)]) };
+}
+
+/// Whether they step sideways, their eyes on somebody.
+///
+/// # Safety
+/// See [`player`].
+pub unsafe fn strafing(ped: Entity) -> bool {
+    yes(unsafe { call(IS_PED_STRAFING, &ped) })
+}
+
 /// With anything but the bare hands (1 for striking, 2 for throwing, 4 for shooting).
 ///
 /// # Safety
@@ -196,6 +240,77 @@ pub unsafe fn at_scenario(ped: Entity) -> bool {
     yes(unsafe { call(IS_PED_USING_ANY_SCENARIO, &[ped[0], ped[1], 0]) })
 }
 
+/// Whether they are getting up from it, or putting away what they had for it.
+///
+/// # Safety
+/// See [`player`].
+pub unsafe fn leaving_scenario(ped: Entity) -> bool {
+    yes(unsafe { call(IS_PED_EXITING_SCENARIO, &[ped[0], ped[1], 0]) })
+}
+
+/// When their tasks are taken from them they get up as people do, and not at once.
+/// False if the title is another version.
+///
+/// # Safety
+/// See [`player`].
+pub unsafe fn leave_scenario_gently(ped: Entity) -> bool {
+    unsafe { call(SET_PED_SHOULD_PLAY_NORMAL_SCENARIO_EXIT, &ped) }.is_some()
+}
+
+/// What they do is taken from them, the main thing too; they end it in their own way.
+/// False if the title is another version.
+///
+/// # Safety
+/// See [`player`].
+pub unsafe fn end_tasks(ped: Entity) -> bool {
+    unsafe { call(CLEAR_PED_TASKS, &[ped[0], ped[1], 0, 0]) }.is_some()
+}
+
+/// Whether they are told to do something at a place for it, also while they still walk there.
+///
+/// # Safety
+/// See [`player`].
+pub unsafe fn has_scenario_task(ped: Entity) -> bool {
+    yes(unsafe { call(PED_HAS_USE_SCENARIO_TASK, &ped) })
+}
+
+/// The place they are busy at, if they are.
+///
+/// # Safety
+/// See [`player`].
+pub unsafe fn scenario_point_of(ped: Entity) -> Option<Entity> {
+    let r = unsafe { call(GET_SCENARIO_POINT_PED_IS_USING, &[ped[0], ped[1], 0]) }?;
+    (r[0] != 0).then_some([r[0], r[1]])
+}
+
+/// They go to this place and do what there is to do there. False if it is gone.
+///
+/// # Safety
+/// See [`player`]; `point` is from [`scenario_point_of`].
+pub unsafe fn use_scenario_point(ped: Entity, point: Entity) -> bool {
+    let none = u64::from((-1.0_f32).to_bits());
+    let args = [
+        ped[0], ped[1], point[0], point[1], 0,
+        u64::from(u32::MAX), // no end
+        1, 0, 0, 0, none, 0, 0,
+    ];
+    unsafe { yes(call(DOES_SCENARIO_POINT_EXIST, &point)) && call(TASK_USE_SCENARIO_POINT, &args).is_some() }
+}
+
+/// Whether they say nothing of their own from now on.
+///
+/// # Safety
+/// See [`player`].
+pub unsafe fn hush(ped: Entity, silent: bool) {
+    unsafe { call(STOP_PED_SPEAKING, &[ped[0], ped[1], u64::from(silent)]) };
+}
+
+/// # Safety
+/// See [`player`].
+pub unsafe fn speaks(ped: Entity) -> bool {
+    yes(unsafe { call(IS_AMBIENT_SPEECH_PLAYING, &ped) })
+}
+
 /// They take up what there is to do within `range` of `at`; nothing happens if there is nothing.
 /// `first`: the first of four switches whose meaning is not known for certain.
 /// False if the title is another version.
@@ -210,6 +325,30 @@ pub unsafe fn use_scenario_near(ped: Entity, at: [f32; 3], range: f32, first: bo
         u64::from(first), 0, 0, 0,
     ];
     unsafe { call(TASK_USE_NEAREST_SCENARIO_TO_COORD, &args) }.is_some()
+}
+
+/// The player stands in the world and sees it: nothing loads, the picture is not dark. False too if nobody can tell.
+///
+/// # Safety
+/// See [`player`].
+pub unsafe fn in_the_world() -> bool {
+    let no = |n| unsafe { call(n, &[]) }.is_some_and(|r| r[0] as u8 == 0);
+    unsafe { player() }.is_some()
+        && no(GET_IS_LOADING_SCREEN_ACTIVE)
+        && no(IS_PLAYER_SWITCH_IN_PROGRESS)
+        && unsafe { call(IS_SCREEN_FADED_IN, &[]) }.is_some_and(|r| r[0] as u8 != 0)
+}
+
+/// The place the player marked on the map, if there is one.
+///
+/// # Safety
+/// See [`player`].
+pub unsafe fn waypoint() -> Option<[f32; 2]> {
+    if !yes(unsafe { call(IS_WAYPOINT_ACTIVE, &[]) }) {
+        return None;
+    }
+    let r = unsafe { call(GET_WAYPOINT_COORDS, &[]) }?;
+    Some([f32::from_bits(r[0] as u32), f32::from_bits((r[0] >> 32) as u32)])
 }
 
 /// Presses one of the game's controls for the next frame.

@@ -196,12 +196,6 @@ static SWALLOW_DOWN: AtomicBool = AtomicBool::new(false);
 static WAS_RB: AtomicBool = AtomicBool::new(false);
 static WAS_A: AtomicBool = AtomicBool::new(false);
 static WAS_DOWN: AtomicBool = AtomicBool::new(false);
-static WAS_B: AtomicBool = AtomicBool::new(false);
-/// True if the player already pressed D-pad Down on the currently focused clothing slot
-/// (so closing the wheel afterward does not double-toggle the same slot back).
-static USED_IN_FOCUS: AtomicBool = AtomicBool::new(false);
-/// True if the player pressed B (Back/Cancel) to dismiss the wheel without toggling the hovered slot.
-static WHEEL_CANCELLED: AtomicBool = AtomicBool::new(false);
 /// Tiles refreshed before the root was confirmed in this burst (processed by `fill_pending`), and when.
 static PENDING: [AtomicUsize; 8] = [const { AtomicUsize::new(0) }; 8];
 static PENDING_AT: AtomicU64 = AtomicU64::new(0);
@@ -215,8 +209,6 @@ static FOCUSED_SLOT: AtomicU8 = AtomicU8::new(255);
 static FOCUS_SEEN: AtomicU32 = AtomicU32::new(u32::MAX);
 /// _focusedIndex when nothing is focused (run 3 / run 7: written when the wheel closes).
 const FOCUS_NONE: u32 = 0xA;
-/// The clothing slot picked by closing the wheel on our tile (255 = none): the tick takes the piece off / puts it on.
-static SELECT: AtomicU8 = AtomicU8::new(255);
 /// A press changed the focused slot's prompt/checkmark: redraw focused tile + root fields at the next safe moment.
 static NEED_REDRAW: AtomicBool = AtomicBool::new(false);
 /// Switched into CLOTHES tab via RB: redraw top bar + all 8 tiles + root fields at the next safe moment.
@@ -655,8 +647,6 @@ fn sync_tab_bar(r: usize) {
 fn leave_clothes_tab(new_tab: u8, grace_swallow: bool) {
     let was = TAB_STATE.swap(new_tab, Ordering::Relaxed);
     WHEEL_CLOSED_AT.store(0, Ordering::Relaxed);
-    USED_IN_FOCUS.store(false, Ordering::Relaxed);
-    WHEEL_CANCELLED.store(false, Ordering::Relaxed);
     if grace_swallow {
         CLOTHING_SWALLOW_UNTIL.store((ms() as u64).saturating_add(250), Ordering::Relaxed);
     }
@@ -763,8 +753,6 @@ fn restore_native_root(r: usize) {
 fn set_focused(slot: u8) {
     let was = FOCUSED_SLOT.swap(slot, Ordering::Relaxed);
     if was != slot {
-        USED_IN_FOCUS.store(false, Ordering::Relaxed);
-        WHEEL_CANCELLED.store(false, Ordering::Relaxed);
         if slot == 255 {
             bbc_mods::pause_entries::set_label(TXT_PROMPT_FALLBACK, None);
         } else if (slot as usize) < ITEMS.len() {
@@ -1015,15 +1003,7 @@ fn on_field(addr: usize) {
             wlog(format!("CLOTHES focus {f}"));
         }
         if f == FOCUS_NONE {
-            // Wheel closed while on CLOTHES tab: trigger the focused clothing slot (0..5) unless the
-            // player already used D-pad Down on it or pressed B to cancel, then exit cleanly.
-            let was = FOCUSED_SLOT.load(Ordering::Relaxed) as usize;
-            let already_used = USED_IN_FOCUS.swap(false, Ordering::Relaxed);
-            let cancelled = WHEEL_CANCELLED.swap(false, Ordering::Relaxed);
-            if was < ITEMS.len() && !already_used && !cancelled {
-                SELECT.store(was as u8, Ordering::Relaxed);
-                wlog(format!("picked {} (wheel closed on slot {was})", ITEMS[was].0));
-            }
+            // Wheel closed while on CLOTHES: only the Take Off / Put On button changes clothes.
             leave_clothes_tab(TAB_ITEMS, true);
             sync_tab_bar(r);
             return;
@@ -1128,8 +1108,6 @@ fn redraw() {
     if full {
         if clothes {
             WHEEL_CLOSED_AT.store(0, Ordering::Relaxed);
-            USED_IN_FOCUS.store(false, Ordering::Relaxed);
-            WHEEL_CANCELLED.store(false, Ordering::Relaxed);
             snapshot_native_root(r);
             let mask = worn_mask();
             IN_OURS.with(|flag| flag.set(true));
@@ -1245,11 +1223,6 @@ fn work(now: u64) {
         }
     }
 
-    let picked = SELECT.swap(255, Ordering::Relaxed);
-    if (picked as usize) < ITEMS.len() {
-        use_item(player, picked as usize);
-        NEED_REDRAW.store(true, Ordering::Relaxed);
-    }
 
     if INPUT.swap(0, Ordering::Relaxed) == 1 && on_clothes_tab() {
         let r = ROOT.load(Ordering::Relaxed);
@@ -1257,7 +1230,6 @@ fn work(now: u64) {
         let slot = if live_f < ITEMS.len() { live_f } else { FOCUSED_SLOT.load(Ordering::Relaxed) as usize };
         if slot < ITEMS.len() {
             set_focused(slot as u8);
-            USED_IN_FOCUS.store(true, Ordering::Relaxed);
             use_item(player, slot);
             NEED_REDRAW.store(true, Ordering::Relaxed);
         }
@@ -1354,7 +1326,16 @@ fn work(now: u64) {
     // Pause keep-off / nude-readd while inside the safehouse wardrobe or a clothing store, and on exit
     // sync `taken` against `worn(player)` so any clothes equipped in the wardrobe/store stay on.
     if in_shop {
-        st.was_in_shop = true;
+        // The wardrobe shows the saved outfit, with what was taken off here; so that its lists mark
+        // those pieces as worn, she wears them again. (Vicki's nude base first, if it is on its way.)
+        if !st.was_in_shop && st.rebase.is_none() {
+            st.was_in_shop = true;
+            for i in 0..ITEMS.len() {
+                if !st.taken[i].is_empty() {
+                    put_back(&mut st, player, i);
+                }
+            }
+        }
         return;
     }
     if st.was_in_shop {
@@ -1409,6 +1390,21 @@ fn work(now: u64) {
             }
         }
     }
+}
+
+/// Puts back on exactly what was taken off for the wheel item `i`.
+fn put_back(st: &mut State, player: usize, i: usize) {
+    let back = std::mem::take(&mut st.taken[i]);
+    log(format!("{} UNDRESS {}: putting {} piece(s) back on", ms(), ITEMS[i].0, back.len()));
+    if on_lucias_model(player) && back.iter().any(|p| !crate::wardrobe::item_def_exists(p.item)) {
+        crate::swap::load_own_look_files(0);
+        crate::swap::load_wardrobe_pack(1);
+        crate::swap::load_wardrobe_pack(2);
+        crate::swap::load_wardrobe_pack(3);
+        log(format!("{} UNDRESS {}: one or more put-back defs missing; requested packs", ms(), ITEMS[i].0));
+    }
+    let batch: Vec<Step> = back.into_iter().map(|piece| Step { piece, add: true }).collect();
+    st.queue.push_back(batch);
 }
 
 /// Take Off / Put On for the wheel item `i`.
@@ -1509,17 +1505,7 @@ fn use_item(player: usize, i: usize) {
             st.queue.push_back(batch);
         }
     } else if !st.taken[i].is_empty() {
-        let back = std::mem::take(&mut st.taken[i]);
-        log(format!("{} UNDRESS {}: putting {} piece(s) back on", ms(), ITEMS[i].0, back.len()));
-        if on_lucias_model(player) && back.iter().any(|p| !crate::wardrobe::item_def_exists(p.item)) {
-            crate::swap::load_own_look_files(0);
-            crate::swap::load_wardrobe_pack(1);
-            crate::swap::load_wardrobe_pack(2);
-            crate::swap::load_wardrobe_pack(3);
-            log(format!("{} UNDRESS {}: one or more put-back defs missing; requested packs", ms(), ITEMS[i].0));
-        }
-        let batch: Vec<Step> = back.into_iter().map(|piece| Step { piece, add: true }).collect();
-        st.queue.push_back(batch);
+        put_back(&mut st, player, i);
     } else {
         log(format!(
             "{} UNDRESS {}: nothing worn, nothing to put back; worn now (item/variant slot): {}",
@@ -1661,11 +1647,6 @@ unsafe extern "win64" fn hook_pad_set_button(pad: usize, btn: u32, mut pressed: 
                             SWALLOW_DOWN.store(false, Ordering::Relaxed);
                         }
                         pressed = 0;
-                    }
-                } else if btn == PAD_BTN_B {
-                    let was = WAS_B.swap(down, Ordering::Relaxed);
-                    if down && !was && on_clothes_tab() && wheel_is_open() {
-                        WHEEL_CANCELLED.store(true, Ordering::Relaxed);
                     }
                 }
             }

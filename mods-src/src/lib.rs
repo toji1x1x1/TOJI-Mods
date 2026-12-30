@@ -9,6 +9,7 @@ pub mod lang;
 pub mod lang_table;
 pub mod native_screen;
 pub mod ostim;
+pub mod shopping;
 pub mod natives;
 pub mod pause_entries;
 pub mod settings;

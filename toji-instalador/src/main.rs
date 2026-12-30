@@ -7,7 +7,7 @@ mod mods;
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -29,6 +29,8 @@ struct App {
     /// The package brings the animations, so there is nothing to download.
     bundled: bool,
     busy: Mutex<bool>,
+    /// Where Windows keeps the settings of programs.
+    configs: OnceLock<PathBuf>,
 }
 
 #[derive(Serialize)]
@@ -36,6 +38,8 @@ struct Status {
     language: &'static str,
     version: Option<String>,
     folders: Folders,
+    /// Tequila's launcher starts the game from this other folder, so mods in the chosen one would do nothing.
+    elsewhere: Option<PathBuf>,
     mods: Option<files::State>,
     /// Installed by this program, so it can also remove them.
     recorded: bool,
@@ -56,6 +60,22 @@ fn language_file(handle: &AppHandle) -> Option<PathBuf> {
     Some(handle.path().app_config_dir().ok()?.join("idioma.txt"))
 }
 
+/// What Tequila's launcher starts. Its settings are one for the whole PC, and a new copy of the same version goes
+/// on starting the old one. Only a portable copy keeps settings of its own, beside it.
+fn launched_folder(configs: &Path, chosen: Option<&Path>) -> Option<PathBuf> {
+    const FILE: &str = "launcher-config.json";
+    let own = chosen.filter(|t| [FILE, "tequila-portable.txt", "vodka-portable.txt"].iter().any(|f| t.join(f).is_file()));
+    let file = own.map_or_else(|| configs.join("app.tequila.launcher").join(FILE), |t| t.join(FILE));
+    let text = fs::read_to_string(file).ok()?;
+    let json: serde_json::Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).ok()?;
+    let exe = Path::new(json.pointer("/paths/larpExe")?.as_str()?);
+    exe.is_file().then(|| mods::tequila_folder(exe)).flatten()
+}
+
+fn same_folder(a: &Path, b: &Path) -> bool {
+    a == b || matches!((fs::canonicalize(a), fs::canonicalize(b)), (Ok(a), Ok(b)) if a == b)
+}
+
 /// The folders used last time, else this program's own and the one Tequila's launcher starts.
 fn find_folders(handle: &AppHandle) -> Folders {
     let saved: Folders = config_file(handle)
@@ -63,6 +83,7 @@ fn find_folders(handle: &AppHandle) -> Folders {
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_default();
     let own = || std::env::current_exe().ok().and_then(|e| mods::tequila_folder(&e));
+    let launched = || launched_folder(&handle.path().config_dir().ok()?, None);
     let launcher = || {
         let config = handle.path().config_dir().ok()?.join("app.tequila.launcher").join("launcher-config.json");
         let text = fs::read_to_string(config).ok()?;
@@ -71,14 +92,18 @@ fn find_folders(handle: &AppHandle) -> Folders {
         files::game_folder(Path::new(dir))
     };
     Folders {
-        tequila: saved.tequila.and_then(|p| mods::tequila_folder(&p)).or_else(own),
+        tequila: saved.tequila.and_then(|p| mods::tequila_folder(&p)).or_else(own).or_else(launched),
         game: saved.game.and_then(|p| files::game_folder(&p)).or_else(launcher),
     }
 }
 
 fn read_status(app: &App) -> Status {
     let folders = app.folders.lock().unwrap().clone();
+    let elsewhere = folders.tequila.as_deref().zip(app.configs.get()).and_then(|(chosen, configs)| {
+        launched_folder(configs, Some(chosen)).filter(|started| !same_folder(started, chosen))
+    });
     Status {
+        elsewhere,
         language: lang::now().code(),
         version: app.version.clone(),
         mods: folders.tequila.as_ref().map(|t| mods::state(t, app.version.as_deref())),
@@ -141,6 +166,20 @@ async fn pick_folder(
             let _ = fs::write(file, serde_json::to_string_pretty(&folders).unwrap_or_default());
         }
         *app.folders.lock().unwrap() = folders;
+    }
+    Ok(read_status(&app))
+}
+
+/// Takes the folder that Tequila's launcher starts.
+#[tauri::command]
+async fn use_launched(handle: AppHandle, app: State<'_, App>) -> Result<Status, String> {
+    if let Some(started) = read_status(&app).elsewhere {
+        let mut folders = app.folders.lock().unwrap();
+        folders.tequila = Some(started);
+        if let Some(file) = config_file(&handle) {
+            let _ = file.parent().map(fs::create_dir_all);
+            let _ = fs::write(file, serde_json::to_string_pretty(&*folders).unwrap_or_default());
+        }
     }
     Ok(read_status(&app))
 }
@@ -258,17 +297,21 @@ fn main() {
         .setup(|app| {
             let saved = language_file(app.handle()).and_then(|p| fs::read_to_string(p).ok());
             lang::set(saved.and_then(|s| Lang::from_code(&s)).unwrap_or_else(Lang::windows));
+            if let Ok(configs) = app.path().config_dir() {
+                let _ = app.state::<App>().configs.set(configs);
+            }
             let folders = find_folders(app.handle());
             *app.state::<App>().folders.lock().unwrap() = folders;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![status, set_language, pick_folder, run, open_source])
+        .invoke_handler(tauri::generate_handler![status, set_language, pick_folder, use_launched, run, open_source])
         .run(tauri::generate_context!())
         .expect("não foi possível abrir a janela");
 }
 
 #[cfg(test)]
 pub(crate) mod tests {
+    use super::{launched_folder, same_folder};
     use sha2::{Digest, Sha256};
     use std::fs;
     use std::path::{Path, PathBuf};
@@ -285,5 +328,34 @@ pub(crate) mod tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn a_second_copy_of_tequila_is_noticed() {
+        let t = scratch("duas");
+        let (old, new, configs) = (t.join("antiga"), t.join("nova"), t.join("ajustes"));
+        for dir in [&old, &new] {
+            fs::create_dir_all(dir).unwrap();
+            for f in ["tequila.exe", "tequila-launcher.exe"] {
+                fs::write(dir.join(f), "").unwrap();
+            }
+        }
+        let settings = |exe: &Path| serde_json::json!({"paths": {"larpExe": exe}}).to_string();
+        assert_eq!(launched_folder(&configs, Some(&new)), None, "Tequila was never opened");
+        let shared = configs.join("app.tequila.launcher");
+        fs::create_dir_all(&shared).unwrap();
+        fs::write(shared.join("launcher-config.json"), format!("\u{feff}{}", settings(&old.join("tequila.exe")))).unwrap();
+        let started = launched_folder(&configs, Some(&new)).unwrap();
+        assert!(same_folder(&started, &old) && !same_folder(&started, &new));
+        assert_eq!(launched_folder(&configs, None), Some(old.clone()));
+        // A portable copy has its own settings, and none at all before its first start.
+        fs::write(new.join("tequila-portable.txt"), "").unwrap();
+        assert_eq!(launched_folder(&configs, Some(&new)), None);
+        fs::write(new.join("launcher-config.json"), settings(&new.join("tequila.exe"))).unwrap();
+        assert_eq!(launched_folder(&configs, Some(&new)), Some(new.clone()));
+        // The old one was deleted: nothing to warn of, the launcher takes the one beside it.
+        fs::remove_file(old.join("tequila.exe")).unwrap();
+        assert_eq!(launched_folder(&configs, None), None);
+        fs::remove_dir_all(&t).unwrap();
     }
 }

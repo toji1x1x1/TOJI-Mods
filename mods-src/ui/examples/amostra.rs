@@ -41,7 +41,7 @@ fn fresh() -> Vec<Group> {
         },
         Group { name: "Guarda-roupa do Porta-malas".into(), items: vec![item("g", "Guarda-roupa do Porta-malas", "Mostra uma interação 3D no porta-malas.", Kind::Switch(true))], locked: false, addon: None },
     ];
-    let info = |key: &str, label: &str, value: &str, good| item(key, label, "Compatível com TOJIHook.", Kind::Info { value: value.into(), good });
+    let info = |key: &str, label: &str, value: &str, good| item(key, label, "Compatível com TOJIHook.", Kind::Info { value: value.into(), tone: if good { toji_ui::Tone::Good } else { toji_ui::Tone::Wait } });
     for (name, count) in [("Body Studio", 11), ("Lucia Emotes", 6), ("OBody", 7), ("Idioma", 1)] {
         let items = (0..count).map(|i| item(&format!("{name}{i}"), &format!("Ajuste {}", i + 1), "Uma linha de ajuda.", Kind::Switch(i % 2 == 0))).collect();
         all.push(Group { name: name.into(), items, locked: false, addon: None });
@@ -62,7 +62,7 @@ fn fresh() -> Vec<Group> {
     });
     all.push(Group {
         name: "Mod Configs".into(),
-        items: vec![item("hue", "Cor do menu", "Vale para o menu, a paquera, o OBody e o painel de Intimacy.", Kind::Color { index: 66, steps: 71 })],
+        items: vec![item("hue", "Cor do menu", "Vale para o menu, a paquera, o OBody e o painel de Intimacy.", Kind::Color { index: 66, steps: 71 }), item("up", "Procurar atualizações", "Olha a página oficial do TOJI Mods no GitHub. Nada é baixado nem instalado sozinho.", Kind::Button("Verificar agora".into()))],
         locked: false,
         addon: None,
     });
@@ -85,6 +85,7 @@ fn source() -> MenuSource {
     *GROUPS.lock().unwrap() = fresh();
     MenuSource {
         groups: || GROUPS.lock().unwrap().clone(),
+        value: |_, index| Some(format!("{}%", index * 5)),
         set: |key, to| {
             println!("set {key} = {to}");
             for i in GROUPS.lock().unwrap().iter_mut().flat_map(|g| &mut g.items).filter(|i| i.key == key) {
@@ -92,7 +93,7 @@ fn source() -> MenuSource {
                     Kind::Switch(on) => *on = to != 0,
                     Kind::Slider { index, value, .. } => (*index, *value) = (to, format!("{}%", to * 5)),
                     Kind::Choice { index, .. } => *index = to,
-                    Kind::Info { .. } => {}
+                    Kind::Info { .. } | Kind::Button(_) => {}
                     Kind::Color { index, .. } => {
                         *index = to;
                         set_hue(to as u32 * 5);
@@ -101,6 +102,9 @@ fn source() -> MenuSource {
             }
         },
         language: || Language::Portuguese,
+        set_language: |l| println!("language {l:?}"),
+        is_introduced: || true,
+        introduced: |key| println!("key {}", MENU_KEYS[key].0),
         load_place: || None,
         save_place: |p| println!("place {p:?}"),
         load_tab: || None,
@@ -120,7 +124,7 @@ fn dialog() -> Dialog {
             b("Ir embora", ""),
         ],
         answer: |i| println!("answer {i}"),
-        hearts: false, free: false,
+        hearts: false, free: false, wait_ms: 30_000,
     }
 }
 
@@ -246,6 +250,16 @@ fn main() {
             let menu = source();
             let all = [
                 ("menu", Sample::Menu(menu, vec![])),
+                ("inicio-idioma", Sample::Intro(menu, true, vec![], 900)),
+                ("inicio-idioma-2", Sample::Intro(menu, true, vec![], 2380)),
+                ("inicio-idioma-3", Sample::Intro(menu, true, vec![], 3600)),
+                ("inicio-idioma-4", Sample::Intro(menu, true, vec![], 6200)),
+                ("inicio-tecla", Sample::Intro(menu, true, vec![0x0D], 900)),
+                ("inicio-lista", Sample::Intro(menu, true, vec![0x0D, 490 << 16 | 300, 490 << 16 | 300, 490 << 16 | 400], 900)),
+                ("inicio-botao", Sample::Intro(menu, true, vec![0x0D, 490 << 16 | 474], 900)),
+                ("inicio-recusada", Sample::Intro(menu, true, vec![0x0D, 0x77], 900)),
+                ("inicio-bem-vindo", Sample::Intro(menu, false, vec![], 1000)),
+                ("inicio-passagem", Sample::Intro(menu, false, vec![], 2250)),
                 ("menu-addon", Sample::Menu(menu, vec![0x22, 0x21, 33 << 16 | 526])),
                 ("menu-teclas", Sample::Menu(menu, vec![0x28, 0x28, 0x28])),
                 ("menu-aviso", Sample::Menu(menu, vec![0x22; 10])),
@@ -257,6 +271,7 @@ fn main() {
                 ("obody-foto", Sample::List(with_photo(list()), None)),
                 ("painel", Sample::Hud(hud())),
                 ("convidado", Sample::Guest(guest())),
+                ("emote", Sample::Tips([("Parar emote", "segure", "R"), ("Expressão", "Olhar charmoso", "Espaço"), ("Próximo movimento", "Dança (4/18)", "F")].map(|(what, value, key)| HudKey { key: key.into(), what: what.into(), value: value.into() }).into())),
         ("mensagem", Sample::Toast(toast())),
                 ("obody-nome", Sample::List(list(), Some("Nome da predefinição".into()))),
             ];
@@ -269,6 +284,15 @@ fn main() {
             for i in 1..=12 {
                 GROUPS.lock().unwrap().push(Group { name: format!("Add-on {i}"), items: vec![], locked: false, addon: Some("Mod opcional.".into()) });
             }
+            for percent in [75, 125] {
+                toji_ui::set_menu_opacity(percent);
+                draw_to_file(Sample::Menu(menu, vec![]), 1.0, &folder.join(format!("opacidade-{percent}.bmp"))).unwrap();
+            }
+            toji_ui::set_menu_opacity(100);
+            toji_ui::set_low_vision(true);
+            draw_to_file(Sample::Menu(menu, vec![]), 1.4, &folder.join("visao-menu.bmp")).unwrap();
+            draw_to_file(Sample::Intro(menu, true, vec![0x0D], 900), 1.4, &folder.join("visao-tecla.bmp")).unwrap();
+            toji_ui::set_low_vision(false);
             draw_to_file(Sample::Menu(menu, vec![]), 1.4, &folder.join("menu-barra.bmp")).unwrap();
             draw_to_file(Sample::Menu(menu, vec![0x21]), 1.4, &folder.join("menu-barra-fim.bmp")).unwrap();
         }

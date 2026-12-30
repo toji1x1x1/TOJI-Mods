@@ -42,7 +42,11 @@ pub fn note(text: &str, seconds: f32) {
 
 /// The key as it is printed on this keyboard.
 fn key_name(vk: i32) -> String {
-    let vk = keybinds::on_this_keyboard(vk);
+    printed_name(keybinds::on_this_keyboard(vk))
+}
+
+/// What is printed on the very key that Windows calls `vk`.
+fn printed_name(vk: i32) -> String {
     if (0xBA..=0xE2).contains(&vk) {
         // SAFETY: a plain question.
         let c = unsafe { MapVirtualKeyW(vk as u32, MAPVK_VK_TO_CHAR) } & 0xFFFF;
@@ -63,6 +67,34 @@ fn key_name(vk: i32) -> String {
         n if n.strip_prefix("Numpad").is_some_and(|d| d.len() == 1) => format!("Num {}", &n[6..]),
         _ => tr(&name).into_owned(),
     }
+}
+
+/// What to press for a hint of the game: on a controller the button itself, on the keyboard the key
+/// the player gave it. A button without a key is named as the button.
+pub fn hint_key(button: char) -> String {
+    if !crate::is_kbm_input_active() {
+        return button.to_string();
+    }
+    match crate::game_keys::of(button) {
+        Some(0x14) => "Caps".to_owned(),
+        Some(vk) => printed_name(vk),
+        None => button.to_string(),
+    }
+}
+
+/// Our messages name the buttons as "[Y/E]", "[X/G]" and "[B]": the player reads what they have to press.
+pub fn with_keys(text: &str) -> String {
+    name_buttons(text, hint_key)
+}
+
+fn name_buttons(text: &str, name: impl Fn(char) -> String) -> String {
+    let mut text = text.to_owned();
+    for (says, button) in [("[Y/E]", 'Y'), ("[X/G]", 'X'), ("[B]", 'B')] {
+        if text.contains(says) {
+            text = text.replace(says, &format!("[{}]", name(button)));
+        }
+    }
+    text
 }
 
 fn chord_name(chord: KeyChord) -> String {
@@ -200,6 +232,13 @@ pub fn tick(now: u64, wanted: bool, keyboard: bool, binds: &Bindings) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn messages_name_the_keys_of_the_player() {
+        let named = name_buttons("[Y/E] Next, [X/G] Strip, [B] Stop", |b| match b { 'Y' => "G".into(), 'X' => "Space".into(), b => b.to_string() });
+        assert_eq!(named, "[G] Next, [Space] Strip, [B] Stop");
+        assert_eq!(name_buttons("No key here", |_| unreachable!()), "No key here");
+    }
 
     #[test]
     fn every_line_of_the_panel_has_a_key() {

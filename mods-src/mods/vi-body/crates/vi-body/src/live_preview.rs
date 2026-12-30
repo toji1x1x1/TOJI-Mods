@@ -619,6 +619,24 @@ fn merge(
             if !steps.iter().any(|t| t.item == s.item || (t.add && s.add && hair_makeup::item_def_slot_pub(t.item) == hair_makeup::item_def_slot_pub(s.item))) { steps.push(s); }
         }
     }
+    // Headwear goes on or off: the makeup stays too.
+    if loading {
+        hair_makeup::forget_own_makeup(slot, now + 5_000);
+    } else {
+        let kept = match origin {
+            Origin::Arrival => hair_makeup::arrival_makeup_steps(slot, &current, now),
+            Origin::Play | Origin::Service | Origin::Shop if !hair_makeup::has_pending_groom_apply(now) =>
+                hair_makeup::headwear_makeup_steps(slot, &current),
+            _ => Vec::new(),
+        };
+        for s in kept {
+            let sl = hair_makeup::item_def_slot_pub(s.item);
+            if !steps.iter().any(|t| hair_makeup::item_def_slot_pub(t.item) == sl) { steps.push(s); }
+        }
+    }
+    if matches!(origin, Origin::Load | Origin::Arrival | Origin::Play) {
+        hair_makeup::note_native_makeup(slot, &current);
+    }
     let groom = steps.len() - mix;
     if include_pins
         && slot == CharacterSlot::Lucia

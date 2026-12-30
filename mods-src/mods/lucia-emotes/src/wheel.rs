@@ -12,8 +12,8 @@
 //!   styles are driven directly on the UI thread by `tab_pill.rs` without touching unrelated
 //!   `WeaponWheelRoot` fields.
 //! - All 8 radial slots render custom 128x128 4x4 MSAA Scaleform `RawImage` icons with `LT` / `RT`
-//!   (or `Left` / `Right` / mouse scroll) cycling sub-variants (`1 / N`), and releasing `Tab` / `LB`
-//!   (or pressing `D-Pad Down` / `Down Arrow`) immediately performs the emote!
+//!   (or `Left` / `Right` / mouse scroll) cycling sub-variants (`1 / N`). `A` / `Enter`
+//!   (or `D-Pad Down` / `Down Arrow`) performs the emote; releasing `Tab` / `LB` only closes the wheel.
 
 use std::ffi::c_char;
 use std::sync::Mutex;
@@ -36,6 +36,7 @@ use crate::rva::{
 };
 use crate::sdk;
 use crate::tab_pill;
+use crate::tab_queue;
 
 // ============================================================================
 // Verified `WeaponWheelRoot` & `HUD_QUICK_SELECT` Constants
@@ -118,7 +119,10 @@ const PAD_BTN_LT: u32 = 0;
 const PAD_BTN_RT: u32 = 1;
 const PAD_BTN_LB: u32 = 2;
 const PAD_BTN_RB: u32 = 3;
+const PAD_BTN_A: u32 = 6;
 const PAD_BTN_DPAD_DOWN: u32 = 14;
+static WAS_A: AtomicBool = AtomicBool::new(false);
+static SWALLOW_A: AtomicBool = AtomicBool::new(false);
 
 // 4-tab wheel state machine: WEAPONS (0) -> ITEMS (1) -> EMOTES (2) -> CLOTHES (3) -> WEAPONS (0).
 const TAB_WEAPONS: u8 = 0;
@@ -323,6 +327,8 @@ pub(crate) fn sample_first_wheel_on_ui_thread() {
 }
 static SWALLOW_RB: AtomicBool = AtomicBool::new(false);
 static WAS_RB: AtomicBool = AtomicBool::new(false);
+static WHEEL_OPENED_AT_MS: AtomicU64 = AtomicU64::new(0);
+static TAB_QUEUE: Mutex<tab_queue::Queue> = Mutex::new(tab_queue::Queue::new());
 static WAS_DPAD_DOWN: AtomicBool = AtomicBool::new(false);
 static WAS_LT: AtomicBool = AtomicBool::new(false);
 static WAS_RT: AtomicBool = AtomicBool::new(false);
@@ -603,7 +609,8 @@ fn write_emote_tile(tile: usize, slot: usize) {
 fn ensure_center_labels(slot: usize) -> (u32, u32) {
     let s = slot % 8;
     let v_idx = get_variant(s);
-    let key = ((s as u32) << 16) | (v_idx as u32 & 0xFFFF);
+    // (The labels are stored translated: a new language is a new key.)
+    let key = (u32::from(crate::sdk::language::mode()) << 24) | ((s as u32) << 16) | (v_idx as u32 & 0xFFFF);
     if LAST_LABEL_KEY.load(Ordering::Acquire) == key {
         return (
             LAST_CAT_HASH.load(Ordering::Acquire),
@@ -883,14 +890,7 @@ fn on_field(addr: usize) {
     if off == R_FOCUS {
         let f = read_safe::<u32>(addr).unwrap_or(u32::MAX);
         if f == FOCUS_NONE {
-            let was = FOCUSED_SLOT.load(Ordering::Acquire) as usize;
-            if was < 8 {
-                sdk::log(&format!(
-                    "lucia_emotes[wheel]: picked slot {was} ('{}') on wheel close",
-                    WHEEL_SLOTS[was].category
-                ));
-                commit_slot(was);
-            }
+            // Closing the wheel only closes it: an emote starts with its button.
             leave_emotes_tab(TAB_ITEMS, true);
             sync_4tab_bar(r);
             return;
@@ -1010,10 +1010,6 @@ pub fn tick_safety_locked(now: u64) {
     if is_emote_wheel_active() && !WHEEL_HELD.load(Ordering::Acquire) {
         let rel = WHEEL_RELEASED_AT_MS.load(Ordering::Acquire);
         if rel != 0 && now.saturating_sub(rel) > 380 {
-            let was = FOCUSED_SLOT.load(Ordering::Acquire) as usize;
-            if was < 8 {
-                commit_slot(was);
-            }
             leave_emotes_tab(TAB_ITEMS, true);
         }
     }
@@ -1193,6 +1189,53 @@ fn is_game_foreground() -> bool {
     pid == unsafe { GetCurrentProcessId() }
 }
 
+/// The four-tab bar is ours to walk: `tab_queue` orders the presses.
+fn queue_rules_rb() -> bool {
+    WHEEL_MODE.load(Ordering::Acquire) == WHEEL_MODE_UNDRESS && CAN_OPEN_CACHED.load(Ordering::Acquire)
+}
+
+/// One pad update of RB with the wheel held. Returns the RB state for `undress.rs` and the game.
+fn queue_rb(edge: bool, down: bool) -> bool {
+    use tab_queue::{Act, Seen, Tab};
+    let r = ROOT.load(Ordering::Acquire);
+    let root = r != 0 && is_root(r);
+    let seen = Seen {
+        now: crate::now_ms(),
+        tab: match TAB_STATE.load(Ordering::Acquire) {
+            TAB_ITEMS => Tab::Items,
+            TAB_EMOTES => Tab::Emotes,
+            TAB_CLOTHES => Tab::Clothes,
+            _ => Tab::Weapons,
+        },
+        up: root && read_safe::<u32>(r + R_FOCUS).is_some_and(|f| f < FOCUS_NONE),
+        native_items: root && read_safe::<u32>(r + R_TAB_INDEX).unwrap_or(0) != 0,
+        items_at: ENTERED_ITEMS_AT_MS.load(Ordering::Acquire),
+    };
+    let out = TAB_QUEUE.lock().unwrap_or_else(|e| e.into_inner()).update(edge, down, seen);
+    if edge && RB_NATIVE_DIAG_COUNT.fetch_add(1, Ordering::Relaxed) < 200 {
+        sdk::log(&format!(
+            "lucia_emotes[tab-queue] press: open_ms={} tab={:?} up={} native_items={} -> {out:?}",
+            seen.now.saturating_sub(WHEEL_OPENED_AT_MS.load(Ordering::Relaxed)), seen.tab, seen.up, seen.native_items
+        ));
+    }
+    match out.act {
+        Act::EnterEmotes => {
+            LAST_LABEL_KEY.store(u32::MAX, Ordering::Release);
+            TAB_STATE.store(TAB_EMOTES, Ordering::Release);
+            NEED_FULL_REDRAW.store(true, Ordering::Release);
+            NEED_TAB_FLAG_SYNC.store(true, Ordering::Release);
+            tab_pill::request_visual_sync();
+            sdk::log("lucia_emotes[wheel]: entered EMOTES tab via RB");
+        }
+        Act::LeaveEmotes => {
+            leave_emotes_tab(TAB_CLOTHES, false);
+            sdk::log("lucia_emotes[wheel]: EMOTES -> CLOTHES via RB");
+        }
+        Act::None => {}
+    }
+    out.pressed
+}
+
 unsafe extern "win64" fn hook_pad_set_button(pad: usize, btn: u32, mut pressed: u32) {
     let orig: unsafe extern "win64" fn(usize, u32, u32) =
         unsafe { std::mem::transmute(ORIG_PAD_SET_BUTTON.load(Ordering::Acquire)) };
@@ -1205,6 +1248,8 @@ unsafe extern "win64" fn hook_pad_set_button(pad: usize, btn: u32, mut pressed: 
                 let was_held = WHEEL_HELD.swap(true, Ordering::AcqRel);
                 if !was_held {
                     refresh_wheel_mode();
+                    TAB_QUEUE.lock().unwrap_or_else(|e| e.into_inner()).reset(crate::now_ms());
+                    WHEEL_OPENED_AT_MS.store(crate::now_ms(), Ordering::Relaxed);
                     let opening = DIAG_OPENING.load(Ordering::Acquire);
                     if opening < 3 {
                         DIAG_OPEN_MS.store(crate::now_ms(), Ordering::Release);
@@ -1216,9 +1261,14 @@ unsafe extern "win64" fn hook_pad_set_button(pad: usize, btn: u32, mut pressed: 
                     }
                 }
                 WHEEL_RELEASED_AT_MS.store(0, Ordering::Release);
+                tab_pill::follow_fade_on_pad_update(WHEEL_OPENED_AT_MS.load(Ordering::Relaxed));
             } else if WHEEL_PAD.load(Ordering::Relaxed) == pad {
                 if WHEEL_HELD.swap(false, Ordering::AcqRel) {
                     WHEEL_RELEASED_AT_MS.store(crate::now_ms(), Ordering::Release);
+                    // RB still down as the wheel closes is not a press for the game (Q takes cover).
+                    if queue_rules_rb() && WAS_RB.load(Ordering::Relaxed) {
+                        SWALLOW_RB.store(true, Ordering::Release);
+                    }
                     let opening = DIAG_OPENING.load(Ordering::Acquire);
                     if (1..=2).contains(&opening) {
                         sdk::log(&format!("lucia_emotes[first-wheel] released opening={opening} samples={} eligible={}", DIAG_STAGE.load(Ordering::Acquire), CAN_OPEN_CACHED.load(Ordering::Acquire)));
@@ -1232,7 +1282,10 @@ unsafe extern "win64" fn hook_pad_set_button(pad: usize, btn: u32, mut pressed: 
                 if cur == TAB_ITEMS && !down {
                     RB_SEEN_UP_ON_ITEMS.store(true, Ordering::Release);
                 }
-                if WHEEL_HELD.load(Ordering::Acquire) && down && !was {
+                if WHEEL_HELD.load(Ordering::Acquire) && queue_rules_rb() {
+                    pressed = u32::from(queue_rb(down && !was, down));
+                    SWALLOW_RB.store(false, Ordering::Release);
+                } else if WHEEL_HELD.load(Ordering::Acquire) && down && !was {
                     let mode = WHEEL_MODE.load(Ordering::Acquire);
                     let (native_index, native_flags) = native_tab_snapshot();
                     let enter_allowed = allow_emote_entry(mode, cur, native_flags) && CAN_OPEN_CACHED.load(Ordering::Acquire);
@@ -1266,6 +1319,23 @@ unsafe extern "win64" fn hook_pad_set_button(pad: usize, btn: u32, mut pressed: 
                 if SWALLOW_RB.load(Ordering::Acquire) {
                     if !down {
                         SWALLOW_RB.store(false, Ordering::Release);
+                    }
+                    pressed = 0;
+                }
+            } else if btn == PAD_BTN_A {
+                // The button the wheel shows next to "Perform Emote", as "Take Off" on CLOTHES.
+                let was = WAS_A.swap(down, Ordering::Relaxed);
+                if down && !was && WHEEL_HELD.load(Ordering::Acquire) && is_emote_wheel_active() {
+                    let f = FOCUSED_SLOT.load(Ordering::Acquire) as usize;
+                    if f < 8 {
+                        commit_slot(f);
+                        NEED_PARTIAL_REDRAW.store(true, Ordering::Release);
+                    }
+                    SWALLOW_A.store(true, Ordering::Relaxed);
+                }
+                if SWALLOW_A.load(Ordering::Relaxed) {
+                    if !down {
+                        SWALLOW_A.store(false, Ordering::Relaxed);
                     }
                     pressed = 0;
                 }

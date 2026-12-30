@@ -1,4 +1,4 @@
-//! What TOJI's own menu (Home) shows: every mod's settings, from `bbc_mods::switches`.
+//! What TOJI's own menu shows: every mod's settings, from `bbc_mods::switches`.
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -13,6 +13,8 @@ use toji_ui::{Group, Item, Kind, MenuSource, Note, Tone};
 /// The tab of this menu's own settings.
 const OWN: &str = "Mod Configs";
 const COLOR: &str = "toji.menu_color";
+const MENU_KEY: &str = "toji.menu_key";
+const LANGUAGE: &str = "bbc.language";
 static HUE: AtomicU32 = AtomicU32::new(toji_ui::DEFAULT_HUE);
 
 /// Also shows the settings in the game's own pause menu, as before.
@@ -35,24 +37,83 @@ pub fn install() {
             toji_ui::set_hue(hue as u32);
         },
     });
+    switches::register_slider(switches::Slider {
+        group: OWN,
+        key: toji_ui::MENU_SIZE_ITEM,
+        label: "Interface Size",
+        help: "The size of this menu and of all other windows of TOJI Mods: messages, panels, questions and lists.",
+        min: *toji_ui::MENU_SIZES.start() as i32,
+        max: *toji_ui::MENU_SIZES.end() as i32,
+        step: 5,
+        suffix: "%",
+        legacy_on: None,
+        get: || toji_ui::menu_size() as i32,
+        set: |size| toji_ui::set_menu_size(size as u32),
+    });
+    switches::register_slider(switches::Slider {
+        group: OWN,
+        key: "toji.menu_opacity",
+        label: "Menu Opacity",
+        help: "How much of the game is seen through this menu. A higher value makes it darker and easier to read.",
+        min: *toji_ui::MENU_OPACITIES.start() as i32,
+        max: *toji_ui::MENU_OPACITIES.end() as i32,
+        step: 5,
+        suffix: "%",
+        legacy_on: None,
+        get: || toji_ui::menu_opacity() as i32,
+        set: |percent| toji_ui::set_menu_opacity(percent as u32),
+    });
+    switches::register(switches::Switch {
+        group: OWN,
+        key: "toji.low_vision",
+        label: "Low Vision Mode",
+        help: "Larger letters and stronger contrast in this menu. The other windows of TOJI Mods become larger too.",
+        get: toji_ui::low_vision,
+        set: toji_ui::set_low_vision,
+    });
     switches::register(switches::Switch {
         group: OWN,
         key: "toji.pause_menu",
         label: "Also Show in the Pause Menu",
-        help: "Keeps the Mod Settings entry in the game's own pause menu, besides this window (Home).",
+        help: "Keeps the Mod Settings entry in the game's own pause menu, besides this window.",
         get: || IN_PAUSE_MENU.load(Ordering::Relaxed),
         set: |on| IN_PAUSE_MENU.store(on, Ordering::Relaxed),
     });
+    switches::register_saved_choice(switches::Choice {
+        group: OWN,
+        key: MENU_KEY,
+        label: "Key to Open This Menu",
+        help: "The key that opens and closes this menu. If the HUD is hidden with the same key, this menu gets it.",
+        values: || toji_ui::MENU_KEYS.iter().enumerate().map(|(i, k)| if i == 0 { format!("{} (default)", k.0) } else { k.0.to_owned() }).collect(),
+        get: || toji_ui::MENU_KEYS.iter().position(|k| k.1 == toji_ui::menu_key()).unwrap_or(0),
+        set: |i| toji_ui::set_menu_key(toji_ui::MENU_KEYS[i.min(toji_ui::MENU_KEYS.len() - 1)].1),
+    });
+    crate::updates::register(OWN);
     crate::guest::install(OSTIM);
     SUBSCRIBED.store(bbc_mods::frame::subscribe(on_frame), Ordering::Release);
     bbc_mods::pause_entries::hide_entry_when(|| toji_ui::ready() && !IN_PAUSE_MENU.load(Ordering::Relaxed));
     toji_ui::start(MenuSource {
         groups,
         set,
+        value: value_at,
         language: || match bbc_mods::lang::mode() {
             3 => toji_ui::Language::Portuguese,
             4 => toji_ui::Language::Spanish,
             _ => toji_ui::Language::English,
+        },
+        set_language: |to| {
+            let index = match to {
+                toji_ui::Language::English => 0,
+                toji_ui::Language::Portuguese => 1,
+                toji_ui::Language::Spanish => 2,
+            };
+            set(LANGUAGE, index);
+        },
+        is_introduced,
+        introduced: |key| {
+            set(MENU_KEY, key);
+            INTRODUCED.store(true, Ordering::Release);
+            write_down(None, None, true);
         },
         load_place,
         save_place,
@@ -102,7 +163,7 @@ const WORK: [(&str, &str, &str, &str); 5] = [
 
 fn credits() -> Group {
     let one = |(key, who, what, help): (&str, &str, &str, &str)| {
-        item(key, who, help, Kind::Info { value: tr(what).into_owned(), good: true })
+        item(key, who, help, Kind::Info { value: tr(what).into_owned(), tone: Tone::Good })
     };
     Group { name: CREDITS.to_owned(), items: WORK.into_iter().map(one).collect(), locked: false, addon: None }
 }
@@ -116,13 +177,18 @@ fn loaded(dll: &str) -> bool {
 /// Which of the other mod loaders are here. They need nothing from this menu; it only tells.
 fn compatibility() -> Group {
     let one = |key, label, dll, help| {
-        let good = loaded(dll);
-        item(key, label, help, Kind::Info { value: tr(if good { "Detected" } else { "Not installed" }).into_owned(), good })
+        let (value, tone) = if loaded(dll) { ("Detected", Tone::Good) } else { ("Not installed", Tone::Off) };
+        item(key, label, help, Kind::Info { value: tr(value).into_owned(), tone })
     };
     let mut items = vec![
         one("compat.vicehook", "ViceHook", "ViceHook.dll", "Compatible with TOJIHook."),
-        one("compat.vise", "VISE", "vise_core.dll", "Compatible with TOJIHook."),
-        one("compat.ostim", "OStimGTA", "OStimGTA.asi", "Velvet rests while OStimGTA has its menu open or plays a scene, and goes on afterwards."),
+        item(
+            "compat.vise",
+            "VISE",
+            "Whether TOJIHook and VISE work well together still has to be confirmed in the game.",
+            Kind::Info { value: tr("Still to be confirmed").into_owned(), tone: Tone::Wait },
+        ),
+        one("compat.ostim", "OStimGTA", "OStimGTA.asi", "With OStimGTA, some functions of Velvet are partly turned off, such as its animations, and OStimGTA does them instead."),
     ];
     if bbc_mods::ostim::found() {
         let key = intimacy::quick_start_name();
@@ -130,7 +196,7 @@ fn compatibility() -> Group {
             "compat.ostim_key",
             "Velvet Start Key",
             "If OStimGTA uses F8 for its menu, the start key of Velvet becomes F11. Both can be changed.",
-            Kind::Info { value: key, good: true },
+            Kind::Info { value: key, tone: Tone::Good },
         ));
     }
     Group { name: COMPATIBILITY.to_owned(), items, locked: false, addon: None }
@@ -147,7 +213,7 @@ fn ostim() -> Group {
         "ostim",
         OSTIM,
         "What is changed here counts from the next start of the game. All its other settings are in its own menu.",
-        Kind::Info { value: tr("Detected").into_owned(), good: true },
+        Kind::Info { value: tr("Detected").into_owned(), tone: Tone::Good },
     )];
     // (This one is ours, and counts at once.)
     items.extend(switches::tabs().into_iter().filter(|(name, ..)| *name == OSTIM).flat_map(|(_, on_off, ..)| on_off).map(switch));
@@ -193,6 +259,9 @@ fn groups() -> Vec<Group> {
         .filter(|(name, ..)| !IN_THE_WARDROBE.contains(name) && *name != OSTIM)
         .map(|(name, on_off, choices, sliders)| {
             let mut items: Vec<Item> = on_off.into_iter().map(switch).collect();
+            if name == OWN {
+                items.push(crate::updates::row());
+            }
             items.extend(choices.into_iter().map(choice));
             items.extend(sliders.into_iter().map(slider));
             Group { name: name.to_owned(), items, locked: false, addon: None }
@@ -251,6 +320,19 @@ fn slider(s: SliderEntry) -> Item {
     item(s.key, s.label, s.help, kind)
 }
 
+/// What a slider says at an index, also before it is there.
+fn value_at(key: &str, index: usize) -> Option<String> {
+    use bbc_mods::ostim::{self, SettingKind};
+    if let Some(key) = key.strip_prefix(OF_OSTIM) {
+        return ostim::settings().into_iter().find(|s| s.setting.key == key).and_then(|s| match &s.setting.kind {
+            SettingKind::Slider(from, _, step, say) => Some(say(from + step * index as f32)),
+            _ => None,
+        });
+    }
+    let s = switches::tabs().into_iter().flat_map(|(.., sliders)| sliders).find(|s| s.key == key)?;
+    Some(format!("{}{}", s.value_at(index), s.suffix))
+}
+
 // ------------------------------------------------------------------ changing
 
 /// Changes asked for in the menu. The mods get them on the game's script frame, as from its own menu.
@@ -269,9 +351,83 @@ extern "C" fn on_frame() {
     crate::fixes::on_frame();
     crate::extras::on_frame();
     crate::guest::on_frame();
+    invite_when_there();
+    crate::updates::on_frame(|| INTRODUCED.load(Ordering::Acquire) && in_the_open(), now_ms());
+}
+
+// ------------------------------------------------------------------ the first start ever
+
+static INTRODUCED: AtomicBool = AtomicBool::new(false);
+
+fn is_introduced() -> bool {
+    if !INTRODUCED.load(Ordering::Acquire) && place_file().and_then(|f| std::fs::read_to_string(f).ok()).is_some_and(|t| parse_introduced(&t)) {
+        INTRODUCED.store(true, Ordering::Release);
+    }
+    INTRODUCED.load(Ordering::Acquire)
+}
+
+/// So long the player has to be in the open world, without a break. After loading, the game first says so
+/// for almost six seconds, then the picture goes for three, and only then the character is seen, sitting or
+/// standing somewhere until the player moves. After such a break nothing is left to wait for.
+const SETTLED_MS: u64 = 7_000;
+const AFTER_BREAK_MS: u64 = 300;
+/// Shorter than this it was no more than a flicker while loading.
+const REAL_MS: u64 = 2_000;
+
+/// Whether the world was there for a while and went again.
+fn broke(before: u64, since: u64, now: u64) -> bool {
+    before != 0 && since == 0 && now - before >= REAL_MS
+}
+
+/// Somebody new is shown the first pages as soon as they are in the open world: not while it loads,
+/// in the dark, on the map, in a shop or in a mission.
+fn invite_when_there() {
+    static NEW: OnceLock<bool> = OnceLock::new();
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    static SINCE: AtomicU64 = AtomicU64::new(0);
+    static BROKE: AtomicBool = AtomicBool::new(false);
+    if !*NEW.get_or_init(|| !is_introduced()) || INTRODUCED.load(Ordering::Acquire) {
+        return;
+    }
+    let now = now_ms();
+    if now < NEXT.load(Ordering::Relaxed) {
+        return;
+    }
+    NEXT.store(now + 200, Ordering::Relaxed);
+    // SAFETY: on the script thread.
+    let (world, free, shop) = (unsafe { bbc_mods::natives::in_the_world() }, intimacy::in_free_roam(), bbc_mods::shopping::open());
+    let there = world && free && !shop;
+    let before = SINCE.load(Ordering::Relaxed);
+    let since = settled(before, there, now);
+    SINCE.store(since, Ordering::Relaxed);
+    if broke(before, since, now) {
+        BROKE.store(true, Ordering::Relaxed);
+    }
+    if (since == 0) != (before == 0) {
+        tracing::info!("toji menu: first start, in the open world: {there} (seen={world} no mission={free} shop={shop})");
+    }
+    let wait = if BROKE.load(Ordering::Relaxed) { AFTER_BREAK_MS } else { SETTLED_MS };
+    toji_ui::invite(since != 0 && now - since >= wait);
+}
+
+/// Since when the player is there; 0 while they are not.
+fn settled(since: u64, there: bool, now: u64) -> u64 {
+    match (there, since) {
+        (false, _) => 0,
+        (true, 0) => now,
+        (true, since) => since,
+    }
+}
+
+/// SAFETY of what is called: only on the script thread.
+fn in_the_open() -> bool {
+    unsafe { bbc_mods::natives::in_the_world() && intimacy::in_free_roam() && !bbc_mods::shopping::open() }
 }
 
 fn set(key: &str, value: usize) {
+    if key == crate::updates::CHECK {
+        return crate::updates::pressed();
+    }
     // (These are only written into a file, which needs no script frame.)
     if key.strip_prefix(OF_OSTIM).is_some_and(|key| bbc_mods::ostim::change(key, value)) {
         return;
@@ -318,19 +474,27 @@ fn parse_tab(text: &str) -> Option<&str> {
     text.lines().nth(1).map(str::trim).filter(|t| !t.is_empty())
 }
 
-/// Changes one of the two lines and leaves the other.
-fn write_down(place: Option<[f32; 4]>, tab: Option<&str>) {
+/// The third line, once the first pages were gone through.
+const SEEN: &str = "introduced";
+
+fn parse_introduced(text: &str) -> bool {
+    text.lines().nth(2).is_some_and(|l| l.trim() == SEEN)
+}
+
+/// Changes what is given and leaves the other lines.
+fn write_down(place: Option<[f32; 4]>, tab: Option<&str>, introduced: bool) {
     let Some(file) = place_file() else { return };
     let before = std::fs::read_to_string(&file).unwrap_or_default();
     let place = place.or_else(|| parse_place(&before)).map(|p| p.map(|v| format!("{v:.0}")).join(" ")).unwrap_or_default();
     let tab = tab.or_else(|| parse_tab(&before)).unwrap_or_default();
-    if let Err(e) = std::fs::write(file, format!("{place}\n{tab}\n")) {
+    let seen = if introduced || parse_introduced(&before) { SEEN } else { "" };
+    if let Err(e) = std::fs::write(file, format!("{place}\n{tab}\n{seen}\n")) {
         tracing::warn!("toji menu: its place was not saved: {e}");
     }
 }
 
 fn save_place(place: [f32; 4]) {
-    write_down(Some(place), None);
+    write_down(Some(place), None, false);
 }
 
 /// The tabs' own names, which stay the same in every language.
@@ -338,14 +502,19 @@ fn tab_names() -> Vec<&'static str> {
     switches::tabs().into_iter().map(|(name, ..)| name).filter(|name| *name != OSTIM).chain([OSTIM, COMPATIBILITY, CREDITS]).collect()
 }
 
+/// At the first look since the game started it is always this menu's own; later the one that was open last.
 fn load_tab() -> Option<String> {
+    static LOOKED: AtomicBool = AtomicBool::new(false);
+    if !LOOKED.swap(true, Ordering::AcqRel) {
+        return Some(shown_name(OWN));
+    }
     let text = std::fs::read_to_string(place_file()?).ok()?;
     Some(shown_name(parse_tab(&text)?))
 }
 
 fn save_tab(shown: &str) {
     if let Some(name) = tab_names().into_iter().find(|name| shown_name(name) == shown) {
-        write_down(None, Some(name));
+        write_down(None, Some(name), false);
     }
 }
 
@@ -390,10 +559,59 @@ mod tests {
         assert_eq!(SETS.load(Ordering::Relaxed), before + 1);
     }
 
+    /// As written down in four starts of the game: there from 14.4 s to 20.1, gone, and there again at 23.5.
+    #[test]
+    fn the_first_pages_come_with_the_first_picture_of_the_character() {
+        let shown = |there: &dyn Fn(u64) -> bool| {
+            let (mut since, mut gone) = (0, false);
+            (1..400).map(|i| i * 200).find(|&now| {
+                let before = since;
+                since = settled(before, there(now), now);
+                gone |= broke(before, since, now);
+                since != 0 && now - since >= if gone { AFTER_BREAK_MS } else { SETTLED_MS }
+            })
+        };
+        assert_eq!(shown(&|t| (14_400..20_100).contains(&t) || t >= 23_500), Some(24_000));
+        // Without the break, and with no more than a flicker before.
+        assert_eq!(shown(&|t| t >= 14_400), Some(21_400));
+        assert_eq!(shown(&|t| (10_000..10_500).contains(&t) || t >= 14_400), Some(21_400));
+        assert_eq!(shown(&|_| false), None);
+    }
+
     #[test]
     fn the_sign_tells_what_counts_now() {
         assert_eq!([note_of(true, true).1, note_of(false, false).1], [Tone::Good, Tone::Off]);
         assert_eq!([note_of(true, false).1, note_of(false, true).1], [Tone::Wait, Tone::Wait]);
+    }
+
+    #[test]
+    fn the_first_look_is_at_this_menus_own_tab() {
+        assert_eq!(load_tab(), Some(shown_name(OWN)));
+    }
+
+    #[test]
+    fn a_slider_says_a_value_it_does_not_have_yet() {
+        static NOW: AtomicU32 = AtomicU32::new(75);
+        switches::register_slider(switches::Slider {
+            group: "Value test",
+            key: "value_test.size",
+            label: "Size",
+            help: "",
+            min: 50,
+            max: 120,
+            step: 5,
+            suffix: "%",
+            legacy_on: None,
+            get: || NOW.load(Ordering::Relaxed) as i32,
+            set: |v| NOW.store(v as u32, Ordering::Relaxed),
+        });
+        assert_eq!(value_at("value_test.size", 7).as_deref(), Some("85%"));
+        assert_eq!(value_at("value_test.none", 7), None);
+    }
+
+    #[test]
+    fn a_break_starts_the_wait_anew() {
+        assert_eq!([settled(0, true, 5), settled(5, true, 9), settled(5, false, 9), settled(0, false, 9)], [5, 5, 0, 0]);
     }
 
     #[test]
@@ -407,5 +625,8 @@ mod tests {
         // From a version that kept no tab, or a tab without a place.
         assert_eq!(parse_tab("470 220 980 640"), None);
         assert_eq!((parse_place("\nFixes\n"), parse_tab("\nFixes\n")), (None, Some("Fixes")));
+        // Whoever comes from there has not been introduced yet.
+        assert!(!parse_introduced("470 220 980 640\nFixes\n") && !parse_introduced(""));
+        assert!(parse_introduced("\n\nintroduced\n") && parse_introduced("1 2 3 4\nFixes\nintroduced\n"));
     }
 }

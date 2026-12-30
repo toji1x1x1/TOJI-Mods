@@ -246,6 +246,13 @@ pub const RVA_WIDGET_INVALIDATE: usize = 0x0076_C100;
 pub const ENTRY_WIDGET_INVALIDATE: &[u8] = &[
     0x56, 0x57, 0x53, 0x48, 0x83, 0xEC, 0x20, 0x8B, 0x81, 0x4C, 0x01, 0x00, 0x00,
 ];
+/// `fn(widget, property)`: tells that a property changed. The setters call it, and so does whatever
+/// writes a property by its name (`0x02A8_04E0`), as the animations do.
+pub const RVA_WIDGET_CHANGED: usize = 0x00B8_5100;
+pub const ENTRY_WIDGET_CHANGED: &[u8] = &[
+    0x56, 0x57, 0x48, 0x83, 0xEC, 0x38, 0x4C, 0x8D, 0x44, 0x24, 0x24,
+];
+pub const PROP_ALPHA: u32 = 0xBE14_289F;
 // Verified native UI widget clone/insert helpers (identical to `bbc-mods/src/pause_entries.rs`).
 pub const RVA_AS_CONTAINER: usize = 0x0059_3240;
 pub const RVA_CLONE_REGISTRY: usize = 0x0697_35F0;

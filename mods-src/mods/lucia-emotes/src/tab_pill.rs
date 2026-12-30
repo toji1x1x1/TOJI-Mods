@@ -15,7 +15,9 @@
 
 use std::ffi::c_void;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
+
+use windows_sys::Win32::System::Threading::GetCurrentThreadId;
 
 use crate::config;
 use crate::detour;
@@ -95,7 +97,9 @@ static NEED_VISUAL_SYNC: AtomicBool = AtomicBool::new(false);
 
 static ORIG_SET_VISIBLE: AtomicUsize = AtomicUsize::new(0);
 static ORIG_SET_ALPHA: AtomicUsize = AtomicUsize::new(0);
+static ORIG_INVALIDATE: AtomicUsize = AtomicUsize::new(0);
 static ORIG_APPLY_STYLE: AtomicUsize = AtomicUsize::new(0);
+static ORIG_CHANGED: AtomicUsize = AtomicUsize::new(0);
 
 /// Per-`PillRecord` visibility/log flags (supports multiple `SP_Tabs` instances in `SCRN_HudQuickSelect`).
 const MAX_PILL_SLOTS: usize = 8;
@@ -340,6 +344,16 @@ unsafe fn sync_one_pill_ui(base: usize, p: &PillRecord, override_alpha_u8: Optio
                 }
             }
         }
+        if became_visible {
+            // The wheel keeps its texts for the whole session: ask again, in case the language changed.
+            for (text, pill) in [(p.src_txt, p.src_veh), (p.items_txt, p.src_items)] {
+                if read_safe::<usize>(text) == Some(base + VT_TEXT) {
+                    let _ = crate::wheel::call_orig_uitext_refresh(text);
+                    invalidate_widget(base, text, 0x616);
+                    invalidate_widget(base, pill, 0x16);
+                }
+            }
+        }
         if read_safe::<u8>(p.cloned + 0x154) != Some(u8::from(show_pill)) {
             call_orig_set_visible(p.cloned, u8::from(show_pill));
         }
@@ -454,6 +468,60 @@ fn any_pill_needs_ui_sync() -> bool {
     false
 }
 
+/// The one thread the widget hooks run on (0: none yet, `u32::MAX`: more than one).
+static UI_TID: AtomicU32 = AtomicU32::new(0);
+
+fn note_ui_thread() {
+    let tid = unsafe { GetCurrentThreadId() };
+    let was = UI_TID.load(Ordering::Relaxed);
+    if was != tid && was != u32::MAX {
+        let _ = UI_TID.compare_exchange(was, if was == 0 { tid } else { u32::MAX }, Ordering::Relaxed, Ordering::Relaxed);
+    }
+}
+
+/// Every pad update with the wheel held. The game fades its own tabs in without calling a hooked
+/// function, so EMOTES waited for the next unrelated widget call (0.35 s) to follow them. Widgets
+/// are touched here only if this is the thread, the only one, that the widget hooks run on.
+pub fn follow_fade_on_pad_update(opened_at: u64) {
+    if !HAS_PILLS.load(Ordering::Relaxed) {
+        return;
+    }
+    let ui = UI_TID.load(Ordering::Relaxed);
+    let same = ui == unsafe { GetCurrentThreadId() };
+    if same {
+        unsafe { flush_visual_sync_on_ui_thread() };
+    }
+    log_fade(opened_at, same, ui == u32::MAX);
+}
+
+/// The tabs' alphas as they change, for the first openings.
+fn log_fade(opened_at: u64, same: bool, many: bool) {
+    static OPENING: AtomicU64 = AtomicU64::new(0);
+    static OPENINGS: AtomicU32 = AtomicU32::new(0);
+    static LAST: AtomicU64 = AtomicU64::new(u64::MAX);
+    if OPENING.swap(opened_at, Ordering::Relaxed) != opened_at {
+        OPENINGS.fetch_add(1, Ordering::Relaxed);
+        LAST.store(u64::MAX, Ordering::Relaxed);
+    }
+    if OPENINGS.load(Ordering::Relaxed) > 6 {
+        return;
+    }
+    let Ok(pills) = PILLS.try_lock() else { return };
+    let mut key = 0u64;
+    for p in pills.iter().take(2) {
+        for w in [p.src_wpn, p.src_veh, p.cloned, p.src_items] {
+            key = (key << 8) | u64::from(read_safe::<u8>(w + 0x157).unwrap_or(255));
+        }
+    }
+    drop(pills);
+    if LAST.swap(key, Ordering::Relaxed) != key {
+        sdk::log(&format!(
+            "lucia_emotes[fade] open_ms={} weapons/items/emotes/clothes={:?} pad_is_ui={same} many_ui={many}",
+            crate::now_ms().saturating_sub(opened_at), key.to_be_bytes()
+        ));
+    }
+}
+
 /// Runs pending UI-thread pill visual sync (called from `hook_uitext_refresh` & widget hooks).
 pub unsafe fn flush_visual_sync_on_ui_thread() {
     if IN_VISUAL_SYNC.with(|c| c.get()) || !any_pill_needs_ui_sync() {
@@ -489,6 +557,7 @@ pub unsafe fn flush_visual_sync_on_ui_thread() {
 // ============================================================================
 
 unsafe extern "win64" fn hook_set_alpha(widget: usize, mut alpha: u8) {
+    note_ui_thread();
     if !is_watched(widget) || IN_VISUAL_SYNC.with(|c| c.get()) {
         unsafe { call_orig_set_alpha(widget, alpha) };
         return;
@@ -520,7 +589,72 @@ unsafe extern "win64" fn hook_set_alpha(widget: usize, mut alpha: u8) {
     unsafe { call_orig_set_alpha(widget, alpha) };
 }
 
+/// The game fades its own tabs without `SetAlpha`, but tells of each step: EMOTES takes the same
+/// step here, on the same thread. The rest of its look follows in the usual sync.
+unsafe extern "win64" fn hook_changed(widget: usize, property: u32) {
+    let orig: unsafe extern "win64" fn(usize, u32) =
+        unsafe { std::mem::transmute(ORIG_CHANGED.load(Ordering::Acquire)) };
+    unsafe { orig(widget, property) };
+    if property == crate::rva::PROP_ALPHA
+        && HAS_PILLS.load(Ordering::Relaxed)
+        && PILL_ALPHA_SRC.iter().any(|s| s.load(Ordering::Relaxed) == widget)
+        && !IN_VISUAL_SYNC.with(|c| c.get())
+    {
+        unsafe { follow_alpha_step(widget) };
+    }
+}
+
+/// Whatever changes how a widget looks ends here, on the thread that changed it, the fade of the
+/// game's own tabs too: EMOTES takes the same step at once.
+unsafe extern "win64" fn hook_invalidate(widget: usize, flags: u32) {
+    let orig: unsafe extern "win64" fn(usize, u32) =
+        unsafe { std::mem::transmute(ORIG_INVALIDATE.load(Ordering::Acquire)) };
+    unsafe { orig(widget, flags) };
+    if !HAS_PILLS.load(Ordering::Relaxed) || IN_VISUAL_SYNC.with(|c| c.get()) {
+        return;
+    }
+    if PILL_ALPHA_SRC.iter().any(|s| s.load(Ordering::Relaxed) == widget) {
+        unsafe { follow_alpha_step(widget) };
+        return;
+    }
+    // (Something else on the screen changed: a good moment to look, but not at every one.)
+    static LOOKED_MS: AtomicU64 = AtomicU64::new(0);
+    let now = crate::now_ms();
+    if now.saturating_sub(LOOKED_MS.load(Ordering::Relaxed)) < 8 {
+        return;
+    }
+    LOOKED_MS.store(now, Ordering::Relaxed);
+    for (src, dst) in PILL_ALPHA_SRC.iter().zip(&PILL_ALPHA_DST) {
+        let (src, dst) = (src.load(Ordering::Relaxed), dst.load(Ordering::Relaxed));
+        if src != 0 && dst != 0 && read_safe::<u8>(src + 0x157) != read_safe::<u8>(dst + 0x157) {
+            unsafe { follow_alpha_step(src) };
+        }
+    }
+}
+
+unsafe fn follow_alpha_step(src: usize) {
+    let b = base();
+    let Some(p) = PILLS.try_lock().ok().and_then(|g| g.iter().find(|p| p.src_veh == src).cloned()) else { return };
+    if b == 0 || !is_pill_alive(b, &p) {
+        return;
+    }
+    let show = config::enabled() && crate::wheel::can_open_emotes();
+    let want = if show { read_safe::<u8>(src + 0x157).unwrap_or(0) } else { 0 };
+    let Some(was) = read_safe::<u8>(p.cloned + 0x157).filter(|&a| a != want) else { return };
+    IN_VISUAL_SYNC.with(|c| c.set(true));
+    unsafe { call_orig_set_alpha(p.cloned, want) };
+    IN_VISUAL_SYNC.with(|c| c.set(false));
+    if was == 0 || want == 0 {
+        request_visual_sync();
+    }
+    static LOGGED: AtomicU32 = AtomicU32::new(0);
+    if LOGGED.fetch_add(1, Ordering::Relaxed) < 60 {
+        sdk::log(&format!("lucia_emotes[fade] step {was}->{want} with the game's own tab"));
+    }
+}
+
 unsafe extern "win64" fn hook_set_visible(widget: usize, mut vis: u8) {
+    note_ui_thread();
     if !is_watched(widget) {
         unsafe { call_orig_set_visible(widget, vis) };
         if !IN_VISUAL_SYNC.with(|c| c.get()) {
@@ -552,6 +686,7 @@ unsafe extern "win64" fn hook_set_visible(widget: usize, mut vis: u8) {
 }
 
 unsafe extern "win64" fn hook_apply_style(widget: usize, mut force: u8) {
+    note_ui_thread();
     if !is_watched(widget) {
         unsafe { call_orig_apply_style(widget, force) };
         if !IN_VISUAL_SYNC.with(|c| c.get()) {
@@ -606,6 +741,8 @@ pub fn install_hooks(b: usize) -> usize {
         ("WidgetSetVisible", RVA_WIDGET_SET_VISIBLE, ENTRY_WIDGET_SET_VISIBLE, hook_set_visible as *const () as usize, &ORIG_SET_VISIBLE),
         ("WidgetSetAlpha", RVA_WIDGET_SET_ALPHA, ENTRY_WIDGET_SET_ALPHA, hook_set_alpha as *const () as usize, &ORIG_SET_ALPHA),
         ("WidgetApplyStyle", RVA_WIDGET_APPLY_STYLE, ENTRY_WIDGET_APPLY_STYLE, hook_apply_style as *const () as usize, &ORIG_APPLY_STYLE),
+        ("WidgetChanged", crate::rva::RVA_WIDGET_CHANGED, crate::rva::ENTRY_WIDGET_CHANGED, hook_changed as *const () as usize, &ORIG_CHANGED),
+        ("WidgetInvalidate", RVA_WIDGET_INVALIDATE, crate::rva::ENTRY_WIDGET_INVALIDATE, hook_invalidate as *const () as usize, &ORIG_INVALIDATE),
     ];
     for &(name, rva, entry, hook, orig) in hooks {
         match unsafe { detour::detour_or_chain(b + rva, entry, &[], hook, orig) } {

@@ -5,7 +5,9 @@ use std::collections::HashMap;
 
 use crate::paint::*;
 use crate::sound::Sound;
-use crate::{Dialog, Group, Hud, Item, Kind, Language, List, ListEvent, MenuSource, Tag, Toast, Tone};
+use crate::intro::Intro;
+use crate::{MENU_SIZE_ITEM, MENU_SIZES, low_vision, menu_key, menu_key_name, menu_opacity, menu_size};
+use crate::{Dialog, Group, Hud, HudKey, Item, Kind, Language, List, ListEvent, MenuSource, Tag, Toast, Tone};
 
 pub(crate) mod vk {
     pub const BACK: u32 = 0x08;
@@ -15,7 +17,6 @@ pub(crate) mod vk {
     pub const SPACE: u32 = 0x20;
     pub const PAGE_UP: u32 = 0x21;
     pub const PAGE_DOWN: u32 = 0x22;
-    pub const HOME: u32 = 0x24;
     pub const LEFT: u32 = 0x25;
     pub const UP: u32 = 0x26;
     pub const RIGHT: u32 = 0x27;
@@ -40,13 +41,13 @@ pub(crate) struct Reply {
 }
 
 impl Reply {
-    fn draw() -> Self {
+    pub(crate) fn draw() -> Self {
         Self { redraw: true, ..Self::default() }
     }
-    fn tick() -> Self {
+    pub(crate) fn tick() -> Self {
         Self { redraw: true, sound: Some(Sound::Tick), ..Self::default() }
     }
-    fn close() -> Self {
+    pub(crate) fn close() -> Self {
         Self { redraw: true, close: true, sound: None }
     }
 }
@@ -66,6 +67,11 @@ pub(crate) trait View {
     fn radius(&self) -> f32 {
         RADIUS
     }
+
+    /// How dense the shade behind it is, 1 being the usual.
+    fn solid(&self) -> f32 {
+        1.0
+    }
     /// How far it draws beside its place.
     fn around(&self) -> f32 {
         0.0
@@ -80,7 +86,13 @@ const RADIUS: f32 = 24.0;
 
 /// What every one of them lies on. The blurred game shows through (it is darkened behind this already).
 pub(crate) fn ground(p: &Painter, r: Rect, radius: f32) {
-    p.fill(r, radius, Fill::Slant(&[(0.0, rgb(0x17130A, 0.60)), (0.5, rgb(0x090907, 0.75)), (1.0, rgb(0x0E0C07, 0.70))]));
+    ground_as(p, r, radius, 1.0);
+}
+
+/// `solid`: how dense it is, 1 being the usual.
+fn ground_as(p: &Painter, r: Rect, radius: f32, solid: f32) {
+    let of = |alpha: f32| (alpha * solid).min(1.0);
+    p.fill(r, radius, Fill::Slant(&[(0.0, rgb(0x17130A, of(0.60))), (0.5, rgb(0x090907, of(0.75))), (1.0, rgb(0x0E0C07, of(0.70)))]));
     p.glow([r.x + r.w * 0.12, r.y], [r.w * 0.75, r.h.min(420.0) * 0.8], rgb(AMBER, 0.15), r, radius);
     p.glow([r.right(), r.bottom()], [r.w * 0.6, r.h.min(420.0) * 0.7], rgb(YELLOW, 0.08), r, radius);
     let edge = [(0.0, rgb(0xFFE08A, 0.42)), (0.45, rgb(0xFFFFFF, 0.08)), (1.0, rgb(0xFFC94D, 0.26))];
@@ -118,7 +130,7 @@ fn pill(p: &Painter, r: Rect, text: &str, look: Tag) {
 }
 
 /// Short key names at the bottom.
-fn hints(p: &Painter, r: Rect, all: &[(&str, &str)]) {
+pub(crate) fn hints(p: &Painter, r: Rect, all: &[(&str, &str)]) {
     let mut x = r.x;
     for (key, what) in all {
         let s = mono(10.5, TEXT).plain();
@@ -139,13 +151,22 @@ fn hints(p: &Painter, r: Rect, all: &[(&str, &str)]) {
     }
 }
 
-fn big_button(p: &Painter, r: Rect, text: &str, lit: bool) {
+pub(crate) fn big_button(p: &Painter, r: Rect, text: &str, lit: bool) {
     let round = 16.0;
     if lit {
-        p.glow([r.x + r.w / 2.0, r.bottom()], [r.w * 0.55, 34.0], rgb(AMBER, 0.45), Rect::new(r.x - 12.0, r.y, r.w + 24.0, r.h + 26.0), round);
+        // (All of the light has room, so that it ends by itself.)
+        let (wide, high) = (r.w * 0.62, 46.0);
+        let middle = [r.x + r.w / 2.0, r.bottom() - 4.0];
+        p.glow(middle, [wide, high], rgb(AMBER, 0.42), Rect::new(middle[0] - wide, middle[1] - high, 2.0 * wide, 2.0 * high), 0.0);
     }
     p.fill(r, round, Fill::Across(&GOLD));
     p.middle(text, r, style(15.5, 650, rgb(0x171203, 1.0)).align(Align::Center));
+}
+
+/// Behind a list of values.
+pub(crate) fn drop_ground(p: &Painter, r: Rect) {
+    p.fill(r, 16.0, Fill::Slant(&[(0.0, rgb(0x221C0D, 1.0)), (1.0, rgb(0x131009, 1.0))]));
+    p.line(r, 16.0, 1.0, Fill::Plain(rgb(0xFFD54A, 0.40)));
 }
 
 /// Moves `scroll` so that `from..to` is inside a hole `high` high.
@@ -207,7 +228,17 @@ struct Drop {
 pub(crate) struct Menu {
     source: MenuSource,
     language: Language,
+    /// In the menu's own units, which are `size` times as large as the other windows'.
     frame: Rect,
+    size: f32,
+    /// When the size was looked at last.
+    sized: u64,
+    /// The bar of the size while it is dragged: where it was on the picture, and where it is in the menu.
+    grip: Option<(Rect, Rect)>,
+    /// How dense its ground is.
+    solid: f32,
+    /// For who sees badly.
+    large: bool,
     room: [f32; 2],
     groups: Vec<Group>,
     group: usize,
@@ -233,6 +264,8 @@ pub(crate) struct Menu {
     heights: HashMap<(String, u32), f32>,
     look_again: u64,
     now: u64,
+    /// Before the menu itself.
+    intro: Option<Intro>,
 }
 
 pub(crate) const SMALLEST: [f32; 2] = [680.0, 420.0];
@@ -260,13 +293,20 @@ impl Menu {
     pub fn new(source: MenuSource) -> Self {
         let at = (source.load_place)().filter(|p| p.iter().all(|v| v.is_finite()));
         let [x, y, w, h] = at.unwrap_or([f32::NAN, f32::NAN, 980.0, 640.0]);
+        let size = menu_size() as f32 / 100.0;
         let groups = (source.groups)();
         let last = (source.load_tab)();
         let group = groups.iter().position(|g| Some(&g.name) == last.as_ref() && !g.locked).unwrap_or(0);
         Self {
             source,
             language: (source.language)(),
-            frame: Rect::new(x, y, w, h),
+            // (Its corner is kept as a place of the picture, whatever the size.)
+            frame: Rect::new(x / size, y / size, w, h),
+            size,
+            sized: 0,
+            grip: None,
+            solid: menu_opacity() as f32 / 100.0,
+            large: low_vision(),
             room: [0.0; 2],
             groups,
             group,
@@ -289,7 +329,103 @@ impl Menu {
             heights: HashMap::new(),
             look_again: 0,
             now: 0,
+            intro: None,
         }
+    }
+
+    pub fn size(&self) -> f32 {
+        self.size
+    }
+
+    fn save_place(&self) {
+        let f = self.frame;
+        (self.source.save_place)([f.x * self.size, f.y * self.size, f.w, f.h]);
+    }
+
+    /// Goes softly to the size the player chose, also while its bar is dragged.
+    fn resize(&mut self, now: u64) -> bool {
+        const SOFT_MS: f32 = 70.0;
+        let wanted = menu_size() as f32 / 100.0;
+        let passed = now.saturating_sub(std::mem::replace(&mut self.sized, now)).min(50) as f32;
+        if self.size == wanted {
+            if self.drag.is_none() {
+                self.grip = None;
+            }
+            return false;
+        }
+        let size = self.size + (wanted - self.size) * (1.0 - (-passed / SOFT_MS).exp());
+        self.scale_to(if (size - wanted).abs() < 0.002 { wanted } else { size });
+        if self.size == wanted && self.drag.is_none() {
+            self.save_place();
+        }
+        true
+    }
+
+    /// Goes softly to the density the player chose.
+    fn thicken(&mut self) -> bool {
+        let wanted = menu_opacity() as f32 / 100.0;
+        if self.solid == wanted {
+            return false;
+        }
+        let next = self.solid + (wanted - self.solid) * 0.2;
+        self.solid = if (next - wanted).abs() < 0.004 { wanted } else { next };
+        true
+    }
+
+    /// Around the middle, or so that the knob of the dragged bar stays under the mouse.
+    fn scale_to(&mut self, size: f32) {
+        let old = self.size;
+        let by = old / size;
+        let mouse = [(self.frame.x + self.mouse[0]) * by, (self.frame.y + self.mouse[1]) * by];
+        let f = &mut self.frame;
+        if let Some((seen, bar)) = self.grip {
+            let (least, most) = (*MENU_SIZES.start() as f32 / 100.0, *MENU_SIZES.end() as f32 / 100.0);
+            let part = (size - least) / (most - least);
+            f.x = (seen.x + seen.w * part) / size - (bar.x + bar.w * part);
+            f.y = seen.y / size - bar.y;
+        } else {
+            f.x = (f.x + f.w / 2.0) * by - f.w / 2.0;
+            f.y = (f.y + f.h / 2.0) * by - f.h / 2.0;
+        }
+        self.room = self.room.map(|v| v * by);
+        self.size = size;
+        if self.room[0] > 0.0 {
+            self.fit();
+        }
+        self.mouse = [mouse[0] - self.frame.x, mouse[1] - self.frame.y];
+    }
+
+    /// The bar as it was when the mouse took it: the value must not change because the menu does.
+    fn held(&self, track: Rect) -> Rect {
+        self.grip.map_or(track, |(seen, _)| Rect::new(seen.x / self.size - self.frame.x, track.y, seen.w / self.size, track.h))
+    }
+
+    /// Keeps it inside the picture.
+    fn fit(&mut self) {
+        let room = self.room;
+        let f = &mut self.frame;
+        // (Large letters need more of it.)
+        let least = if self.large { SMALLEST.map(|v| v * 1.2) } else { SMALLEST };
+        f.w = f.w.clamp(least[0].min(room[0]), room[0]);
+        f.h = f.h.clamp(least[1].min(room[1]), room[1]);
+        if !f.x.is_finite() || !f.y.is_finite() {
+            (f.x, f.y) = ((room[0] - f.w) / 2.0, (room[1] - f.h) / 2.0);
+        }
+        // (While it is dragged by the corner it stays where it is.)
+        if !matches!(self.drag, Some(Drag::Size(_))) {
+            f.x = f.x.clamp(0.0, room[0] - f.w);
+            f.y = f.y.clamp(0.0, room[1] - f.h);
+        }
+    }
+
+    /// With what comes before it: the questions of the first start ever, or only the welcome.
+    pub fn begun(mut self, first: bool) -> Self {
+        self.intro = Some(Intro::new(first, self.language));
+        if first {
+            // (In the middle of the picture, wherever the menu was before.)
+            self.frame = Rect::new(f32::NAN, f32::NAN, 980.0, 640.0);
+        }
+        self
     }
 
     fn say(&self, english: &'static str, portuguese: &'static str, spanish: &'static str) -> &'static str {
@@ -330,7 +466,16 @@ impl Menu {
                 }
                 *on = value != 0;
             }
-            Kind::Slider { index, steps, .. } | Kind::Color { index, steps } => {
+            Kind::Slider { index, steps, value: said, .. } => {
+                if *index == value || value > *steps {
+                    return false;
+                }
+                *index = value;
+                if let Some(new) = (self.source.value)(&item.key, value) {
+                    *said = new;
+                }
+            }
+            Kind::Color { index, steps } => {
                 if *index == value || value > *steps {
                     return false;
                 }
@@ -343,6 +488,7 @@ impl Menu {
                 *index = value;
             }
             Kind::Info { .. } => return false,
+            Kind::Button(_) => {}
         }
         let key = item.key.clone();
         (self.source.set)(&key, value);
@@ -376,6 +522,10 @@ impl Menu {
             Some(Kind::Choice { index, values }) if !values.is_empty() => {
                 self.drop = Some(Drop { row, focus: index.min(values.len() - 1), scroll: 0.0, reveal: true, area: Rect::default() });
                 Reply::draw()
+            }
+            Some(Kind::Button(_)) => {
+                self.set(row, 1);
+                Reply::tick()
             }
             _ => Reply::default(),
         }
@@ -413,6 +563,7 @@ impl Menu {
     }
 
     fn slide(&mut self, row: usize, track: Rect) -> Reply {
+        let track = self.held(track);
         let Some(Kind::Slider { steps, .. } | Kind::Color { steps, .. }) = self.item(row).map(|i| &i.kind) else { return Reply::default() };
         let part = ((self.mouse[0] - track.x) / track.w).clamp(0.0, 1.0);
         let index = (part * *steps as f32).round() as usize;
@@ -456,7 +607,7 @@ impl Menu {
         }
         let rows = self.rows().len();
         match key {
-            vk::HOME => return Reply::close(),
+            key if key == menu_key() => return Reply::close(),
             vk::ESC if !self.search.is_empty() || self.typing => {
                 self.search.clear();
                 (self.typing, self.focus, self.scroll) = (false, 0, 0.0);
@@ -520,6 +671,9 @@ impl Menu {
             Some(Spot::Slide(row, track)) => {
                 self.focus = row;
                 self.drag = Some(Drag::Slide(row, track));
+                let (s, f) = (self.size, self.frame);
+                let own = self.item(row).is_some_and(|i| i.key == MENU_SIZE_ITEM);
+                self.grip = own.then(|| (Rect::new((f.x + track.x) * s, (f.y + track.y) * s, track.w * s, track.h * s), track));
                 self.slide(row, track);
             }
             Some(Spot::Step(row, by)) => {
@@ -679,7 +833,7 @@ impl Menu {
         let high = h + 24.0;
         let y = (tab.y + (tab.h - high) / 2.0).clamp(HEAD + 6.0, (self.frame.h - FOOT - high).max(HEAD + 6.0));
         let r = Rect::new(tab.right() + 12.0, y, w + 34.0, high);
-        p.fill(r, 14.0, Fill::Slant(&[(0.0, rgb(0x221C0D, 0.99)), (1.0, rgb(0x131009, 0.99))]));
+        p.fill(r, 14.0, Fill::Slant(&[(0.0, rgb(0x221C0D, 1.0)), (1.0, rgb(0x131009, 1.0))]));
         p.line(r, 14.0, 1.0, Fill::Plain(rgb(0xFFD54A, 0.40)));
         p.text(why, Rect::new(r.x + 16.0, r.y + 12.0, w + 2.0, h + 4.0), look);
     }
@@ -687,7 +841,7 @@ impl Menu {
     fn draw_rows(&mut self, p: &Painter) {
         let rows = self.rows();
         let area = self.area;
-        let control = (area.w * 0.36).clamp(190.0, 250.0);
+        let control = if self.large { (area.w * 0.42).clamp(210.0, 300.0) } else { (area.w * 0.36).clamp(190.0, 250.0) };
         let wide = area.w - control - 52.0;
         let heights: Vec<f32> = rows.iter().map(|&(g, i)| self.height(p.fonts, g, i, wide)).collect();
         self.content = heights.iter().map(|h| h + 8.0).sum();
@@ -778,8 +932,7 @@ impl Menu {
         }
         drop.scroll = drop.scroll.clamp(0.0, (values.len() as f32 * LINE - hole.h).max(0.0));
         p.fill(Rect::new(0.0, 0.0, self.frame.w, self.frame.h), RADIUS, Fill::Plain(rgb(0x030302, 0.45)));
-        p.fill(r, 16.0, Fill::Slant(&[(0.0, rgb(0x221C0D, 0.99)), (1.0, rgb(0x131009, 0.99))]));
-        p.line(r, 16.0, 1.0, Fill::Plain(rgb(0xFFD54A, 0.40)));
+        drop_ground(p, r);
         let mut spots = Vec::new();
         p.clipped(hole, || {
             for (i, value) in values.iter().enumerate() {
@@ -836,7 +989,16 @@ fn sign(p: &Painter, text: &str, tone: Tone, right: f32, middle: f32, longest: f
 fn control_of(p: &Painter, kind: &Kind, c: Rect, row: usize, hover: Option<Spot>, spots: &mut Vec<(Rect, Spot)>) {
     let middle = c.y + c.h / 2.0;
     match kind {
-        Kind::Info { value, good } => sign(p, value, if *good { Tone::Good } else { Tone::Off }, c.right(), middle, c.w),
+        Kind::Info { value, tone } => sign(p, value, *tone, c.right(), middle, c.w),
+        Kind::Button(text) => {
+            let w = (p.fonts.measure(text, VALUE, c.w)[0] + 40.0).clamp(96.0, c.w);
+            let r = Rect::new(c.right() - w, middle - 17.0, w, 34.0);
+            let lit = hover == Some(Spot::List(row));
+            p.fill(r, 17.0, Fill::Plain(rgb(YELLOW, if lit { 0.34 } else { 0.18 })));
+            p.line(r, 17.0, 1.0, Fill::Plain(rgb(YELLOW, if lit { 0.9 } else { 0.5 })));
+            p.middle(text, r.inset(6.0), VALUE.align(Align::Center));
+            spots.push((r, Spot::List(row)));
+        }
         Kind::Switch(on) => {
             let r = Rect::new(c.right() - 48.0, middle - 13.0, 48.0, 26.0);
             if *on {
@@ -901,28 +1063,61 @@ fn control_of(p: &Painter, kind: &Kind, c: Rect, row: usize, hover: Option<Spot>
 }
 
 impl View for Menu {
+    fn solid(&self) -> f32 {
+        self.solid
+    }
+
     fn place(&mut self, _: &Fonts, room: [f32; 2]) -> Rect {
         self.room = room;
-        let f = &mut self.frame;
-        f.w = f.w.clamp(SMALLEST[0].min(room[0]), room[0]);
-        f.h = f.h.clamp(SMALLEST[1].min(room[1]), room[1]);
-        if !f.x.is_finite() || !f.y.is_finite() {
-            (f.x, f.y) = ((room[0] - f.w) / 2.0, (room[1] - f.h) / 2.0);
-        }
-        // (While it is dragged by the corner it stays where it is.)
-        if !matches!(self.drag, Some(Drag::Size(_))) {
-            f.x = f.x.clamp(0.0, room[0] - f.w);
-            f.y = f.y.clamp(0.0, room[1] - f.h);
-        }
-        *f
+        self.fit();
+        self.frame
     }
 
     fn draw(&mut self, p: &Painter) {
+        let whole = Rect::new(0.0, 0.0, self.frame.w, self.frame.h);
+        ground_as(p, whole, RADIUS, self.solid);
+        p.fonts.large.set(self.large);
+        let mut much = 1.0;
+        if let Some(intro) = &mut self.intro {
+            intro.draw(p, whole.w, whole.h);
+            much = intro.menu_part();
+        }
+        if much > 0.0 {
+            p.faded(whole, much, || self.draw_menu(p));
+        }
+        p.fonts.large.set(false);
+    }
+
+    fn event(&mut self, event: Event) -> Reply {
+        if let Some(intro) = &mut self.intro {
+            if let Event::Moved(to) | Event::Down(to) = event {
+                self.mouse = to;
+            }
+            let reply = intro.event(event, &self.source);
+            self.language = intro.language;
+            return reply;
+        }
+        self.heard(event)
+    }
+
+    fn tick(&mut self, now: u64) -> bool {
+        let Some(intro) = &mut self.intro else { return self.resize(now) | self.thicken() | self.look(now) };
+        let again = intro.tick(now);
+        if !intro.over() {
+            // (Its words are in the new language by the time it is seen.)
+            return again | (intro.menu_part() == 0.0 && self.look(now));
+        }
+        self.intro = None;
+        self.look(now);
+        true
+    }
+}
+
+impl Menu {
+    fn draw_menu(&mut self, p: &Painter) {
         let (w, h) = (self.frame.w, self.frame.h);
-        let whole = Rect::new(0.0, 0.0, w, h);
         let hover = self.spot();
         self.spots.clear();
-        ground(p, whole, RADIUS);
 
         // The head: the window is dragged by it.
         self.spots.push((Rect::new(0.0, 0.0, w, HEAD), Spot::Move));
@@ -966,7 +1161,7 @@ impl View for Menu {
         p.stroke([20.0, HEAD], [w - 20.0, HEAD], 1.0, rgb(0xFFFFFF, 0.07));
 
         // The mods on the left, the settings of one on the right.
-        let side = (w * 0.25).clamp(196.0, 260.0);
+        let side = if self.large { (w * 0.30).clamp(240.0, 320.0) } else { (w * 0.25).clamp(196.0, 260.0) };
         self.side = Rect::new(16.0, HEAD + 14.0, side, h - HEAD - FOOT - 14.0);
         self.draw_side(p);
         let left = side + 34.0;
@@ -985,12 +1180,14 @@ impl View for Menu {
         self.draw_rows(p);
 
         p.stroke([20.0, h - FOOT + 4.0], [w - 20.0, h - FOOT + 4.0], 1.0, rgb(0xFFFFFF, 0.07));
+        let name = menu_key_name().to_uppercase();
+        let name = name.as_str();
         let keys = self.language.say(
-            [("HOME", "close"), ("↑ ↓", "move"), ("← →", "change"), ("ENTER", "open"), ("PGUP PGDN", "other mod")],
-            [("HOME", "fechar"), ("↑ ↓", "mover"), ("← →", "alterar"), ("ENTER", "abrir"), ("PGUP PGDN", "trocar de mod")],
-            [("HOME", "cerrar"), ("↑ ↓", "mover"), ("← →", "cambiar"), ("ENTER", "abrir"), ("PGUP PGDN", "otro mod")],
+            [(name, "close"), ("↑ ↓", "move"), ("← →", "change"), ("ENTER", "open"), ("PGUP PGDN", "other mod")],
+            [(name, "fechar"), ("↑ ↓", "mover"), ("← →", "alterar"), ("ENTER", "abrir"), ("PGUP PGDN", "trocar de mod")],
+            [(name, "cerrar"), ("↑ ↓", "mover"), ("← →", "cambiar"), ("ENTER", "abrir"), ("PGUP PGDN", "otro mod")],
         );
-        let credit = concat!("TOJI Mods ", env!("CARGO_PKG_VERSION"));
+        let credit = &format!("TOJI Mods {}", crate::VERSION);
         let small = style(11.5, 520, DIM);
         let wide = p.fonts.measure(credit, small, 400.0)[0] + 2.0;
         p.middle(credit, Rect::new(w - 38.0 - wide, h - 31.0, wide, 20.0), small);
@@ -1006,7 +1203,7 @@ impl View for Menu {
         self.draw_drop(p);
     }
 
-    fn event(&mut self, event: Event) -> Reply {
+    fn heard(&mut self, event: Event) -> Reply {
         match event {
             Event::Moved(to) => self.moved(to),
             Event::Down(at) => {
@@ -1015,8 +1212,9 @@ impl View for Menu {
             }
             Event::Up => {
                 if let Some(Drag::Move(_) | Drag::Size(_)) = self.drag.take() {
-                    let f = self.frame;
-                    (self.source.save_place)([f.x, f.y, f.w, f.h]);
+                    self.save_place();
+                } else if self.grip.is_some() {
+                    self.save_place();
                 }
                 Reply::default()
             }
@@ -1041,7 +1239,7 @@ impl View for Menu {
         }
     }
 
-    fn tick(&mut self, now: u64) -> bool {
+    fn look(&mut self, now: u64) -> bool {
         let blinks = self.typing && self.now / 500 != now / 500;
         self.now = now;
         if now < self.look_again || self.drag.is_some() {
@@ -1051,7 +1249,9 @@ impl View for Menu {
         let groups = (self.source.groups)();
         // (The language may have been changed right here.)
         let language = (self.source.language)();
-        let changed = groups != self.groups || language != self.language;
+        let large = low_vision();
+        let changed = groups != self.groups || language != self.language || large != self.large;
+        self.large = large;
         self.language = language;
         if changed {
             self.groups = groups;
@@ -1073,7 +1273,14 @@ pub(crate) struct Ask {
     /// Answered by the pad: its signs are shown.
     pub pad: bool,
     pub answered: Option<usize>,
+    /// How long it still waits, when it last looked, and what the ring shows.
+    left_ms: u64,
+    looked_ms: Option<u64>,
+    ring_ms: u64,
 }
+
+/// The ring is drawn anew so often.
+const RING_MS: u64 = 80;
 
 const ASK_WIDE: f32 = 452.0;
 /// The one with the hearts, how large those are, how far their middles lie beside it, and how far they lean outwards.
@@ -1086,7 +1293,8 @@ impl Ask {
     pub fn new(dialog: Dialog) -> Self {
         // (Beside the game nothing is chosen by moving on: each answer has its key.)
         let focus = if dialog.free { usize::MAX } else { 0 };
-        Self { dialog, frame: Rect::default(), buttons: Vec::new(), focus, pad: false, answered: None }
+        let wait = dialog.wait_ms;
+        Self { dialog, frame: Rect::default(), buttons: Vec::new(), focus, pad: false, answered: None, left_ms: wait, looked_ms: None, ring_ms: wait }
     }
 
     /// The same, but in front of the game and with all of its input.
@@ -1109,6 +1317,14 @@ impl Ask {
             (self.dialog.answer)(button);
         }
         Reply::close()
+    }
+
+    /// How long is left, as a ring that closes.
+    fn draw_ring(&self, p: &Painter, at: [f32; 2], ink: Color) {
+        if self.dialog.wait_ms > 0 {
+            p.ring(at, 7.0, 2.2, 1.0, [ink[0], ink[1], ink[2], 0.22 * ink[3]]);
+            p.ring(at, 7.0, 2.2, self.left_ms as f32 / self.dialog.wait_ms as f32, ink);
+        }
     }
 
     fn place_offer(&mut self, fonts: &Fonts, room: [f32; 2]) -> Rect {
@@ -1164,6 +1380,9 @@ impl Ask {
         let y = r.y + (r.h - title - detail) / 2.0;
         p.text(&b.title, Rect::new(r.x + 53.0, y, wide, 100.0), Style { color: ink, ..OFFER_CHOICE });
         p.text(&b.detail, Rect::new(r.x + 53.0, y + title, wide, 100.0), Style { color: soft, ..OFFER_DETAIL });
+        if last {
+            self.draw_ring(p, [r.right() - 20.0, r.y + r.h / 2.0], ink);
+        }
     }
 }
 
@@ -1237,7 +1456,28 @@ impl View for Ask {
             let k = Rect::new(r.right() - w - 14.0, r.y + r.h / 2.0 - 12.0, w, 24.0);
             p.fill(k, 8.0, Fill::Plain(if lit { rgb(0x171203, 0.20) } else { rgb(0xFFFFFF, 0.10) }));
             p.middle(&name, k, mono(11.0, ink).plain().align(Align::Center));
+            if last {
+                self.draw_ring(p, [k.x - 18.0, r.y + r.h / 2.0], ink);
+            }
         }
+    }
+
+    fn tick(&mut self, now_ms: u64) -> bool {
+        // (While another program is in front nobody looks here, and the time stands still.)
+        let passed = now_ms.saturating_sub(self.looked_ms.replace(now_ms).unwrap_or(now_ms)).min(100);
+        if self.dialog.wait_ms == 0 || self.answered.is_some() {
+            return false;
+        }
+        self.left_ms = self.left_ms.saturating_sub(passed);
+        if self.left_ms == 0 {
+            self.give_up();
+            return true;
+        }
+        let again = self.ring_ms >= self.left_ms + RING_MS;
+        if again {
+            self.ring_ms = self.left_ms;
+        }
+        again
     }
 
     fn event(&mut self, event: Event) -> Reply {
@@ -1593,7 +1833,7 @@ impl View for Rows {
                 Reply::draw()
             }
             Event::Key(vk::ENTER | vk::SPACE) => self.pick(self.focus),
-            Event::Key(vk::ESC | vk::HOME) => {
+            Event::Key(key) if key == vk::ESC || key == menu_key() => {
                 self.events.push(ListEvent::Closed);
                 Reply::close()
             }
@@ -1657,6 +1897,71 @@ impl View for Panel {
             let wide = if key.value.is_empty() { 0.0 } else { p.fonts.measure(&key.value, value, 160.0)[0].min(140.0) + 4.0 };
             p.middle(&key.value, Rect::new(w - 24.0 - wide, y, wide, PANEL_ROW), value.align(Align::Right));
             p.middle(&key.what, Rect::new(k.right() + 12.0, y, w - 44.0 - k.right() - wide, PANEL_ROW), style(13.5, 520, TEXT));
+        }
+    }
+
+    fn event(&mut self, _: Event) -> Reply {
+        Reply::default()
+    }
+}
+
+/// What some keys do, small and in the corner. The key is on the right, as in the game's own hints.
+#[derive(Default, PartialEq)]
+pub(crate) struct Tips {
+    tips: Vec<HudKey>,
+    /// The colour it was drawn in.
+    hue: u32,
+    size: [f32; 2],
+}
+
+const TIPS_ROW: f32 = 38.0;
+const TIPS_EDGE: f32 = 10.0;
+const TIPS_WHAT: Style = style(14.0, 600, TEXT);
+const TIPS_VALUE: Style = style(13.0, 620, ACCENT);
+
+impl Tips {
+    pub fn new(tips: Vec<HudKey>, hue: u32) -> Self {
+        Self { tips, hue, size: [0.0; 2] }
+    }
+
+    /// Whether it looks the same. (The size only follows from the rest.)
+    pub fn same(&self, other: &Self) -> bool {
+        self.hue == other.hue && self.tips == other.tips
+    }
+
+    fn key_wide(fonts: &Fonts, key: &str) -> f32 {
+        (fonts.measure(key, PANEL_KEY, 200.0)[0] + 16.0).clamp(28.0, 110.0)
+    }
+}
+
+impl View for Tips {
+    fn place(&mut self, fonts: &Fonts, room: [f32; 2]) -> Rect {
+        let wide = self.tips.iter().map(|t| {
+            let value = if t.value.is_empty() { 0.0 } else { fonts.measure(&t.value, TIPS_VALUE, 400.0)[0] + 12.0 };
+            fonts.measure(&t.what, TIPS_WHAT, 400.0)[0] + value + 14.0 + Self::key_wide(fonts, &t.key)
+        });
+        let w = (wide.fold(0.0, f32::max) + 40.0).ceil().clamp(220.0, 520.0);
+        self.size = [w, self.tips.len() as f32 * TIPS_ROW + 2.0 * TIPS_EDGE];
+        Rect::new((room[0] - w - 40.0).max(0.0), (room[1] - self.size[1] - 40.0).max(0.0), w, self.size[1])
+    }
+
+    fn draw(&mut self, p: &Painter) {
+        let [w, h] = self.size;
+        ground(p, Rect::new(0.0, 0.0, w, h), RADIUS);
+        for (i, tip) in self.tips.iter().enumerate() {
+            let y = TIPS_EDGE + i as f32 * TIPS_ROW;
+            if i > 0 {
+                p.stroke([18.0, y], [w - 18.0, y], 1.0, rgb(0xFFFFFF, 0.055));
+            }
+            let kw = Self::key_wide(p.fonts, &tip.key);
+            let k = Rect::new(w - 18.0 - kw, y + 6.0, kw, 26.0);
+            p.fill(k, 8.0, Fill::Plain(rgb(0xFFFFFF, 0.13)));
+            p.middle(&tip.key, k, PANEL_KEY.align(Align::Center));
+            let end = k.x - 14.0;
+            let vw = if tip.value.is_empty() { 0.0 } else { p.fonts.measure(&tip.value, TIPS_VALUE, 400.0)[0].ceil() + 2.0 };
+            p.middle(&tip.value, Rect::new(end - vw, y, vw, TIPS_ROW), TIPS_VALUE.align(Align::Right));
+            let what = if vw > 0.0 { end - vw - 10.0 } else { end };
+            p.middle(&tip.what, Rect::new(18.0, y, (what - 18.0).max(0.0), TIPS_ROW), TIPS_WHAT.align(Align::Right));
         }
     }
 
@@ -1760,7 +2065,11 @@ mod tests {
                 ]
             },
             set: |key, value| SET.lock().unwrap().push((key.into(), value)),
+            value: |_, index| Some(format!("{}%", index * 10)),
             language: || Language::Portuguese,
+            set_language: |_| {},
+            is_introduced: || true,
+            introduced: |_| {},
             load_place: || None,
             save_place: |_| {},
             load_tab: || LAST_TAB.with_borrow(Clone::clone),
@@ -1791,6 +2100,68 @@ mod tests {
         assert!(m.event(Event::Key(vk::ESC)).close);
         let set: Vec<_> = SET.lock().unwrap().drain(..).collect();
         assert_eq!(set, [("a".into(), 1), ("b".into(), 6), ("c".into(), 2)]);
+    }
+
+    #[test]
+    fn the_first_pages_are_in_the_middle_and_the_welcome_where_the_menu_was() {
+        let fonts = Fonts::new().unwrap();
+        let moved = || MenuSource { load_place: || Some([10.0, 20.0, 700.0, 500.0]), ..source() };
+        let first = Menu::new(moved()).begun(true).place(&fonts, [1920.0, 1080.0]);
+        assert_eq!(first, Rect::new(470.0, 220.0, 980.0, 640.0));
+        let later = Menu::new(moved()).begun(false).place(&fonts, [1920.0, 1080.0]);
+        let size = crate::DEFAULT_MENU_SIZE as f32 / 100.0;
+        assert_eq!(later, Rect::new(10.0 / size, 20.0 / size, 700.0, 500.0));
+    }
+
+    #[test]
+    fn another_size_comes_softly_and_keeps_the_middle() {
+        let fonts = Fonts::new().unwrap();
+        let mut m = Menu::new(source());
+        m.size = 1.0;
+        m.place(&fonts, [1920.0, 1080.0]);
+        m.resize(1000);
+        let before = m.size();
+        assert!(m.resize(1012) && m.size() < before && m.size() > 0.75);
+        for i in 0..80 {
+            m.resize(1024 + 12 * i);
+        }
+        assert!(!m.resize(3000));
+        let (size, f) = (m.size(), m.frame);
+        assert_eq!(size, crate::DEFAULT_MENU_SIZE as f32 / 100.0);
+        assert!(((f.x + f.w / 2.0) * size - 960.0).abs() < 0.2 && ((f.y + f.h / 2.0) * size - 540.0).abs() < 0.2);
+        assert_eq!((f.w, f.h), (980.0, 640.0));
+    }
+
+    #[test]
+    fn the_knob_of_the_size_stays_under_the_mouse() {
+        let fonts = Fonts::new().unwrap();
+        let mut m = Menu::new(source());
+        let room = [1920.0 / m.size, 1080.0 / m.size];
+        m.place(&fonts, room);
+        let (bar, s, f) = (Rect::new(600.0, 300.0, 200.0, 5.0), m.size, m.frame);
+        m.grip = Some((Rect::new((f.x + 600.0) * s, (f.y + 300.0) * s, 200.0 * s, 5.0 * s), bar));
+        let seen = m.grip.unwrap().0;
+        for size in [0.5, 0.9, 1.2, 0.6, s] {
+            m.scale_to(size);
+            let part = (size - 0.5) / 0.7;
+            assert!(((m.frame.x + 600.0 + 200.0 * part) * size - (seen.x + seen.w * part)).abs() < 0.1);
+            assert!(((m.frame.y + 300.0) * size - seen.y).abs() < 0.1);
+            // The value is read off the bar as it was.
+            assert!(((m.held(bar).x + m.frame.x) * size - seen.x).abs() < 0.1);
+        }
+        // And back at the first size it is where it was.
+        assert!((m.frame.x - f.x).abs() < 0.1 && (m.frame.y - f.y).abs() < 0.1);
+    }
+
+    #[test]
+    fn a_dragged_bar_says_its_value_at_once() {
+        let mut m = Menu::new(MenuSource { set: |_, _| {}, ..source() });
+        let bar = Rect::new(0.0, 0.0, 100.0, 5.0);
+        m.drag = Some(Drag::Slide(1, bar));
+        for (x, wanted) in [(70.0, "70%"), (20.0, "20%")] {
+            m.moved([x, 0.0]);
+            assert!(matches!(&m.item(1).unwrap().kind, Kind::Slider { value, .. } if value == wanted));
+        }
     }
 
     #[test]
@@ -1841,7 +2212,7 @@ mod tests {
         assert_eq!(m.rows(), [(0, 2)]);
         m.event(Event::Key(vk::ESC));
         assert_eq!(m.rows().len(), 3);
-        assert!(m.event(Event::Key(vk::HOME)).close);
+        assert!(m.event(Event::Key(menu_key())).close);
     }
 
     #[test]
@@ -1853,7 +2224,7 @@ mod tests {
             text: "y".into(),
             buttons: vec![button("a"), button("b"), button("c")],
             answer: |i| SAID.lock().unwrap().push(i),
-            hearts: false, free: false,
+            hearts: false, free: false, wait_ms: 0,
         };
         let fonts = Fonts::new().unwrap();
         let mut ask = Ask::new(dialog);
@@ -1868,6 +2239,38 @@ mod tests {
     }
 
     #[test]
+    fn a_dialog_nobody_answers_is_left_after_its_time() {
+        static SAID: Mutex<Vec<usize>> = Mutex::new(Vec::new());
+        let button = |t: &str| Button { title: t.into(), detail: String::new() };
+        let dialog = |wait_ms| Dialog {
+            heading: "x".into(),
+            text: "y".into(),
+            buttons: vec![button("a"), button("b"), button("c")],
+            answer: |i| SAID.lock().unwrap().push(i),
+            hearts: false, free: false, wait_ms,
+        };
+        let mut ask = Ask::new(dialog(30_000));
+        let mut now = 5_000;
+        ask.tick(now);
+        // Another program was in front for an hour: that does not count.
+        now += 3_600_000;
+        ask.tick(now);
+        for _ in 0..590 {
+            now += 50;
+            ask.tick(now);
+        }
+        assert!(ask.answered.is_none() && ask.left_ms < 1_000, "{}", ask.left_ms);
+        for _ in 0..20 {
+            now += 50;
+            ask.tick(now);
+        }
+        assert_eq!((ask.answered, SAID.lock().unwrap().as_slice()), (Some(2), &[2][..]));
+        let mut ask = Ask::new(dialog(0));
+        (0..2_000).for_each(|i| assert!(!ask.tick(i * 50)));
+        assert!(ask.answered.is_none());
+    }
+
+    #[test]
     fn a_proposal_is_small_near_the_middle_and_not_answered_by_jumping() {
         static SAID: Mutex<Vec<usize>> = Mutex::new(Vec::new());
         let button = |t: &str| Button { title: t.into(), detail: "Convidar para a sua casa".into() };
@@ -1876,7 +2279,7 @@ mod tests {
             text: "Ela se aproxima de você sorrindo. Como vai responder?".into(),
             buttons: vec![button("Ser discreto"), button("Ser ousado"), button("Ir embora")],
             answer: |i| SAID.lock().unwrap().push(i),
-            hearts: true, free: false,
+            hearts: true, free: false, wait_ms: 0,
         };
         let fonts = Fonts::new().unwrap();
         let mut ask = Ask::new(dialog);

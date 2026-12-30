@@ -2,7 +2,7 @@
 //! brings the camera closer, people in a nightclub join in, and by the road a client may stop.
 //! Everything here rests as long as no emote plays.
 
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::Instant;
 
@@ -191,12 +191,13 @@ fn area_locks(player: usize) -> Option<[u32; 3]> {
     }
 }
 
-/// In a place without weapons, with the phone put away. Asks the game only now and then.
-fn in_unarmed_place(player: usize) -> bool {
+/// Whether the player is in a place without weapons; `None` while nobody can tell (dead, loading).
+/// Asks the game only now and then.
+fn unarmed_place(player: usize) -> Option<bool> {
     static ASKED_MS: AtomicU64 = AtomicU64::new(0);
-    static PLACE: Mutex<Unarmed> = Mutex::new(Unarmed::NONE);
+    static PLACE: Mutex<Option<Unarmed>> = Mutex::new(None);
     let now = crate::now_ms();
-    let Ok(mut place) = PLACE.lock() else { return false };
+    let mut place = PLACE.lock().ok()?;
     if now.saturating_sub(ASKED_MS.load(Ordering::Relaxed)) >= ASK_EVERY_MS {
         ASKED_MS.store(now, Ordering::Relaxed);
         let known = (!bbc_mods::free_combat() && is_ped_live(player) && !is_ped_dead_or_dying(player))
@@ -207,16 +208,59 @@ fn in_unarmed_place(player: usize) -> bool {
                 let locks = area_locks(player).unwrap_or([0; 3]);
                 // (No club allows weapons, whatever way it forbids them.)
                 let club = detect_club_context(here).is_some();
-                place.hear(reason, club || locks[0] & AREA_LOCKS_WEAPONS != 0, here, now);
+                place.get_or_insert(Unarmed::NONE).hear(reason, club || locks[0] & AREA_LOCKS_WEAPONS != 0, here, now);
             }
-            None => *place = Unarmed::NONE,
+            None => *place = None,
         }
     }
-    place.inside && !crate::rva::is_cellphone_active()
+    place.map(|p| p.inside)
+}
+
+/// In a place without weapons, with the phone put away.
+fn in_unarmed_place(player: usize) -> bool {
+    unarmed_place(player) == Some(true) && !crate::rva::is_cellphone_active()
+}
+
+/// 0: nobody can tell. 1: weapons are allowed here. 2: they are not.
+static PLACE_NOW: AtomicU8 = AtomicU8::new(0);
+
+/// On each frame, for `place_without_weapons`.
+pub(crate) fn watch_place() {
+    let place = local_player_ped().and_then(unarmed_place);
+    PLACE_NOW.store(place.map_or(0, |inside| 1 + u8::from(inside)), Ordering::Release);
+}
+
+/// Whether the player is where the game allows no weapons; `None` while nobody can tell.
+pub fn place_without_weapons() -> Option<bool> {
+    match PLACE_NOW.load(Ordering::Acquire) {
+        0 => None,
+        n => Some(n == 2),
+    }
+}
+
+/// The HUD is hidden and the player wants the wheel for the camera then (the tab "Extras" says so on each frame).
+static FREE: AtomicBool = AtomicBool::new(false);
+
+pub fn free_zoom(on: bool) {
+    FREE.store(on, Ordering::Release);
+}
+
+/// Back to the game's own camera, gently.
+pub fn end_zoom() {
+    if let Ok(mut zoom) = ZOOM.lock() {
+        zoom.wanted = 0.0;
+    }
+}
+
+/// (While aiming, and with the phone in the hand, the camera and the wheel are the game's.)
+fn zooms_freely() -> bool {
+    const RIGHT_BUTTON: i32 = 0x02;
+    FREE.load(Ordering::Acquire) && !toji_ui::real_key(RIGHT_BUTTON) && !crate::rva::is_cellphone_active()
 }
 
 /// Whether the wheel is the camera's: during an emote, a dance by the street, as long as a client
-/// is there, and on foot wherever the game allows no weapons. (At the pole and in a scene of
+/// is there, and on foot wherever the game allows no weapons, or with the HUD hidden if the player
+/// wants that. (At the pole and in a scene of
 /// OStimGTA there are other cameras.)
 pub(crate) fn may_zoom() -> bool {
     use crate::escort::{is_dancing_fast, is_pole_cam_active, with_client_fast};
@@ -224,7 +268,7 @@ pub(crate) fn may_zoom() -> bool {
         || (!is_pole_cam_active()
             && !bbc_mods::ostim::busy()
             && local_player_ped().is_some_and(|p| {
-                ped_current_vehicle(p).is_none() && (is_dancing_fast() || with_client_fast() || in_unarmed_place(p))
+                ped_current_vehicle(p).is_none() && (is_dancing_fast() || with_client_fast() || in_unarmed_place(p) || zooms_freely())
             }))
 }
 /// Every frame, with `on` from `may_zoom`: `notches` of the wheel (up is more).
@@ -444,6 +488,8 @@ pub(crate) fn dances_along(handle: u32) -> bool {
 /// Another part of the mod needs this person now.
 pub(crate) fn let_go(ped: usize) {
     crate::friendly::let_go(ped);
+    crate::company::let_go(ped);
+    crate::seat::let_go(ped);
     if PARTY_ON.load(Ordering::Acquire)
         && let Ok(mut party) = PARTY.lock()
     {
@@ -725,6 +771,7 @@ unsafe fn look_around(party: &mut Party, player: usize, here: Vec3, now: u64) {
         round_ms: u64::MAX, vary_ms: u64::MAX, rolls: party.rolls,
     });
     unsafe {
+        crate::company::let_go(ped);
         let _ = clear_ped_tasks_real_locked(ped);
         request_anim_dict_locked(joaat32(clip.0));
         if !near {

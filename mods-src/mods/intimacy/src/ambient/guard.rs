@@ -11,6 +11,9 @@ const STAMP: u32 = 0x6af783d4;
 /// The Xbox title's, and that of the same code as Tequila's Native Rendering lays it out (with two sections more).
 const IMAGE_SIZES: [u32; 2] = [0xb06d000, 0xb073000];
 const STORY_FLAG: usize = 0x9e40e38;
+/// The scripts have a second one beside it, set by the function next to the other's. Which of the
+/// two a mission sets is not known for certain, so either keeps everybody away.
+const EVENT_FLAG: usize = 0x98f84a8;
 const MISSION: usize = 0x3c0d820;
 const OWNER: usize = 0x3c0a820;
 const SIGNATURES: &[(usize, &[u8])] = &[
@@ -20,6 +23,7 @@ const SIGNATURES: &[(usize, &[u8])] = &[
             56, 13, 82, 176, 250, 5, 116, 6, 136, 13, 74, 176, 250, 5, 195,
         ],
     ),
+    (0x3e95dd0, &[136, 13, 210, 38, 166, 5, 195]),
     (
         rva::RVA_ENTITY_TO_REF16,
         &[
@@ -82,8 +86,8 @@ fn layout_matches(mut get: impl FnMut(usize, &mut [u8]) -> bool) -> bool {
     })
 }
 
-fn story_clear(flag: Option<u8>) -> bool {
-    flag == Some(0)
+fn story_clear(story: Option<u8>, event: Option<u8>) -> bool {
+    story == Some(0) && event == Some(0)
 }
 
 pub(super) fn free_roam() -> bool {
@@ -104,14 +108,19 @@ pub(super) fn free_roam() -> bool {
             0
         }
     });
-    let mut flag = [0xff];
     if *verified != base {
         return false;
     }
-    let clear = story_clear(read(base, STORY_FLAG, &mut flag).then_some(flag[0]));
-    static LAST: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(2);
-    if LAST.swap(clear as u8, std::sync::atomic::Ordering::Relaxed) != clear as u8 {
-        tracing::info!("intimacy/ambient: free roam={clear} story_flag={}", flag[0]);
+    let flag = |at| {
+        let mut byte = [0xff];
+        read(base, at, &mut byte).then_some(byte[0])
+    };
+    let (story, event) = (flag(STORY_FLAG), flag(EVENT_FLAG));
+    let clear = story_clear(story, event);
+    static LAST: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(u32::MAX);
+    let now = u32::from(story.unwrap_or(0xff)) << 8 | u32::from(event.unwrap_or(0xff));
+    if LAST.swap(now, std::sync::atomic::Ordering::Relaxed) != now {
+        tracing::info!("intimacy/ambient: free roam={clear} story_flag={story:?} event_flag={event:?}");
     }
     clear
 }
@@ -168,10 +177,10 @@ mod tests {
 
     #[test]
     fn active_unknown_or_unreadable_story_flag_blocks_offers() {
-        assert!(story_clear(Some(0)));
-        assert!(!story_clear(None));
+        assert!(story_clear(Some(0), Some(0)));
+        assert!(!story_clear(None, Some(0)) && !story_clear(Some(0), None));
         for flag in 1..=255 {
-            assert!(!story_clear(Some(flag)));
+            assert!(!story_clear(Some(flag), Some(0)) && !story_clear(Some(0), Some(flag)));
         }
     }
 
@@ -245,6 +254,8 @@ mod tests {
             &file[sec..sec + 5] == b".data"
                 && (word(sec + 12)..word(sec + 12) + word(sec + 8)).contains(&STORY_FLAG)
         }));
+        let disp = u32::from_le_bytes(SIGNATURES[1].1[2..6].try_into().unwrap());
+        assert_eq!(SIGNATURES[1].0 + 6 + disp as usize, EVENT_FLAG);
         for (start, len, off) in [(0usize, 6usize, 2usize), (8, 6, 10)] {
             let disp = u32::from_le_bytes(SIGNATURES[0].1[off..off + 4].try_into().unwrap());
             assert_eq!(SIGNATURES[0].0 + start + len + disp as usize, STORY_FLAG);

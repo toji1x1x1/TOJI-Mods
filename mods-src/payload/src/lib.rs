@@ -10,6 +10,7 @@ mod extras;
 mod fixes;
 mod guest;
 mod menu;
+mod updates;
 mod parts;
 mod self_bootstrap;
 mod truekeys;

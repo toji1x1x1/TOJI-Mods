@@ -2542,6 +2542,230 @@ pub(crate) fn remember_own_hair(slot: CharacterSlot, current: &[WornPiece], now:
     OWN_HAIR.lock().unwrap_or_else(|e| e.into_inner())[(slot == CharacterSlot::Jason) as usize].observe(current, now);
 }
 
+const MAKEUP_SLOTS: [u32; 13] = [
+    SLOT_MAKEUP_FACEFULL, SLOT_MAKEUP_LIP_FINISH, SLOT_MAKEUP_LIP_LINER, SLOT_MAKEUP_LIPSTICK,
+    SLOT_MAKEUP_EYESHADOW, SLOT_MAKEUP_EYELINER, SLOT_MAKEUP_BLUSH, SLOT_MAKEUP_BROWS,
+    SLOT_MAKEUP_LASHES, SLOT_MAKEUP_LASHES_COLOR,
+    SLOT_MAKEUP_LEGACY_1, SLOT_MAKEUP_LEGACY_2, SLOT_MAKEUP_LEGACY_3,
+];
+const HEADWEAR_SLOTS: [u32; 4] = [0x9925_C067, 0xB8F8_D0AE, 0xBF71_8B3A, 0x7505_EF42];
+type Pair = (u32, u32);
+
+fn worn_in<const N: usize>(slots: [u32; N], current: &[WornPiece]) -> [Pair; N] {
+    slots.map(|sl| current.iter().find(|w| w.slot == sl && w.item != 0).map_or((0, 0), |w| (w.item, w.variant)))
+}
+
+/// The makeup each protagonist wears. The game takes part of it off together with a change of
+/// hat, bandana or mask, and never gives it back. Makeup that goes away on its own was removed
+/// by the player and is forgotten.
+#[derive(Clone, Copy)]
+struct OwnMakeup {
+    ped: usize,
+    head: [Pair; 4],
+    worn: [Pair; 13],
+    lost: [bool; 13],
+    /// Whether the game has the piece in its own look of the character. What was put on in Body
+    /// Studio may be missing there, and then every time the game dresses her it goes away.
+    native: [bool; 13],
+    lost_at: u64,
+    last_attempt: u64,
+    attempts: u8,
+    /// A save is opening: only look, the new character owes nothing to the previous one.
+    learn_until: u64,
+}
+impl OwnMakeup {
+    const NEW: Self = Self {
+        ped: 0, head: [(0, 0); 4], worn: [(0, 0); 13], lost: [false; 13],
+        native: [true; 13], lost_at: 0, last_attempt: 0, attempts: 0, learn_until: 0,
+    };
+    fn observe(&mut self, ped: usize, current: &[WornPiece], now: u64) {
+        if !body_is_complete(current) { return; }
+        let (head, seen) = (worn_in(HEADWEAR_SLOTS, current), worn_in(MAKEUP_SLOTS, current));
+        if self.ped != ped || now < self.learn_until {
+            *self = Self { ped, head, worn: seen, native: self.native, learn_until: self.learn_until, ..Self::NEW };
+            return;
+        }
+        let head_changed = self.head != head;
+        self.head = head;
+        if seen.iter().zip(&self.worn).any(|(s, w)| s.0 != 0 && s != w) {
+            // Other makeup was put on: that is the look now.
+            self.lost = [false; 13];
+        }
+        for i in 0..seen.len() {
+            if seen[i].0 != 0 {
+                self.worn[i] = seen[i];
+                self.lost[i] = false;
+            } else if head_changed && self.worn[i].0 != 0 {
+                self.lost[i] = true;
+            } else if !self.lost[i] {
+                self.worn[i] = (0, 0);
+            }
+        }
+        if head_changed {
+            self.lost_at = now;
+            self.attempts = 0;
+            self.last_attempt = 0;
+        }
+    }
+    /// What a request that shows `current` leaves out because of the headwear, or because the game
+    /// never knew of it.
+    fn missing(&self, current: &[WornPiece]) -> Vec<(u32, Pair)> {
+        let head = worn_in(HEADWEAR_SLOTS, current);
+        // Under a mask it stays off, like the hair, and returns with the bare face.
+        if head[3].0 != 0 { return Vec::new(); }
+        let seen = worn_in(MAKEUP_SLOTS, current);
+        (0..seen.len())
+            .filter(|&i| seen[i].0 == 0 && self.worn[i].0 != 0 && (self.lost[i] || !self.native[i] || head != self.head))
+            .map(|i| (MAKEUP_SLOTS[i], self.worn[i]))
+            .collect()
+    }
+    fn due(&self, now: u64) -> bool {
+        self.head[3].0 == 0 && self.lost.contains(&true) && self.attempts < 3
+            && now.saturating_sub(self.lost_at) >= 500
+            && (self.last_attempt == 0 || now.saturating_sub(self.last_attempt) >= 1500)
+    }
+}
+static OWN_MAKEUP: Mutex<[OwnMakeup; 2]> = Mutex::new([OwnMakeup::NEW; 2]);
+
+fn with_makeup<R>(slot: CharacterSlot, f: impl FnOnce(&mut OwnMakeup) -> R) -> Option<R> {
+    matches!(slot, CharacterSlot::Lucia | CharacterSlot::Jason).then(||
+        f(&mut OWN_MAKEUP.lock().unwrap_or_else(|e| e.into_inner())[(slot == CharacterSlot::Jason) as usize]))
+}
+
+pub(crate) fn remember_own_makeup(slot: CharacterSlot, ped: usize, current: &[WornPiece], now: u64) {
+    with_makeup(slot, |m| m.observe(ped, current, now));
+}
+
+/// The salon, or a save that opens: start again from what the character wears afterwards.
+pub(crate) fn forget_own_makeup(slot: CharacterSlot, learn_until: u64) {
+    with_makeup(slot, |m| *m = OwnMakeup { learn_until, native: m.native, ..OwnMakeup::NEW });
+}
+
+/// A request of the game's own for the character as a whole: this is the look it knows.
+pub(crate) fn note_native_makeup(slot: CharacterSlot, current: &[WornPiece]) {
+    if !body_is_complete(current) { return; }
+    with_makeup(slot, |m| m.native = worn_in(MAKEUP_SLOTS, current).map(|p| p.0 != 0));
+}
+
+/// While a save opens the game dresses the character several times with the look it knows. What
+/// is missing there comes from the look worn so far, or else from the one chosen in Body Studio.
+pub(crate) fn arrival_makeup_steps(slot: CharacterSlot, current: &[WornPiece], now: u64) -> Vec<Step> {
+    let tracked = with_makeup(slot, |m| (m.ped != 0 && now >= m.learn_until).then(|| (m.missing(current), m.native))).flatten();
+    let (missing, native) = tracked.unwrap_or((Vec::new(), [false; 13]));
+    makeup_steps(with_chosen(missing, &native, &chosen_makeup(slot), current))
+}
+
+/// The makeup set up in Body Studio, with what was taken off there (item 0).
+fn chosen_makeup(slot: CharacterSlot) -> HashMap<u32, Pair> {
+    let all = PERSISTENT_BODY_MODS.lock().unwrap_or_else(|e| e.into_inner());
+    all[slot_idx(slot)].grooming.iter()
+        .filter(|(sl, _)| MAKEUP_SLOTS.contains(sl)).map(|(&sl, &p)| (sl, p)).collect()
+}
+
+/// Pieces the game does not know can only come from Body Studio: there it says which ones are on,
+/// also in the moment after the wardrobe closes, when nobody has seen her face yet.
+fn with_chosen(mut missing: Vec<(u32, Pair)>, native: &[bool; 13], chosen: &HashMap<u32, Pair>, current: &[WornPiece]) -> Vec<(u32, Pair)> {
+    missing.retain(|(sl, _)| chosen.get(sl).is_none_or(|p| p.0 != 0));
+    if current.iter().any(|w| w.slot == HEADWEAR_SLOTS[3] && w.item != 0) { return missing; }
+    for (i, &sl) in MAKEUP_SLOTS.iter().enumerate() {
+        let Some(&pair) = chosen.get(&sl).filter(|p| p.0 != 0 && !native[i]) else { continue };
+        if !current.iter().any(|w| w.slot == sl && w.item != 0) {
+            missing.retain(|m| m.0 != sl);
+            missing.push((sl, pair));
+        }
+    }
+    missing
+}
+
+#[cfg(test)]
+#[test]
+fn makeup_chosen_in_body_studio_is_what_counts_where_the_game_knows_none() {
+    let piece = |slot, item| WornPiece { slot, item, variant: 1 };
+    let (lashes, blush) = (SLOT_MAKEUP_LASHES, SLOT_MAKEUP_BLUSH);
+    let mut native = [false; 13];
+    native[MAKEUP_SLOTS.iter().position(|&s| s == blush).unwrap()] = true;
+    let chosen = HashMap::from([(lashes, (5, 1)), (blush, (6, 1)), (SLOT_MAKEUP_BROWS, (0, 0))]);
+    // The lashes come back. The blush is the game's to take off, and the brows were removed.
+    let stale = vec![(SLOT_MAKEUP_BROWS, (7, 1))];
+    assert_eq!(with_chosen(stale, &native, &chosen, &[]), vec![(lashes, (5, 1))]);
+    assert!(with_chosen(Vec::new(), &native, &chosen, &[piece(lashes, 8)]).is_empty());
+    assert!(with_chosen(Vec::new(), &native, &chosen, &[piece(HEADWEAR_SLOTS[3], 9)]).is_empty());
+}
+fn makeup_steps(missing: Vec<(u32, Pair)>) -> Vec<Step> {
+    missing.into_iter()
+        .filter(|&(sl, (it, vr))| item_def_slot(it) == Some(sl) && variant_valid(it, vr) && !rejected_editor_pair(it, vr))
+        .map(|(_, (item, variant))| Step { item, variant, add: true })
+        .collect()
+}
+
+/// The makeup to keep on, in the request of the game's own that would leave it out.
+pub(crate) fn headwear_makeup_steps(slot: CharacterSlot, current: &[WornPiece]) -> Vec<Step> {
+    if !body_is_complete(current) && hat_or_bandana(current).is_none() { return Vec::new(); }
+    let Some((missing, native)) = with_makeup(slot, |m| (m.missing(current), m.native)) else { return Vec::new() };
+    makeup_steps(with_chosen(missing, &native, &chosen_makeup(slot), current))
+}
+/// The same for makeup that is already gone. `None`: nothing to do now. Empty: not loaded yet.
+pub(crate) fn lost_makeup_steps(slot: CharacterSlot, current: &[WornPiece], now: u64) -> Option<Vec<Step>> {
+    let missing = with_makeup(slot, |m| {
+        if !m.due(now) { return None; }
+        m.last_attempt = now;
+        m.attempts += 1;
+        Some(m.missing(current))
+    })??;
+    (!missing.is_empty()).then(|| makeup_steps(missing))
+}
+
+#[cfg(test)]
+#[test]
+fn makeup_survives_headwear_but_not_the_players_own_choice() {
+    use crate::body_details::{SLOT_BODYLOWERS, SLOT_BODYUPPERS, SLOT_EYES, SLOT_HEADS};
+    let piece = |slot, item| WornPiece { slot, item, variant: 1 };
+    let look = |more: &[WornPiece]| {
+        let mut v: Vec<_> = [SLOT_HEADS, SLOT_EYES, SLOT_BODYUPPERS, SLOT_BODYLOWERS].iter().map(|&s| piece(s, s)).collect();
+        v.extend_from_slice(more);
+        v
+    };
+    let (lashes, blush) = (piece(SLOT_MAKEUP_LASHES, 5), piece(SLOT_MAKEUP_BLUSH, 6));
+    let (hat, mask) = (piece(0xB8F8_D0AE, 9), piece(0x7505_EF42, 8));
+    let gone = vec![(SLOT_MAKEUP_LASHES, (5, 1))];
+    let mut m = OwnMakeup::NEW;
+    m.observe(1, &look(&[lashes, blush]), 1_000);
+    // The hat goes on: the request itself is completed, or else the makeup returns later.
+    assert_eq!(m.missing(&look(&[hat, blush])), gone);
+    m.observe(1, &look(&[hat, blush]), 2_000);
+    assert!(!m.due(2_400) && m.due(2_500));
+    assert_eq!(m.missing(&look(&[hat, blush])), gone);
+    // The hat goes off again before that.
+    m.observe(1, &look(&[blush]), 3_000);
+    assert_eq!(m.missing(&look(&[blush])), gone);
+    m.attempts = 3;
+    assert!(!m.due(9_000), "never fights the game");
+    m.observe(1, &look(&[lashes, blush]), 10_000);
+    assert!(m.missing(&look(&[lashes, blush])).is_empty() && !m.lost.contains(&true));
+    // Removed without any headwear change: the player's choice.
+    m.observe(1, &look(&[blush]), 11_000);
+    assert!(m.missing(&look(&[hat, blush])).is_empty());
+    // Under a mask it stays off, and it comes back with the bare face.
+    m.observe(1, &look(&[mask]), 12_000);
+    assert!(!m.due(20_000) && m.missing(&look(&[mask])).is_empty());
+    assert_eq!(m.missing(&look(&[])), vec![(SLOT_MAKEUP_BLUSH, (6, 1))]);
+    // The game does not know the lashes: whatever it dresses her with, they stay, until she
+    // takes them off herself.
+    m = OwnMakeup::NEW;
+    m.native[MAKEUP_SLOTS.iter().position(|&s| s == SLOT_MAKEUP_LASHES).unwrap()] = false;
+    m.observe(1, &look(&[lashes, blush]), 20_000);
+    assert_eq!(m.missing(&look(&[])), gone);
+    m.observe(1, &look(&[blush]), 20_500);
+    assert!(m.missing(&look(&[])).is_empty());
+    // Another character, or a save that opens, owes nothing.
+    m.observe(2, &look(&[]), 21_000);
+    assert!(m.missing(&look(&[hat])).is_empty());
+    m = OwnMakeup { learn_until: 30_000, ..OwnMakeup::NEW };
+    m.observe(2, &look(&[blush]), 25_000);
+    m.observe(2, &look(&[hat]), 26_000);
+    assert!(!m.due(29_000) && m.missing(&look(&[])).is_empty());
+}
+
 /// The hair to keep on under a hat or a bandana, in the request that would leave it out.
 pub(crate) fn hat_hair_steps(slot: CharacterSlot, current: &[WornPiece]) -> Vec<Step> {
     if !matches!(slot, CharacterSlot::Lucia | CharacterSlot::Jason) || hat_or_bandana(current).is_none()
@@ -5872,6 +6096,8 @@ pub fn step(cat: GroomCategory, dir: f32, now_ms: u64) {
 /// `MakeupPreset` and all individual makeup sliders to `"None"` while keeping natural 3D brows,
 /// natural 3D lashes, and natural lash color untouched.
 pub fn clear_all_makeup(now_ms: u64) {
+    // Makeup that a hat took off must not return after this.
+    for slot in [CharacterSlot::Lucia, CharacterSlot::Jason] { forget_own_makeup(slot, 0); }
     with_state(|st| {
         ensure_catalog_loaded(st);
         for cat in [

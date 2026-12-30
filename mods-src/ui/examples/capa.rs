@@ -33,8 +33,12 @@ fn main() {
     let folder = PathBuf::from(std::env::args().nth(1).unwrap_or(".".into()));
     let menu = MenuSource {
         groups,
+        value: |_, _| None,
         set: |_, _| {},
         language: || Language::English,
+        set_language: |l| println!("language {l:?}"),
+        is_introduced: || true,
+        introduced: |key| println!("key {}", MENU_KEYS[key].0),
         load_place: || None,
         save_place: |_| {},
         load_tab: || None,
@@ -49,6 +53,7 @@ fn main() {
         answer: |_| {},
         hearts: true,
         free: false,
+        wait_ms: 0,
     };
     draw_to_file(Sample::Menu(menu, vec![0x22; 8]), 1.6, &folder.join("menu.bmp")).unwrap();
     draw_to_file(Sample::Dialog(offer), 1.6, &folder.join("proposta.bmp")).unwrap();

@@ -2008,7 +2008,7 @@ static LAST_TOAST_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU6
 fn request_toast_with(title: &str, body: &str, duration_secs: f32, hearts: bool) {
     LAST_TOAST_MS.store(crate::now_ms(), Ordering::Relaxed);
     let title = bbc_mods::lang::tr(title);
-    let body = bbc_mods::lang::tr(body);
+    let body = crate::panel::with_keys(&bbc_mods::lang::tr(body));
     // TOJI's own window, on the left; the game's message only where that cannot be shown.
     if toji_ui::show_toast(&title, &body, duration_secs, hearts) {
         return;
@@ -3438,6 +3438,13 @@ pub(crate) extern "C" fn script_frame() {
     if crate::emotes::has_script_work() {
         unsafe { crate::emotes::pump(crate::now_ms()) };
     }
+    if crate::company::has_script_work() {
+        unsafe { crate::company::pump(crate::now_ms()) };
+    }
+    if crate::seat::has_script_work() {
+        unsafe { crate::seat::pump(crate::now_ms()) };
+    }
+    unsafe { crate::flirt::soothe(crate::now_ms()) };
     if crate::friendly::has_script_work() {
         unsafe { crate::friendly::pump(crate::now_ms()) };
     }

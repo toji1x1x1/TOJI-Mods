@@ -3385,8 +3385,31 @@ fn format_row_label(row: WardrobeRowKind, view: &LabelView, draft: &BodyPreset) 
     }
 }
 
-pub fn refresh_all_labels(now_ms: u64) {
-    set_local_label(TXT_TAB_BODY, "Body Studio");
+/// The labels below are stored already translated: all of them again when the interface language changes.
+fn relabel_on_language_change(now_ms: u64) {
+    static LANGUAGE: AtomicU32 = AtomicU32::new(u32::MAX);
+    let language = u32::from(crate::sdk::language::mode());
+    if LANGUAGE.swap(language, Ordering::AcqRel) == language {
+        return;
+    }
+    set_category_labels();
+    wardrobe_naked::init_labels();
+    // The rows are compared in English, so the ones on screen would look unchanged.
+    for text in LAST_ROW_TEXT.lock().unwrap_or_else(|e| e.into_inner()).iter_mut() {
+        if !text.is_empty() {
+            *text = "\0".into();
+        }
+    }
+    refresh_all_labels(now_ms);
+}
+
+fn set_category_labels() {
+    for cat in StudioCategory::ALL {
+        set_local_label(cat.hash(), cat.label());
+    }
+}
+
+pub fn refresh_all_labels(now_ms: u64) {    set_local_label(TXT_TAB_BODY, "Body Studio");
     let (naming_kind, naming_display) = NAMING
         .try_lock()
         .ok()
@@ -5454,6 +5477,7 @@ fn leave_body_tab(reason: &str) {
 /// plus smooth hold-repeat Left/Right scrubbing (D-Pad, Left Stick, Arrow keys, or A/D) while
 /// the player is inside our native Wardrobe `"Body Studio"` tab.
 pub fn tick(now_ms: u64) {
+    relabel_on_language_change(now_ms);
     track_salon_menu(now_ms);
     // Drain any queued save/delete/reset feed toast safely on the game script thread.
     if let Some((title, body)) = PENDING_TOAST.try_lock().ok().and_then(|mut g| g.take()) {

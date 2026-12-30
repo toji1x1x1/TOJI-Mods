@@ -1,4 +1,4 @@
-//! TOJI's own windows over the game: the settings menu (Home), the small choice dialog and the
+//! TOJI's own windows over the game: the settings menu, the small choice dialog and the
 //! OBody list, and beside them a panel and a sign that only show something. One transparent window covers the game's while one of them is open. It takes the
 //! mouse and the keyboard, and `input` keeps the game and the mods from reading either meanwhile.
 //!
@@ -7,6 +7,7 @@
 
 mod guest;
 mod input;
+mod intro;
 mod paint;
 mod photos;
 mod sound;
@@ -14,13 +15,22 @@ mod views;
 mod window;
 
 use std::collections::VecDeque;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
 
 pub use guest::Mark;
 pub use photos::photo_of;
 pub use input::{blocking, buttons_kept, game_in_front, keep_game_out, keep_left_click, keep_menu_closed, keep_mouse, pointer, raw_wheel, real_key, reserve_key, take_menu_wheel, take_wheel};
+
+/// The version players see. Cargo knows only three numbers; this one may have a fourth.
+pub const VERSION: &str = "1.8.0";
+
+#[cfg(test)]
+#[test]
+fn the_shown_version_is_the_built_one() {
+    assert!(VERSION == env!("CARGO_PKG_VERSION") || VERSION.starts_with(concat!(env!("CARGO_PKG_VERSION"), ".")));
+}
 
 // ------------------------------------------------------------------ the settings menu
 
@@ -33,7 +43,9 @@ pub enum Kind {
     /// A slider along the colours: the first step is red, and so is the one after the last.
     Color { index: usize, steps: usize },
     /// Only tells something; green or grey.
-    Info { value: String, good: bool },
+    Info { value: String, tone: Tone },
+    /// Does something when it is pressed: it is set to 1. Its text may change meanwhile.
+    Button(String),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -97,8 +109,14 @@ pub struct MenuSource {
     pub groups: fn() -> Vec<Group>,
     /// A switch by 0/1, a slider or a choice by its index.
     pub set: fn(&str, usize),
+    /// What a slider says at this index, before its mod has it.
+    pub value: fn(&str, usize) -> Option<String>,
     /// The language of this interface's own words.
     pub language: fn() -> Language,
+    pub set_language: fn(Language),
+    /// Whether the player went through the first pages ever, and that they just did: with this one of [`MENU_KEYS`].
+    pub is_introduced: fn() -> bool,
+    pub introduced: fn(usize),
     /// Where the menu was: x, y, width, height.
     pub load_place: fn() -> Option<[f32; 4]>,
     pub save_place: fn([f32; 4]),
@@ -107,6 +125,74 @@ pub struct MenuSource {
     pub save_tab: fn(&str),
     /// Whether the game shows its own menu or map now, where the mouse is to work.
     pub in_menus: fn() -> bool,
+}
+
+/// The keys the menu can be opened with, the usual one first. Those that Tequila, Velvet or the menu
+/// itself use for something else are left out. (Many keyboards have no Home key: it is not the usual one.)
+pub const MENU_KEYS: [(&str, u32); 8] = [
+    ("F2", 0x71), ("Home", 0x24), ("Insert", 0x2D), ("End", 0x23), ("F4", 0x73), ("F12", 0x7B), ("Pause", 0x13), ("Scroll Lock", 0x91),
+];
+static MENU_KEY: AtomicU32 = AtomicU32::new(MENU_KEYS[0].1);
+
+/// The key that opens and closes the menu.
+pub fn menu_key() -> u32 {
+    MENU_KEY.load(Ordering::Acquire)
+}
+
+pub fn set_menu_key(vk: u32) {
+    MENU_KEY.store(vk, Ordering::Release);
+}
+
+/// How large the menu and all the other windows can be shown, in percent, and how large they are at first.
+pub const MENU_SIZES: std::ops::RangeInclusive<u32> = 50..=120;
+pub const DEFAULT_MENU_SIZE: u32 = 75;
+static MENU_SIZE: AtomicU32 = AtomicU32::new(DEFAULT_MENU_SIZE);
+
+pub fn menu_size() -> u32 {
+    MENU_SIZE.load(Ordering::Acquire)
+}
+
+pub fn set_menu_size(percent: u32) {
+    MENU_SIZE.store(percent.clamp(*MENU_SIZES.start(), *MENU_SIZES.end()), Ordering::Release);
+}
+
+/// The item of the menu that is its own size: the menu changes while it is dragged.
+pub const MENU_SIZE_ITEM: &str = "toji.menu_size";
+
+/// How dense the ground of the menu can be, in percent of the usual. The writing always stays as it is.
+pub const MENU_OPACITIES: std::ops::RangeInclusive<u32> = 75..=125;
+static MENU_OPACITY: AtomicU32 = AtomicU32::new(100);
+
+pub fn menu_opacity() -> u32 {
+    MENU_OPACITY.load(Ordering::Acquire)
+}
+
+pub fn set_menu_opacity(percent: u32) {
+    MENU_OPACITY.store(percent.clamp(*MENU_OPACITIES.start(), *MENU_OPACITIES.end()), Ordering::Release);
+}
+
+static LOW_VISION: AtomicBool = AtomicBool::new(false);
+
+/// Larger letters and a stronger contrast.
+pub fn low_vision() -> bool {
+    LOW_VISION.load(Ordering::Acquire)
+}
+
+pub fn set_low_vision(on: bool) {
+    LOW_VISION.store(on, Ordering::Release);
+}
+
+static INVITED: AtomicBool = AtomicBool::new(false);
+
+/// Whether the player may be shown the first pages now, without having asked for the menu. That
+/// happens once at most.
+pub fn invite(now: bool) {
+    INVITED.store(now, Ordering::Release);
+}
+
+fn menu_key_name() -> &'static str {
+    let key = menu_key();
+    MENU_KEYS.iter().find(|k| k.1 == key).map_or("", |k| k.0)
 }
 
 // ------------------------------------------------------------------ the dialog
@@ -129,6 +215,8 @@ pub struct Dialog {
     pub hearts: bool,
     /// The game goes on meanwhile and keeps its input, but for the keys that answer.
     pub free: bool,
+    /// After so long without an answer it is the last one; a small ring shows it. 0: it waits for ever.
+    pub wait_ms: u64,
 }
 
 // ------------------------------------------------------------------ the list (OBody)
@@ -196,6 +284,20 @@ pub fn show_hud(hud: Hud) {
 
 pub fn hide_hud() {
     shared(|s| s.hud = None);
+}
+
+/// Shows what some keys do, in the corner at the bottom right. It goes by itself soon after the last call.
+pub fn show_tips(tips: Vec<HudKey>) {
+    shared(|s| s.tips = Some((tips, Instant::now() + Duration::from_millis(350))));
+}
+
+pub fn hide_tips() {
+    shared(|s| s.tips = None);
+}
+
+/// Whether what only shows something beside the game can be drawn.
+pub fn panels_work() -> bool {
+    ready() && window::floats_work()
 }
 
 /// A message on the left of the picture, for 3 to 6 seconds, in place of the one before. False: it cannot be shown.
@@ -306,6 +408,7 @@ struct Shared {
     close_menu: bool,
     events: VecDeque<ListEvent>,
     hud: Option<(Hud, Instant)>,
+    tips: Option<(Vec<HudKey>, Instant)>,
     marker: Option<([f32; 2], Instant)>,
     toast: Option<Toast>,
     guest: Option<(std::sync::Arc<Vec<Mark>>, Instant)>,
@@ -424,11 +527,14 @@ pub fn close_menu() {
 pub enum Sample {
     /// With these keys pressed first.
     Menu(MenuSource, Vec<u32>),
+    /// What comes before the menu: on the first start ever or not, with these keys, after so many milliseconds.
+    Intro(MenuSource, bool, Vec<u32>, u64),
     Dialog(Dialog),
     /// With the question for a name, if there is one.
     List(List, Option<String>),
     /// The panel, and beside it (`.sinal.bmp`) the sign.
     Hud(Hud),
+    Tips(Vec<HudKey>),
     Toast(Toast),
     /// Each window in a file of its own (`.1.bmp`, `.2.bmp` ...).
     Guest(Vec<Mark>),

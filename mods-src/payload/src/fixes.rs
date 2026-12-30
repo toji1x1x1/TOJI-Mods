@@ -172,12 +172,14 @@ static WHEEL: Mutex<Wheel> = Mutex::new(Wheel { weapons: Slots::new(), radio: Ra
 /// On each script frame.
 pub fn on_frame() {
     rest_makeup(bbc_mods::ostim::dresses());
+    bbc_mods::shopping::tell(vi_body::wardrobe_open());
+    // (Taken in any case: what was turned in the wardrobe must not change the weapon after it.)
     let turned = toji_ui::take_wheel();
     let base = BASE.load(Ordering::Acquire);
     if base == 0 || !truekeys::there() {
         return;
     }
-    let busy = toji_ui::blocking() || intimacy::scene_running() || bbc_mods::ostim::busy();
+    let busy = toji_ui::blocking() || intimacy::scene_running() || bbc_mods::ostim::busy() || bbc_mods::shopping::open();
     let mut wheel = WHEEL.lock().unwrap_or_else(|e| e.into_inner());
     // SAFETY: this is the script thread.
     unsafe {

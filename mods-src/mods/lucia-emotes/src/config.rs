@@ -12,6 +12,8 @@ use crate::sdk;
 #[serde(default)]
 pub struct EmoteConfig {
     pub enabled: bool,
+    /// (Another name than before: what older versions saved was their default, not a choice.)
+    #[serde(rename = "walking_ends_emote")]
     pub move_to_cancel: bool,
     pub expressions_enabled: bool,
     pub panim_jiggle_enabled: bool,
@@ -23,7 +25,7 @@ impl Default for EmoteConfig {
     fn default() -> Self {
         Self {
             enabled: true,
-            move_to_cancel: true,
+            move_to_cancel: false,
             expressions_enabled: true,
             panim_jiggle_enabled: true,
             panim_jiggle_strength: None,
@@ -33,7 +35,7 @@ impl Default for EmoteConfig {
 }
 
 pub static ENABLED: AtomicBool = AtomicBool::new(true);
-pub static MOVE_TO_CANCEL: AtomicBool = AtomicBool::new(true);
+pub static MOVE_TO_CANCEL: AtomicBool = AtomicBool::new(false);
 pub static EXPRESSIONS_ENABLED: AtomicBool = AtomicBool::new(true);
 pub const PANIM_JIGGLE_MIN: i32 = 0;
 pub const PANIM_JIGGLE_MAX: i32 = 200;
@@ -109,6 +111,14 @@ pub fn panim_jiggle_strength() -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn walking_ends_an_emote_only_if_the_player_wants_it() {
+        let old: EmoteConfig = serde_json::from_str(r#"{"move_to_cancel":true}"#).unwrap();
+        assert!(!old.move_to_cancel && !EmoteConfig::default().move_to_cancel);
+        let chosen: EmoteConfig = serde_json::from_str(r#"{"walking_ends_emote":true}"#).unwrap();
+        assert!(chosen.move_to_cancel);
+    }
 
     #[test]
     fn legacy_jiggle_toggle_migrates_to_strength() {

@@ -261,6 +261,9 @@ fn translate(s: &str, es: bool) -> Cow<'_, str> {
     } else if let Some(&pt) = s.contains('\u{2014}').then(|| exact(es).get(s.replace('\u{2014}', "-").as_str())).flatten() {
         // (The table has a plain hyphen where some of the texts have a dash.)
         Cow::Owned(pt.to_owned())
+    } else if let Some(&piece) = s.strip_prefix("Remove ").and_then(|piece| exact(es).get(piece)) {
+        // (A piece of the wardrobe that is on: its name with "Remove" before it.)
+        Cow::Owned(format!("{} {piece}", if es { "Quitar" } else { "Remover" }))
     } else if let Some(pt) = listing_ui(s, es) {
         Cow::Owned(pt)
     } else if let Some(pt) = profile_body(s, es) {
@@ -502,6 +505,14 @@ fn ptbr_phone_composed_profile_preserves_markup() {
         assert!(static_ptbr_map().contains_key("Studio's wrapped \u{2014} hit me if you're up late."));
         assert_eq!(translate_ptbr("She's leaving now."), "Ela está indo embora agora.");
         assert_eq!(translate_ptbr("Paid Lexy $250 \u{2014} She's leaving now."), "Pago a Lexy: $250. Ela está indo embora agora.");
+    }
+
+    #[test]
+    fn a_piece_that_is_on_is_translated_too() {
+        assert_eq!(translate("Remove Mandy's Bikini", false), "Remover Biqu\u{ed}ni da Mandy");
+        assert_eq!(translate("Remove Mandy's Bikini Top", true), "Quitar Top del bikini de Mandy");
+        assert_eq!(translate("Remove All Body Hair (Smooth)", false), "Remover todos os pelos corporais");
+        assert_eq!(translate("Remove something unknown", false), "Remove something unknown");
     }
 
     #[test]

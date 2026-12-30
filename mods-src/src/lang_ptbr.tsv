@@ -114,7 +114,7 @@ Native FaceEngine expression layered on Lucia during emotes and poses (also cycl
 Enable Facial Expressions	Ativar expressões faciais
 Layers seductive FaceEngine expressions (Flirty Smile, Lip Bite, Kissy Face, Sultry Gaze) while emoting.	Aplica expressões FaceEngine durante os gestos, incluindo sorriso, mordida de lábio, beijo e olhar sedutor.
 Move to Cancel Emote	Mover para cancelar o gesto
-Automatically blends out of any active emote or pose when you press WASD or push the left stick.	Cancela suavemente qualquer gesto ou pose ativa ao pressionar WASD ou mover o analógico esquerdo.
+Off: only the stop button ends an emote. On: walking ends it too.	Desligado: só o botão de parar encerra o emote. Ligado: andar também encerra.
 Custom .panim Jiggle Strength	Intensidade da física de poses .panim
 Reload Custom .panim Poses	Recarregar poses .panim personalizadas
 Hot-reloads all solo .panim files from mods\lucia_emotes\poses\ right away.	Recarrega imediatamente os arquivos .panim individuais de mods\lucia_emotes\poses\.
@@ -1235,7 +1235,7 @@ Native pure-normal stretchmarks on hips/thighs, butt, or full body.	Textura de e
 Live spring-damper breast and buttock physics strength during Custom .panim solo poses (0% = off, 100% = default, 200% = max).	Intensidade da física corporal durante poses individuais .panim (0% = desligado, 100% = padrão, 200% = máximo).
 Intimacy Framework	Sistema de intimidade
 Pole Dance & Street Twerk (Lucia)	Pole dance e dança de rua (Lucia)
-Let Lucia/Mandy/Vicki dance on real stripper poles ([Y/E]) and twerk anywhere on foot (T / LB+D-Pad Down).	Permite dançar nos postes de clubes (Y/E) e dançar a pé (T ou LB + direcional para baixo).
+Let Lucia/Mandy/Vicki dance on real stripper poles and twerk anywhere on foot (T / LB+D-Pad Down).	Permite dançar nos postes de clubes e dançar a pé (T ou LB + direcional para baixo).
 Street Escort Solicitation	Abordagem de clientes na rua
 When Lucia dances outdoors, a man on foot nearby can come over and offer to pay for a date. Nobody comes out of a vehicle.	Quando a Lucia dança na rua, um homem a pé por perto pode vir e oferecer pagamento por um encontro. Ninguém sai de um veículo para isso.
 Strip Club Job (Lucia)	Trabalho em clube (Lucia)
@@ -1279,7 +1279,7 @@ Intimacy	Intimacy
 Undress	Roupas
 Butt	Glúteos
 Also Show in the Pause Menu	Mostrar também no menu de pausa
-Keeps the Mod Settings entry in the game's own pause menu, besides this window (Home).	Mantém a entrada dos mods no menu de pausa do jogo, além desta janela (Home).
+Keeps the Mod Settings entry in the game's own pause menu, besides this window.	Mantém a entrada dos mods no menu de pausa do jogo, além desta janela.
 You	Você
 Current body:	Corpo atual:
 Random Preset	Predefinição aleatória
@@ -1428,7 +1428,7 @@ Credits	Credits
 TOJI and Velvet	TOJI e Velvet
 Velvet Start Key	Tecla de início do Velvet
 If OStimGTA uses F8 for its menu, the start key of Velvet becomes F11. Both can be changed.	Se o OStimGTA usar F8 no menu dele, a tecla de início do Velvet passa a ser F11. As duas podem ser trocadas.
-Velvet rests while OStimGTA has its menu open or plays a scene, and goes on afterwards.	O Velvet descansa enquanto o OStimGTA está com o menu aberto ou em cena, e volta depois.
+With OStimGTA, some functions of Velvet are partly turned off, such as its animations, and OStimGTA does them instead.	Com o OStimGTA, algumas funções do Velvet ficam parcialmente desativadas, como as animações, e é o OStimGTA que as realiza.
 BBC Mods, Intimacy (VISF) and BBCVIHook, with Bd105 and contributors: what TOJI and Velvet are built on. GPL-3.0.	BBC Mods, Intimacy (VISF) e BBCVIHook, com Bd105 e colaboradores: a base da TOJI e do Velvet. GPL-3.0.
 Carries on the BBC mods with ideas of their own, integrations and new fixes.	Dá continuidade aos mods do BBC com ideias diferentes, integrações e novas correções.
 TrueKeys: weapon and radio by mouse wheel, and the mouse in the pause menu. GPL-3.0.	TrueKeys: arma e rádio pela roda do mouse, e o mouse no menu de pausa. GPL-3.0.
@@ -1455,9 +1455,15 @@ Actor position reset	Posição do personagem redefinida
 Scene Panel	Painel da cena
 Shows a panel during a scene with what is going on and what each key does. The quick start key (F8) hides and shows it.	Mostra um painel durante a cena com o que está acontecendo e o que cada tecla faz. A tecla de início rápido (F8) esconde e mostra o painel.
 Only Scene Keys During a Scene	Só as teclas da cena durante a cena
-During a scene the keyboard and the controller do nothing but what the scene panel says. Home still opens this menu.	Durante a cena, o teclado e o controle só fazem o que está no painel. A tecla Home continua abrindo este menu.
+During a scene the keyboard and the controller do nothing but what the scene panel says. The key of this menu still opens it.	Durante a cena, o teclado e o controle só fazem o que está no painel. A tecla deste menu continua funcionando.
 Fixes	Correções
 Compatibility	Compatibilidades
+Interface Size	Tamanho das interfaces
+The size of this menu and of all other windows of TOJI Mods: messages, panels, questions and lists.	O tamanho deste menu e de todas as outras janelas do TOJI Mods: avisos, painéis, perguntas e listas.
+Menu Opacity	Opacidade do menu
+How much of the game is seen through this menu. A higher value makes it darker and easier to read.	O quanto do jogo aparece através deste menu. Um valor maior deixa o fundo mais escuro e fácil de ler.
+Low Vision Mode	Modo para baixa visão
+Larger letters and stronger contrast in this menu. The other windows of TOJI Mods become larger too.	Letras maiores e mais contraste neste menu. As outras janelas do TOJI Mods também ficam maiores.
 Menu Color	Cor do menu
 The color of this menu, of the flirt and scene panels and of OBody.	A cor deste menu, dos painéis de paquera e de cena e do OBody.
 Radio by the Mouse Wheel (TrueKeys)	Rádio pela roda do mouse (TrueKeys)
@@ -1893,3 +1899,57 @@ HUD HIDDEN	HUD ESCONDIDA
 HUD SHOWN	HUD VISÍVEL
 Press {} to bring it back.	Aperte {} para trazer de volta.
 Everything is back on the screen.	Tudo voltou para a tela.
+CLOTHES	ROUPAS
+Bra / Pasties	Sutiã / Adesivos
+Mandy's Bikini Top	Top do Biquíni da Mandy
+Mandy's Bikini Bottom	Calcinha do Biquíni da Mandy
+Vicki's G-String Bikini	Biquíni Fio Dental da Vicki
+Vicki's Fishnet Bikini	Biquíni Arrastão da Vicki
+Vicki's Bikini & Hotpants	Biquíni e Shortinho da Vicki
+Vicki's Fishnet Stockings	Meia Arrastão da Vicki
+Vicki's Corset & X-Pasties	Espartilho e Adesivos em X da Vicki
+Vicki's X-Pasties (Tape)	Adesivos em X da Vicki (Fita)
+Vicki's Black Corset	Espartilho Preto da Vicki
+Vicki's G-String Bikini Top	Top do Biquíni Fio Dental da Vicki
+Vicki's G-String	Fio Dental da Vicki
+Vicki's Fishnet Top	Top Arrastão da Vicki
+Vicki's Fishnet Stockings (Bottom)	Meia Arrastão da Vicki (Parte de Baixo)
+Vicki's Hotpants	Shortinho da Vicki
+Mandy - Tank & Jean Shorts	Mandy - Regata e Short Jeans
+Mandy - Track Shorts & Tank	Mandy - Short Esportivo e Regata
+Mandy - Crop Tee & Leggings	Mandy - Camiseta Cropped e Legging
+Mandy - Cropped Tank & Shades	Mandy - Regata Cropped e Óculos Escuros
+Mandy - Zip Hoodie & Shorts	Mandy - Moletom com Zíper e Short
+Mandy - Cropped Tank & Denim	Mandy - Regata Cropped e Jeans
+Mandy - Bikini Top & Shorts	Mandy - Top de Biquíni e Short
+Mandy - Crop Tee & Denim Shorts	Mandy - Camiseta Cropped e Short Jeans
+Vicki - Cropped Tank & Shades	Vicki - Regata Cropped e Óculos Escuros
+Vicki - Tied Shirt & Boots	Vicki - Camisa Amarrada e Botas
+Vicki - Cropped Tank & Boots	Vicki - Regata Cropped e Botas
+Vicki - Casual Tank & Sneakers	Vicki - Regata Casual e Tênis
+Vicki - Jeans & Bandana	Vicki - Jeans e Bandana
+Vicki - Aviators & Logger Boots	Vicki - Óculos Aviador e Botas de Lenhador
+Vicki - Sports Tank & Chinos	Vicki - Regata Esportiva e Calça Chino
+Vicki - Loose Tank & Boots	Vicki - Regata Larga e Botas
+Vicki - Casual Tank & Chinos	Vicki - Regata Casual e Calça Chino
+Vicki - Bandana & Jean Shorts	Vicki - Bandana e Short Jeans
+HUD Comes Back After Safe Areas	HUD volta ao sair de zonas seguras
+If you hid the HUD with the key above, it comes back by itself when you leave an area where weapons are not allowed.	Se você escondeu a HUD com a tecla acima, ela volta sozinha ao sair de uma área onde não se pode usar armas.
+Zoom While the HUD Is Hidden	Zoom com a HUD escondida
+On foot with the HUD hidden, the mouse wheel moves the camera closer or farther instead of changing the weapon. When the HUD comes back, so does the normal camera.	A pé e com a HUD escondida, a roda do mouse aproxima ou afasta a câmera em vez de trocar de arma. Quando a HUD volta, a câmera normal volta junto.
+Key to Open This Menu	Tecla para abrir este menu
+The key that opens and closes this menu. If the HUD is hidden with the same key, this menu gets it.	A tecla que abre e fecha este menu. Se a HUD estiver com a mesma tecla, ela fica com o menu.
+Home (default)	Home (padrão)
+Tell Me About New Versions	Avisar quando houver uma versão nova
+When you enter the game, looks at the official page of TOJI Mods and tells you if there is a newer version. Nothing is installed by itself.	Ao entrar no jogo, consulta a página oficial do TOJI Mods e avisa se há uma versão mais nova. Nada é instalado sozinho.
+Check for Updates	Procurar atualizações
+Looks at the official page of TOJI Mods on GitHub. If there is a newer version, the button opens its page.	Consulta a página oficial do TOJI Mods no GitHub. Se houver uma versão mais nova, o botão abre a página dela.
+Check now	Verificar agora
+Checking...	Verificando...
+Up to date	Atualizado
+No answer, try again	Sem resposta, tentar de novo
+View version	Ver a versão
+There is a new version:	Há uma versão nova:
+To download it, open this mod's menu, tab Mod Configs.	Para baixar, abra o menu do mod, na aba Mod Configs.
+Still to be confirmed	Ainda precisa confirmar
+Whether TOJIHook and VISE work well together still has to be confirmed in the game.	Ainda falta confirmar no jogo se o TOJIHook e o VISE funcionam bem juntos.

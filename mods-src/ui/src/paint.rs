@@ -1,15 +1,15 @@
 //! Drawing with Direct2D: rounded shapes, gradients and text, in the units of a screen 1080 high.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use windows::Win32::Graphics::Direct2D::Common::{
-    D2D_RECT_F, D2D_SIZE_F, D2D_SIZE_U, D2D1_FIGURE_BEGIN_FILLED, D2D1_FIGURE_END_CLOSED, D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_COLOR_F, D2D1_GRADIENT_STOP, D2D1_PIXEL_FORMAT,
+    D2D_RECT_F, D2D_SIZE_F, D2D_SIZE_U, D2D1_FIGURE_BEGIN_FILLED, D2D1_FIGURE_BEGIN_HOLLOW, D2D1_FIGURE_END_CLOSED, D2D1_FIGURE_END_OPEN, D2D1_ALPHA_MODE_PREMULTIPLIED, D2D1_COLOR_F, D2D1_GRADIENT_STOP, D2D1_PIXEL_FORMAT,
 };
 use windows::Win32::Graphics::Direct2D::{
     D2D1_BITMAP_BRUSH_PROPERTIES1, D2D1_BITMAP_PROPERTIES1, D2D1_BRUSH_PROPERTIES, D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC,
-    ID2D1Bitmap,
+    ID2D1Bitmap, D2D1_LAYER_PARAMETERS1,
     D2D1_ANTIALIAS_MODE_PER_PRIMITIVE, D2D1_DRAW_TEXT_OPTIONS_CLIP, D2D1_ELLIPSE, D2D1_EXTEND_MODE_CLAMP, D2D1_GAMMA_2_2,
     D2D1_PRIMITIVE_BLEND_COPY, D2D1_PRIMITIVE_BLEND_SOURCE_OVER,
     D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES, D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES, D2D1_ROUNDED_RECT, ID2D1Brush, ID2D1DeviceContext,
@@ -196,6 +196,8 @@ pub(crate) struct Fonts {
     text: HSTRING,
     mono: HSTRING,
     formats: RefCell<HashMap<FormatKey, IDWriteTextFormat>>,
+    /// For who sees badly. Only while a view that has room for it is drawn.
+    pub large: Cell<bool>,
 }
 
 impl Fonts {
@@ -214,7 +216,7 @@ impl Fonts {
             };
             let text = first(&["Segoe UI Variable Text", "Segoe UI"]);
             let mono = first(&["Cascadia Mono", "Consolas"]);
-            Ok(Self { write, text, mono, formats: RefCell::default() })
+            Ok(Self { write, text, mono, formats: RefCell::default(), large: Cell::new(false) })
         }
     }
 
@@ -255,6 +257,9 @@ impl Fonts {
 
     fn layout(&self, text: &str, s: Style, wide: f32) -> Result<IDWriteTextLayout> {
         let units: Vec<u16> = text.encode_utf16().collect();
+        // (The small letters are the ones that are hard to read.)
+        let more = if !self.large.get() { 1.0 } else if s.size <= 16.0 { 1.28 } else { 1.1 };
+        let s = Style { size: s.size * more, ..s };
         let format = self.format(s)?;
         // SAFETY: a layout of this factory's; the range is the whole text.
         unsafe {
@@ -358,8 +363,10 @@ impl Painter<'_> {
             radiusX: reach[0],
             radiusY: reach[1],
         };
-        let half = [color[0], color[1], color[2], color[3] * 0.38];
-        if let Ok(stops) = self.stops(&[(0.0, color), (0.45, half), (1.0, gone)], themed)
+        // (Slow at both ends: neither the middle nor the edge is to be seen as a line.)
+        let of = |part: f32| [color[0], color[1], color[2], color[3] * part];
+        let all = [(0.0, color), (0.15, of(0.90)), (0.3, of(0.67)), (0.45, of(0.42)), (0.6, of(0.21)), (0.75, of(0.08)), (0.88, of(0.02)), (1.0, gone)];
+        if let Ok(stops) = self.stops(&all, themed)
             && let Ok(b) = unsafe { self.dc.CreateRadialGradientBrush(&shape, None, &stops) }
         {
             let shape = D2D1_ROUNDED_RECT { rect: within.d2d(), radiusX: radius, radiusY: radius };
@@ -455,6 +462,41 @@ impl Painter<'_> {
         }
     }
 
+    /// A part of a circle's line, from the top clockwise; 1.0 is all of it.
+    pub fn ring(&self, at: [f32; 2], radius: f32, wide: f32, part: f32, color: Color) {
+        let part = part.clamp(0.0, 1.0);
+        let Ok(b) = self.brush(&Fill::Plain(color), Rect::default()) else { return };
+        if part >= 0.999 {
+            let e = D2D1_ELLIPSE { point: Vector2 { X: at[0], Y: at[1] }, radiusX: radius, radiusY: radius };
+            unsafe { self.dc.DrawEllipse(&e, &b, wide, None) };
+            return;
+        }
+        if part <= 0.001 {
+            return;
+        }
+        let (sin, cos) = (part * std::f32::consts::TAU).sin_cos();
+        let shape = || -> Result<ID2D1PathGeometry> {
+            unsafe {
+                let shape = self.dc.GetFactory()?.CreatePathGeometry()?;
+                let pen = shape.Open()?;
+                pen.BeginFigure(Vector2 { X: at[0], Y: at[1] - radius }, D2D1_FIGURE_BEGIN_HOLLOW);
+                pen.AddArc(&D2D1_ARC_SEGMENT {
+                    point: Vector2 { X: at[0] + radius * sin, Y: at[1] - radius * cos },
+                    size: D2D_SIZE_F { width: radius, height: radius },
+                    rotationAngle: 0.0,
+                    sweepDirection: D2D1_SWEEP_DIRECTION_CLOCKWISE,
+                    arcSize: if part > 0.5 { D2D1_ARC_SIZE_LARGE } else { D2D1_ARC_SIZE_SMALL },
+                });
+                pen.EndFigure(D2D1_FIGURE_END_OPEN);
+                pen.Close()?;
+                Ok(shape)
+            }
+        };
+        if let Ok(shape) = shape() {
+            unsafe { self.dc.DrawGeometry(&shape, &b, wide, None) };
+        }
+    }
+
     /// A piece of a puzzle, for what is added to the rest. Its colour does not follow that of the menu.
     pub fn puzzle(&self, r: Rect, strength: f32) {
         let color = D2D1_COLOR_F { r: 1.0, g: 0.77, b: 0.36, a: strength };
@@ -521,7 +563,11 @@ impl Painter<'_> {
     }
 
     /// Draws the text from the rectangle's top and returns how high it became.
-    pub fn text(&self, text: &str, r: Rect, s: Style) -> f32 {
+    pub fn text(&self, text: &str, r: Rect, mut s: Style) -> f32 {
+        // (What is only a little weaker becomes nearly as clear as the rest; what is grey stays grey.)
+        if self.fonts.large.get() && s.color[3] >= 0.35 {
+            s.color[3] = s.color[3].max(0.82);
+        }
         self.text_with(text, r, s, Fill::Plain(s.color))
     }
 
@@ -542,6 +588,26 @@ impl Painter<'_> {
     pub fn middle(&self, text: &str, r: Rect, s: Style) {
         let high = self.fonts.measure(text, s, r.w)[1];
         self.text(text, Rect::new(r.x, r.y + (r.h - high) / 2.0, r.w, r.h), s);
+    }
+
+    /// All that `draw` draws, as one picture that can be seen through.
+    pub fn faded(&self, r: Rect, strength: f32, draw: impl FnOnce()) {
+        if strength >= 1.0 {
+            return draw();
+        }
+        let how = D2D1_LAYER_PARAMETERS1 {
+            contentBounds: r.d2d(),
+            maskAntialiasMode: D2D1_ANTIALIAS_MODE_PER_PRIMITIVE,
+            maskTransform: Matrix3x2::identity(),
+            opacity: strength.max(0.0),
+            ..Default::default()
+        };
+        // SAFETY: a layer without a mask, taken away again right after.
+        unsafe {
+            self.dc.PushLayer(&how, None);
+            draw();
+            self.dc.PopLayer();
+        }
     }
 
     pub fn clipped(&self, r: Rect, draw: impl FnOnce()) {

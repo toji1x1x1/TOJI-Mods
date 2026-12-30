@@ -114,7 +114,7 @@ Native FaceEngine expression layered on Lucia during emotes and poses (also cycl
 Enable Facial Expressions	Activar expresiones faciales
 Layers seductive FaceEngine expressions (Flirty Smile, Lip Bite, Kissy Face, Sultry Gaze) while emoting.	Añade expresiones de FaceEngine (Sonrisa coqueta, Morderse el labio, Cara de beso, Mirada seductora) durante los emotes.
 Move to Cancel Emote	Moverse para cancelar el emote
-Automatically blends out of any active emote or pose when you press WASD or push the left stick.	Termina suavemente cualquier emote o pose al pulsar WASD o mover el stick izquierdo.
+Off: only the stop button ends an emote. On: walking ends it too.	Desactivado: solo el botón de parar termina el emote. Activado: caminar también lo termina.
 Custom .panim Jiggle Strength	Rebote en poses .panim personalizadas
 Reload Custom .panim Poses	Recargar poses .panim personalizadas
 Hot-reloads all solo .panim files from mods\lucia_emotes\poses\ right away.	Recarga al momento todos los archivos .panim individuales de mods\lucia_emotes\poses\.
@@ -1143,7 +1143,7 @@ Native pure-normal stretchmarks on hips/thighs, butt, or full body.	Estrías nat
 Live spring-damper breast and buttock physics strength during Custom .panim solo poses (0% = off, 100% = default, 200% = max).	Fuerza de la física de pechos y glúteos en las poses .panim individuales (0% = no, 100% = predeterminado, 200% = máximo).
 Intimacy Framework	Sistema Intimacy
 Pole Dance & Street Twerk (Lucia)	Barra y baile callejero (Lucia)
-Let Lucia/Mandy/Vicki dance on real stripper poles ([Y/E]) and twerk anywhere on foot (T / LB+D-Pad Down).	Permite que Lucia/Mandy/Vicki bailen en barras reales ([Y/E]) y hagan twerk en cualquier lugar a pie (T / LB + cruceta abajo).
+Let Lucia/Mandy/Vicki dance on real stripper poles and twerk anywhere on foot (T / LB+D-Pad Down).	Permite que Lucia/Mandy/Vicki bailen en barras reales y hagan twerk en cualquier lugar a pie (T / LB + cruceta abajo).
 Street Escort Solicitation	Clientes en la calle
 When Lucia dances outdoors, a man on foot nearby can come over and offer to pay for a date. Nobody comes out of a vehicle.	Cuando Lucia baila al aire libre, un hombre que pase a pie puede acercarse y ofrecer pagarle una cita. Nadie baja de un vehículo.
 Strip Club Job (Lucia)	Trabajo en el club de striptease (Lucia)
@@ -1186,7 +1186,7 @@ KB+M key or combo to angle male genital pose downward during active scenes.	Tecl
 Undress	Desvestir
 Butt	Glúteos
 Also Show in the Pause Menu	Mostrar también en el menú de pausa
-Keeps the Mod Settings entry in the game's own pause menu, besides this window (Home).	Mantiene la entrada Ajustes de mods en el menú de pausa del juego, además de esta ventana (Home).
+Keeps the Mod Settings entry in the game's own pause menu, besides this window.	Mantiene la entrada Ajustes de mods en el menú de pausa del juego, además de esta ventana.
 You	Tú
 Current body:	Cuerpo actual:
 Random Preset	Preajuste al azar
@@ -1332,7 +1332,7 @@ Credits	Créditos
 TOJI and Velvet	TOJI y Velvet
 Velvet Start Key	Tecla de inicio de Velvet
 If OStimGTA uses F8 for its menu, the start key of Velvet becomes F11. Both can be changed.	Si OStimGTA usa F8 para su menú, la tecla de inicio de Velvet pasa a ser F11. Ambas se pueden cambiar.
-Velvet rests while OStimGTA has its menu open or plays a scene, and goes on afterwards.	Velvet descansa mientras OStimGTA tiene su menú abierto o muestra una escena, y sigue después.
+With OStimGTA, some functions of Velvet are partly turned off, such as its animations, and OStimGTA does them instead.	Con OStimGTA, algunas funciones de Velvet quedan parcialmente desactivadas, como las animaciones, y es OStimGTA quien las realiza.
 BBC Mods, Intimacy (VISF) and BBCVIHook, with Bd105 and contributors: what TOJI and Velvet are built on. GPL-3.0.	BBC Mods, Intimacy (VISF) y BBCVIHook, con Bd105 y colaboradores: la base de TOJI y Velvet. GPL-3.0.
 Carries on the BBC mods with ideas of their own, integrations and new fixes.	Continúa los mods BBC con ideas propias, integraciones y nuevas correcciones.
 TrueKeys: weapon and radio by mouse wheel, and the mouse in the pause menu. GPL-3.0.	TrueKeys: arma y radio con la rueda del ratón, y el ratón en el menú de pausa. GPL-3.0.
@@ -1359,9 +1359,15 @@ Actor position reset	Posición del actor restablecida
 Scene Panel	Panel de la escena
 Shows a panel during a scene with what is going on and what each key does. The quick start key (F8) hides and shows it.	Muestra durante la escena un panel con lo que ocurre y lo que hace cada tecla. La tecla de inicio rápido (F8) lo oculta y lo muestra.
 Only Scene Keys During a Scene	Solo teclas de escena durante una escena
-During a scene the keyboard and the controller do nothing but what the scene panel says. Home still opens this menu.	Durante una escena, el teclado y el mando solo hacen lo que dice el panel de la escena. Home sigue abriendo este menú.
+During a scene the keyboard and the controller do nothing but what the scene panel says. The key of this menu still opens it.	Durante una escena, el teclado y el mando solo hacen lo que dice el panel de la escena. La tecla de este menú sigue funcionando.
 Fixes	Correcciones
 Compatibility	Compatibilidad
+Interface Size	Tamaño de las interfaces
+The size of this menu and of all other windows of TOJI Mods: messages, panels, questions and lists.	El tamaño de este menú y de todas las demás ventanas de TOJI Mods: avisos, paneles, preguntas y listas.
+Menu Opacity	Opacidad del menú
+How much of the game is seen through this menu. A higher value makes it darker and easier to read.	Cuánto se ve del juego a través de este menú. Un valor mayor oscurece el fondo y facilita la lectura.
+Low Vision Mode	Modo para baja visión
+Larger letters and stronger contrast in this menu. The other windows of TOJI Mods become larger too.	Letras más grandes y más contraste en este menú. Las otras ventanas de TOJI Mods también se agrandan.
 Menu Color	Color del menú
 The color of this menu, of the flirt and scene panels and of OBody.	El color de este menú, de los paneles de coqueteo y de escena, y de OBody.
 Radio by the Mouse Wheel (TrueKeys)	Radio con la rueda del ratón (TrueKeys)
@@ -1795,3 +1801,57 @@ HUD HIDDEN	HUD OCULTO
 HUD SHOWN	HUD VISIBLE
 Press {} to bring it back.	Pulsa {} para recuperarlo.
 Everything is back on the screen.	Todo ha vuelto a la pantalla.
+CLOTHES	ROPA
+Bra / Pasties	Sujetador / Pezoneras
+Mandy's Bikini Top	Top del bikini de Mandy
+Mandy's Bikini Bottom	Braguita del bikini de Mandy
+Vicki's G-String Bikini	Bikini de hilo dental de Vicki
+Vicki's Fishnet Bikini	Bikini de rejilla de Vicki
+Vicki's Bikini & Hotpants	Bikini y minishorts de Vicki
+Vicki's Fishnet Stockings	Medias de rejilla de Vicki
+Vicki's Corset & X-Pasties	Corsé y pezoneras en X de Vicki
+Vicki's X-Pasties (Tape)	Pezoneras en X de Vicki (cinta)
+Vicki's Black Corset	Corsé negro de Vicki
+Vicki's G-String Bikini Top	Top del bikini de hilo dental de Vicki
+Vicki's G-String	Hilo dental de Vicki
+Vicki's Fishnet Top	Top de rejilla de Vicki
+Vicki's Fishnet Stockings (Bottom)	Medias de rejilla de Vicki (parte de abajo)
+Vicki's Hotpants	Minishorts de Vicki
+Mandy - Tank & Jean Shorts	Mandy - Camiseta sin mangas y shorts vaqueros
+Mandy - Track Shorts & Tank	Mandy - Shorts deportivos y camiseta sin mangas
+Mandy - Crop Tee & Leggings	Mandy - Camiseta corta y leggings
+Mandy - Cropped Tank & Shades	Mandy - Top sin mangas y gafas de sol
+Mandy - Zip Hoodie & Shorts	Mandy - Sudadera con cremallera y shorts
+Mandy - Cropped Tank & Denim	Mandy - Top sin mangas y vaqueros
+Mandy - Bikini Top & Shorts	Mandy - Top de bikini y shorts
+Mandy - Crop Tee & Denim Shorts	Mandy - Camiseta corta y shorts vaqueros
+Vicki - Cropped Tank & Shades	Vicki - Top sin mangas y gafas de sol
+Vicki - Tied Shirt & Boots	Vicki - Camisa anudada y botas
+Vicki - Cropped Tank & Boots	Vicki - Top sin mangas y botas
+Vicki - Casual Tank & Sneakers	Vicki - Camiseta sin mangas informal y zapatillas
+Vicki - Jeans & Bandana	Vicki - Vaqueros y bandana
+Vicki - Aviators & Logger Boots	Vicki - Gafas de aviador y botas de leñador
+Vicki - Sports Tank & Chinos	Vicki - Camiseta deportiva sin mangas y pantalones chinos
+Vicki - Loose Tank & Boots	Vicki - Camiseta holgada sin mangas y botas
+Vicki - Casual Tank & Chinos	Vicki - Camiseta sin mangas informal y pantalones chinos
+Vicki - Bandana & Jean Shorts	Vicki - Bandana y shorts vaqueros
+HUD Comes Back After Safe Areas	El HUD vuelve al salir de zonas seguras
+If you hid the HUD with the key above, it comes back by itself when you leave an area where weapons are not allowed.	Si ocultaste el HUD con la tecla de arriba, vuelve solo al salir de una zona donde no se permiten armas.
+Zoom While the HUD Is Hidden	Zoom con el HUD oculto
+On foot with the HUD hidden, the mouse wheel moves the camera closer or farther instead of changing the weapon. When the HUD comes back, so does the normal camera.	A pie y con el HUD oculto, la rueda del ratón acerca o aleja la cámara en vez de cambiar de arma. Cuando vuelve el HUD, también vuelve la cámara normal.
+Key to Open This Menu	Tecla para abrir este menú
+The key that opens and closes this menu. If the HUD is hidden with the same key, this menu gets it.	La tecla que abre y cierra este menú. Si el HUD usa la misma tecla, se queda con ella el menú.
+Home (default)	Home (predeterminada)
+Tell Me About New Versions	Avisar cuando haya una versión nueva
+When you enter the game, looks at the official page of TOJI Mods and tells you if there is a newer version. Nothing is installed by itself.	Al entrar en el juego, consulta la página oficial de TOJI Mods y avisa si hay una versión más nueva. Nada se instala solo.
+Check for Updates	Buscar actualizaciones
+Looks at the official page of TOJI Mods on GitHub. If there is a newer version, the button opens its page.	Consulta la página oficial de TOJI Mods en GitHub. Si hay una versión más nueva, el botón abre su página.
+Check now	Comprobar ahora
+Checking...	Comprobando...
+Up to date	Actualizado
+No answer, try again	Sin respuesta, reintentar
+View version	Ver la versión
+There is a new version:	Hay una versión nueva:
+To download it, open this mod's menu, tab Mod Configs.	Para descargarla, abre el menú del mod, pestaña Mod Configs.
+Still to be confirmed	Aún por confirmar
+Whether TOJIHook and VISE work well together still has to be confirmed in the game.	Aún falta confirmar en el juego si TOJIHook y VISE funcionan bien juntos.

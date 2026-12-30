@@ -599,6 +599,9 @@ struct EscortState {
     near_since_ms: u64,
     /// How often he tried to come closer while he waits.
     close_tries: u8,
+    /// Who came on foot was stopped for the talk, and how often he was told to turn since.
+    halted: bool,
+    turn_tries: u8,
     both_seated_since_ms: u64,
     player_out_of_car_since_ms: u64,
     last_car_pos: Vec3,
@@ -748,6 +751,8 @@ impl EscortState {
             car_still_since_ms: 0,
             near_since_ms: 0,
             close_tries: 0,
+            halted: false,
+            turn_tries: 0,
             both_seated_since_ms: 0,
             player_out_of_car_since_ms: 0,
             last_car_pos: Vec3::ZERO,
@@ -1974,6 +1979,9 @@ unsafe fn validate_walk_up_locked(st: &mut EscortState, now: u64) {
     st.drawn = false;
     // (He may be one of those who dance along.)
     crate::emotes::let_go(ped);
+    if let Some(player) = local_player_ped() {
+        crate::company::meet(ped, player, now);
+    }
     st.walk_up_handle = Some(candidate.handle);
     st.client_ped = ped;
     st.client_veh = 0;
@@ -2215,6 +2223,7 @@ fn does_not_come(boards: bool, waited: u64, dist: f32) -> bool {
 /// leaves (`settle_owed`).
 fn hand_to_ostim(st: &mut EscortState, rate: u32, kiss: bool, now: u64) {
     let (ped, car) = (st.client_ped, st.client_veh);
+    crate::company::part(ped, false, now);
     release_client_inner(st, false, now);
     // (He is not sent away: he stays for it, and drives home after it. Until then his car is his.)
     st.pending_dismiss_client = st.kept_car.take().map(|k| (0, k.veh));
@@ -2246,6 +2255,38 @@ fn turn_client_down(st: &mut EscortState, now: u64) {
     } else {
         st.solicit = SolicitPhase::Idle;
         set_desired_objective(st, None);
+    }
+}
+
+/// He is there and has asked: he looks at the player and stays where he is. (The order to turn ends once
+/// he faces them, and then the game would send him on the walk he was on before.)
+unsafe fn wait_for_answer_locked(st: &mut EscortState, ped: usize, player: usize, (p, c): (Vec3, Vec3), now: u64) {
+    const LOOK_AGAIN_MS: u64 = 400;
+    unsafe {
+        if !st.halted {
+            st.halted = true;
+            clear_ped_tasks_immediately_real_locked(ped, true);
+            tracing::info!("intimacy/ambient: he stops and waits for the answer");
+        }
+        if crate::emotes::in_view(c, entity_yaw(ped), p) {
+            st.turn_tries = 0;
+            let _ = task_stand_still_locked(ped, 4_000);
+            return;
+        }
+        // (Looked at again soon, not only at the next order.)
+        st.last_drive_cmd_ms = now.saturating_sub(1_200 - LOOK_AGAIN_MS);
+        if is_script_task_active_locked(ped, TASK_ID_TURN_TO_FACE_ENTITY) {
+            return;
+        }
+        st.turn_tries = st.turn_tries.saturating_add(1);
+        // Passers-by do not always obey the order to turn. A step towards the player turns them as well.
+        if st.turn_tries % 3 == 0 {
+            let (to, yaw) = compute_client_walk_approach(p, c);
+            let _ = task_follow_nav_mesh_to_coord_locked(ped, to, 1.0, -1, 0.25, yaw);
+            st.last_drive_cmd_ms = now;
+        } else {
+            let _ = task_turn_ped_to_face_entity_locked(ped, player, crate::ambient::COMMAND_MS);
+        }
     }
 }
 
@@ -2286,7 +2327,11 @@ unsafe fn pump_walk_up_locked(st: &mut EscortState, now: u64) {
         if dist <= ARRIVED_M {
             st.close_tries = 0;
         }
-        unsafe { let _ = task_turn_ped_to_face_entity_locked(ped, player, COMMAND_MS); }
+        if undecided {
+            unsafe { wait_for_answer_locked(st, ped, player, (p, c), now) };
+        } else {
+            unsafe { let _ = task_turn_ped_to_face_entity_locked(ped, player, COMMAND_MS); }
+        }
         return;
     };
     if undecided && dist <= TALK_M {
@@ -2524,6 +2569,7 @@ fn release_client_inner(st: &mut EscortState, add_cooldown: bool, now_ms: u64) {
     st.client_configured = false;
     st.client_exited_car_cmd_sent = false;
     (st.near_since_ms, st.close_tries) = (0, 0);
+    (st.halted, st.turn_tries) = (false, 0);
     st.car_reserved = false;
     if st.taxi_ride_flags_applied {
         st.pending_clear_player_ride_flags = true;
@@ -2560,6 +2606,7 @@ fn release_client_inner(st: &mut EscortState, add_cooldown: bool, now_ms: u64) {
     let walk_up = st.walk_up_handle.take();
     crate::ambient::set_by_dance(false);
     if let Some(handle) = walk_up {
+        crate::company::part(ped, true, now_ms);
         if st.solicit == SolicitPhase::Negotiating {
             crate::native_ui::cancel_offer_modal(true);
         }
@@ -2933,6 +2980,7 @@ pub fn tick_frame(
                         st.both_seated_since_ms = 0;
                         st.player_out_of_car_since_ms = 0;
                         st.pending_player_board_car = false;
+                        crate::company::part(st.client_ped, false, now);
                         st.solicit = accepted_client_phase(st.walk_up_handle.is_some());
                         if st.solicit == SolicitPhase::FollowToCar {
                             set_desired_objective(&mut st, Some(FOLLOW_HIM));

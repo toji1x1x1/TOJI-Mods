@@ -18,9 +18,18 @@
 <main>
   <h1 id="title"></h1>
   <div class="sheet">
+    <div class="row warn" id="native" role="note">
+      <div><h2 data-t="nativeOnly"></h2><p data-t="nativeText"></p></div>
+    </div>
+  </div>
+  <div class="sheet">
     <div class="row" data-folder="tequila">
-      <div><h2><span data-t="tequilaFolder"></span> <span class="tag">0.8.2</span></h2><output></output></div>
+      <div><h2><span data-t="tequilaFolder"></span> <span class="tag">1.0 / 0.8.2</span></h2><output></output></div>
       <button></button>
+    </div>
+    <div class="row warn" id="elsewhere" role="alert" hidden>
+      <div><h2></h2><p></p></div>
+      <button data-t="useThat"></button>
     </div>
     <div class="row" data-folder="game">
       <div><h2 data-t="gameFolder"></h2><output></output></div>

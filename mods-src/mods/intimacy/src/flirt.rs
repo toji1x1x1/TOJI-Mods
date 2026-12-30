@@ -835,6 +835,83 @@ fn trouble(player: usize, target: usize) -> Option<&'static str> {
     }
 }
 
+/// During the questions the target says nothing of their own ("back off" and the like).
+/// Script thread under `RVA_NATIVES_LOCK`.
+fn hush(st: &mut FlirtState, silent: bool) {
+    if st.hushed == silent {
+        return;
+    }
+    let same = is_ped_live(st.target_ped) && entity_handle(st.target_ped) == Some(st.target_handle);
+    // SAFETY: on the script thread, as said.
+    unsafe {
+        if same && let Some(who) = entity_to_ref16_locked(st.target_ped) {
+            // (What they are saying now, perhaps an answer to the player, they say to the end.)
+            if silent && natives::speaks(who.0) {
+                return;
+            }
+            natives::hush(who.0, silent);
+        }
+    }
+    st.hushed = silent;
+}
+
+/// Whether the target is still getting up. Script thread under `RVA_NATIVES_LOCK`.
+fn still_rising(st: &mut FlirtState, now_ms: u64) -> bool {
+    let Some(since) = st.rising else { return false };
+    let took = now_ms.saturating_sub(since);
+    // SAFETY: on the script thread, as said.
+    let how = unsafe { crate::seat::rising(st.target_ped, took) };
+    if how == crate::seat::Rise::Wait {
+        return true;
+    }
+    if how == crate::seat::Rise::Stuck {
+        // SAFETY: as above.
+        unsafe { clear_ped_tasks_immediately_real_locked(st.target_ped, true) };
+    }
+    tracing::info!("intimacy/flirt: the target got up after {took} ms ({how:?})");
+    st.rising = None;
+    (st.stance, st.turns) = (Stance::Loose, 0);
+    st.stood_at = entity_world_pos(st.target_ped);
+    false
+}
+
+/// Nobody around the player complains about somebody who only comes close, bare-handed and in peace.
+/// Every frame. Script thread under `RVA_NATIVES_LOCK`.
+pub(crate) unsafe fn soothe(now_ms: u64) {
+    static LOOKED_MS: AtomicU64 = AtomicU64::new(0);
+    static NEAR: AtomicBool = AtomicBool::new(false);
+    if now_ms.saturating_sub(LOOKED_MS.load(Ordering::Relaxed)) >= 300 {
+        LOOKED_MS.store(now_ms, Ordering::Relaxed);
+        NEAR.store(crate::is_enabled() && is_enabled() && somebody_to_soothe(), Ordering::Relaxed);
+    }
+    if NEAR.load(Ordering::Relaxed) {
+        // SAFETY: on the script thread, as said.
+        unsafe { natives::keep_calm() };
+    }
+}
+
+fn somebody_to_soothe() -> bool {
+    let Some(player) = local_player_ped().filter(|&p| is_ped_live(p)) else { return false };
+    let (Some(flirter), Some(here)) = (active_protagonist(), entity_world_pos(player)) else { return false };
+    if !crate::ambient::in_free_roam() || ped_current_vehicle(player).is_some() {
+        return false;
+    }
+    // SAFETY: only called on the script thread.
+    let peaceful = unsafe { entity_to_ref16_locked(player).is_some_and(|me| stays_calm(natives::armed(me.0), natives::in_melee(me.0))) };
+    if !peaceful {
+        return false;
+    }
+    let mut near = Vec::new();
+    for_each_live_ped(player, |ped, pos, _| {
+        if pos.dist(here) <= SOOTHE_M {
+            near.push(ped);
+        }
+    });
+    near.into_iter().any(|ped| may_talk_to(flirter, ped) && !is_ped_dead_or_dying(ped) && !aggressive(ped))
+}
+
+const SOOTHE_M: f32 = 4.0;
+
 /// Keeps the target from walking off, or lets them go again. Script thread under `RVA_NATIVES_LOCK`.
 fn hold_target(st: &mut FlirtState, hold: bool) {
     if st.held == hold {
@@ -853,6 +930,11 @@ fn hold_target(st: &mut FlirtState, hold: bool) {
     st.stopped = 0;
     st.turns = 0;
     st.stance = Stance::Loose;
+    (st.stepping_ms, st.steps) = (0, 0);
+    if !hold {
+        st.rising = None;
+        hush(st, false);
+    }
     if std::mem::take(&mut st.fastened) && same {
         // SAFETY: on the script thread, as said.
         unsafe { freeze_entity_locked(ped, false) };
@@ -946,6 +1028,64 @@ fn step_to_player(here: Vec3, player: Vec3) -> Option<(Vec3, f32)> {
     Some((here.add(dir.scale(step)), (-dir.x).atan2(dir.y)))
 }
 
+/// Closer than this the target makes room.
+const CLOSE_M: f32 = 0.95;
+/// So far from the player they stand then.
+const ROOM_M: f32 = 1.35;
+/// From here on a step to the player leaves room enough.
+const TOWARDS_M: f32 = 1.6;
+const STEP_MS: u64 = 2_500;
+const STEPS: u8 = 2;
+
+/// Places a step away with room between the two, the most natural first (little turning, a short way),
+/// each with the heading that looks at the player.
+fn places_with_room(here: Vec3, yaw: f32, player: Vec3) -> Vec<(Vec3, f32)> {
+    let dist = here.dist_2d(player);
+    if !dist.is_finite() {
+        return Vec::new();
+    }
+    // (One inside the other: straight ahead.)
+    let away = if dist < 0.05 { [-yaw.sin(), yaw.cos()] } else { [(here.x - player.x) / dist, (here.y - player.y) / dist] };
+    let mut all: Vec<(f32, Vec3, f32)> = [0.0_f32, 35.0, -35.0, 70.0, -70.0]
+        .into_iter()
+        .filter_map(|by| {
+            let (sin, cos) = by.to_radians().sin_cos();
+            let dir = [away[0] * cos - away[1] * sin, away[0] * sin + away[1] * cos];
+            let to = Vec3::new(player.x + dir[0] * ROOM_M, player.y + dir[1] * ROOM_M, here.z);
+            let way = here.dist_2d(to);
+            // (A shorter one would be over before it began, a longer one is a walk.)
+            (0.35..=1.45).contains(&way).then(|| (degrees_off(yaw, here, to) / 90.0 + way, to, dir[0].atan2(-dir[1])))
+        })
+        .collect();
+    all.sort_by(|a, b| a.0.total_cmp(&b.0));
+    all.into_iter().map(|(_, to, yaw)| (to, yaw)).collect()
+}
+
+/// The first of those places with floor to stand on.
+fn free_place(here: Vec3, yaw: f32, player: Vec3) -> Option<(Vec3, f32)> {
+    places_with_room(here, yaw, player)
+        .into_iter()
+        .find_map(|(to, yaw)| crate::rva::probe_clear_floor(to.x, to.y, here.z).map(|floor| (floor, yaw)))
+}
+
+/// Whoever is talked to does not stand there as if a fight was about to begin.
+/// Script thread under `RVA_NATIVES_LOCK`.
+fn drop_guard(ped: usize, handle: u32) {
+    static SEEN: AtomicU64 = AtomicU64::new(0);
+    // SAFETY: on the script thread, as said.
+    unsafe {
+        let Some(who) = entity_to_ref16_locked(ped) else { return };
+        let (guard, strafes) = (natives::on_guard(who.0), natives::strafing(who.0));
+        if guard {
+            natives::at_ease(who.0);
+        }
+        let now = u64::from(handle) << 2 | u64::from(strafes) << 1 | u64::from(guard);
+        if SEEN.swap(now, Ordering::Relaxed) != now {
+            tracing::info!("intimacy/flirt: ped={ped:#x} on guard={guard}, steps sideways={strafes}");
+        }
+    }
+}
+
 /// While the dialog is open: the target turns to the player and stays there.
 /// Script thread under `RVA_NATIVES_LOCK`.
 fn attend_player(st: &mut FlirtState, player: usize, now_ms: u64) {
@@ -959,6 +1099,27 @@ fn attend_player(st: &mut FlirtState, player: usize, now_ms: u64) {
     let off = degrees_off(entity_yaw(ped), here, there);
     // SAFETY: on the script thread, as said; `hold_target` lets them go again.
     unsafe {
+        if st.stepping_ms != 0 {
+            let since = now_ms.saturating_sub(st.stepping_ms);
+            if since < 400 || (since < STEP_MS && is_script_task_active_locked(ped, WALK_SCRIPT_TASK)) {
+                return;
+            }
+            tracing::info!("intimacy/flirt: the target made room ({:.2} m apart now)", here.dist_2d(there));
+            st.stepping_ms = 0;
+            (st.stance, st.turns, st.stood_at) = (Stance::Loose, 0, Some(here));
+            return;
+        }
+        if here.dist_2d(there) < CLOSE_M && st.steps < STEPS && !st.fastened {
+            st.steps += 1;
+            if let Some((to, yaw)) = free_place(here, entity_yaw(ped), there) {
+                let begun = task_follow_nav_mesh_to_coord_locked(ped, to, 1.0, -1, 0.25, yaw);
+                tracing::info!("intimacy/flirt: the target is {:.2} m close and makes room ({begun})", here.dist_2d(there));
+                if begun {
+                    st.stepping_ms = now_ms;
+                    return;
+                }
+            }
+        }
         let turning = is_script_task_active_locked(ped, TURN_SCRIPT_TASK) || is_script_task_active_locked(ped, WALK_SCRIPT_TASK);
         if moved > limit && !st.fastened {
             st.stopped += 1;
@@ -991,9 +1152,15 @@ fn attend_player(st: &mut FlirtState, player: usize, now_ms: u64) {
         match next {
             Stance::Turning => {
                 // (Passers-by did not obey the order to turn. A step to the player turns them as well.)
-                let step = step_to_player(here, there).filter(|_| st.turns % 2 == 0).and_then(|(to, yaw)| {
-                    crate::rva::probe_clear_floor(to.x, to.y, here.z).map(|floor| (floor, yaw))
-                });
+                // (But never closer to somebody who is close already.)
+                let step = if st.turns % 2 != 0 {
+                    None
+                } else if here.dist_2d(there) < TOWARDS_M {
+                    free_place(here, entity_yaw(ped), there)
+                } else {
+                    step_to_player(here, there)
+                        .and_then(|(to, yaw)| crate::rva::probe_clear_floor(to.x, to.y, here.z).map(|floor| (floor, yaw)))
+                };
                 st.turns += 1;
                 tracing::info!("intimacy/flirt: turn {} ({off:.0} degrees off), by a step: {}", st.turns, step.is_some());
                 match step {
@@ -1294,6 +1461,14 @@ struct FlirtState {
     fastened: bool,
     stance: Stance,
     turns: u8,
+    /// Since when the target makes room for the player (0: not), and how often they did.
+    stepping_ms: u64,
+    steps: u8,
+    /// Where the target was busy with something before the talk, and since when they get up from it.
+    before: Option<crate::seat::Place>,
+    rising: Option<u64>,
+    /// The target says nothing of their own.
+    hushed: bool,
     last_trouble_ms: u64,
     last_block_reason: Option<&'static str>,
     ambient_initiated: bool,
@@ -1329,6 +1504,11 @@ impl FlirtState {
             fastened: false,
             stance: Stance::Loose,
             turns: 0,
+            stepping_ms: 0,
+            steps: 0,
+            before: None,
+            rising: None,
+            hushed: false,
             last_trouble_ms: 0,
             last_block_reason: None,
             ambient_initiated: false,
@@ -1531,6 +1711,11 @@ unsafe fn pump_anim_req_locked(req_opt: &mut Option<PendingAnim>) {
 fn finish_cleanup_locked(st: &mut FlirtState, clear_protection: bool) {
     let_react(st);
     hold_target(st, false);
+    // (Whoever comes along with the player keeps the protection.)
+    crate::company::part(st.target_ped, clear_protection, crate::now_ms());
+    if let Some(home) = st.before.take().filter(|_| clear_protection) {
+        crate::seat::go_back(st.target_ped, st.target_handle, home, crate::now_ms());
+    }
     st.focus_requested = false;
     (st.talk_ms, st.opens) = (0, false);
     st.prompt_handle = None;
@@ -1574,9 +1759,17 @@ fn begin_talk(st: &mut FlirtState, who: &focus::Target, flirter: ActiveProtagoni
     crate::undress::set_protected_companion_ped(target);
     // SAFETY: on the script thread, as said.
     unsafe {
-        // (The walk itself, not only what is done beside it: they stand still at once.)
-        clear_ped_tasks_immediately_real_locked(target, true);
+        st.before = crate::seat::place_of(target);
+        if st.before.is_some() {
+            // (Whoever sits beside them stays seated.)
+            crate::seat::get_up(target);
+        } else {
+            crate::company::meet(target, player, now_ms);
+            // (The walk itself, not only what is done beside it: they stand still at once.)
+            clear_ped_tasks_immediately_real_locked(target, true);
+        }
         hold_target(st, true);
+        st.rising = st.before.map(|_| now_ms);
         // (The target is told to turn at the next look, once the walk is really over.)
         let _ = task_turn_ped_to_face_entity_locked(player, target, 2500);
         st.last_face_ms = now_ms;
@@ -1679,6 +1872,7 @@ pub unsafe fn pump_script_thread_locked(now_ms: u64, focused: Option<&focus::Tar
         let player = local_player_ped().filter(|&player| !keep_peace(&mut st, player));
         if let Some(why) = player.and_then(|player| trouble(player, st.target_ped)) {
             tracing::info!("intimacy/flirt: ended, {why}");
+            st.before = None;
             finish_cleanup_locked(&mut st, true);
             HAS_SCRIPT_WORK.store(false, Ordering::Release);
             return;
@@ -1751,6 +1945,7 @@ pub unsafe fn pump_script_thread_locked(now_ms: u64, focused: Option<&focus::Tar
 
     // 2. Process chosen approach from native `ModalDialogFeed`
     if let Some(approach) = st.pending_approach.take() {
+        hush(&mut st, false);
         let player = match local_player_ped().filter(|&p| is_ped_live(p)) {
             Some(p) => p,
             None => {
@@ -1773,8 +1968,9 @@ pub unsafe fn pump_script_thread_locked(now_ms: u64, focused: Option<&focus::Tar
                     crate::audio::request_ambient_speech(target, &[CTX_GENERIC_CURSE_HIGH, CTX_GET_LOST, CTX_GENERIC_SHOCKED]);
                 } else {
                     hold_target(&mut st, false);
-                    unsafe {
-                        let _ = task_wander_standard_locked(target, DEFAULT_NAVMESH_FINAL_HEADING, 0);
+                    // (Whoever was busy with something goes back to it.)
+                    if st.before.is_none() {
+                        unsafe { task_wander_standard_locked(target, DEFAULT_NAVMESH_FINAL_HEADING, 0) };
                     }
                 }
             }
@@ -1847,7 +2043,8 @@ pub unsafe fn pump_script_thread_locked(now_ms: u64, focused: Option<&focus::Tar
             let reject_clips = pair.reject_clips();
             let (reaction_dict, reaction_clip) = reject_clips[(roll as usize) % reject_clips.len()];
             st.target_anim = Some(PendingAnim::new(target, reaction_dict, reaction_clip));
-            crate::audio::request_ambient_speech(target, &[CTX_GET_LOST, CTX_GENERIC_CURSE_HIGH, CTX_GENERIC_SHOCKED]);
+            // (A no, but not an insult.)
+            crate::audio::request_ambient_speech(target, &[CTX_GENERIC_SHOCKED]);
             let pool = if is_club { lines.club_reject } else { lines.street_reject };
             let msg = pool[(roll as usize) % pool.len()];
             let title = if is_club { "REJECTED AT THE CLUB" } else { "REJECTED" };
@@ -1929,7 +2126,14 @@ pub unsafe fn pump_script_thread_locked(now_ms: u64, focused: Option<&focus::Tar
         }
         FlirtPhase::Choosing { started_ms } => {
             if let Some(player) = local_player_ped().filter(|&p| is_ped_live(p)) {
-                if !st.ambient_initiated {
+                hush(&mut st, true);
+                let rises = still_rising(&mut st, now_ms);
+                if !rises {
+                    drop_guard(st.target_ped, st.target_handle);
+                }
+                if rises {
+                    // (They are left to it.)
+                } else if !st.ambient_initiated {
                     attend_player(&mut st, player, now_ms);
                 } else {
                     if now_ms.saturating_sub(st.last_face_ms) >= 1_200 {
@@ -1950,8 +2154,13 @@ pub unsafe fn pump_script_thread_locked(now_ms: u64, focused: Option<&focus::Tar
         FlirtPhase::Reacting { accepted, started_ms } => {
             unsafe {
                 pump_anim_req_locked(&mut st.player_anim);
-                pump_anim_req_locked(&mut st.target_anim);
             }
+            // (An answer before they stand: they react once they do.)
+            if still_rising(&mut st, now_ms) {
+                st.set_phase(FlirtPhase::Reacting { accepted, started_ms: now_ms });
+                return;
+            }
+            unsafe { pump_anim_req_locked(&mut st.target_anim) };
             let dur = if accepted {
                 REACTION_ACCEPT_DURATION_MS
             } else if st.chat.is_some_and(|c| c.interest > 0) {
@@ -2008,7 +2217,9 @@ pub unsafe fn pump_script_thread_locked(now_ms: u64, focused: Option<&focus::Tar
                         hold_target(&mut st, false);
                         unsafe {
                             clear_ped_tasks_real_locked(target);
-                            let _ = task_wander_standard_locked(target, DEFAULT_NAVMESH_FINAL_HEADING, 0);
+                            if st.before.is_none() {
+                                let _ = task_wander_standard_locked(target, DEFAULT_NAVMESH_FINAL_HEADING, 0);
+                            }
                         }
                     }
                     finish_cleanup_locked(&mut st, true);
@@ -2209,6 +2420,28 @@ mod tests {
         let (to, yaw) = step_to_player(me, Vec3::new(8.8, 10.0, 0.0)).unwrap();
         assert!((to.x - 9.7).abs() < 0.01 && degrees_off(yaw, me, to) < 0.1);
         assert!(STAND_REFRESH_MS < STAND_TASK_MS as u64);
+    }
+
+    #[test]
+    fn who_is_too_close_makes_room_and_looks_at_the_player() {
+        let player = Vec3::new(4.0, -2.0, 1.0);
+        for dist in [0.0_f32, 0.3, 0.6, 0.94, 1.3, 1.5] {
+            for turned in 0..12 {
+                let (at, yaw) = (turned as f32 * 0.5, turned as f32 * 0.7);
+                let here = Vec3::new(player.x + at.cos() * dist, player.y + at.sin() * dist, 1.0);
+                let all = places_with_room(here, yaw, player);
+                assert!(!all.is_empty(), "{dist}");
+                for (to, looks) in all {
+                    assert!((to.dist_2d(player) - ROOM_M).abs() < 0.01);
+                    assert!(degrees_off(looks, to, player) < 0.5);
+                    assert!(here.dist_2d(to) < TURN_DRIFT_M, "{dist}: only a step");
+                }
+            }
+        }
+        // Back to the player: straight on. Face to the player: aside rather than about.
+        let here = Vec3::new(4.0, -1.4, 1.0);
+        assert!((places_with_room(here, 0.0, player)[0].0.x - 4.0).abs() < 0.01);
+        assert!((places_with_room(here, std::f32::consts::PI, player)[0].0.x - 4.0).abs() > 0.5);
     }
 
     #[test]

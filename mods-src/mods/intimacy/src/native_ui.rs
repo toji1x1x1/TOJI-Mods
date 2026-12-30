@@ -206,6 +206,9 @@ pub(crate) fn map_feed_event_hash(hash: u32) -> Option<KitchenChoice> {
 /// Of a flirt or a street client: they came to the player by themselves.
 /// The question of the client in the street takes all input until it is answered.
 static STREET_HOLDS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// Of a flirt: the first question, which does not wait for ever.
+static MODAL_FIRST: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+const FIRST_WAITS_MS: u64 = 30_000;
 static MODAL_APPROACHED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// In [`MODAL_HANDLE`] while the choice is shown in TOJI's own small window (never a handle of the game).
@@ -245,6 +248,7 @@ pub(crate) fn show_own_dialog(title: u32, body: u32, buttons: [u32; 3]) -> bool 
         hearts: approached && matches!(kind, MODAL_KIND_STREET | MODAL_KIND_FLIRT),
         // (The client comes along until the player has decided; a dance waits for the answer.)
         free: approached && kind == MODAL_KIND_STREET && !STREET_HOLDS.load(Ordering::Acquire),
+        wait_ms: if kind == MODAL_KIND_FLIRT && MODAL_FIRST.load(Ordering::Acquire) { FIRST_WAITS_MS } else { 0 },
     };
     if dialog.text.is_empty() || dialog.buttons.iter().any(|b| b.title.is_empty()) {
         return false;
@@ -512,6 +516,7 @@ pub fn open_flirt_choice_modal(
     MODAL_FROM_MISSION.store(false, Ordering::Release);
     MODAL_KIND.store(MODAL_KIND_FLIRT, Ordering::Release);
     MODAL_APPROACHED.store(approached, Ordering::Release);
+    MODAL_FIRST.store(true, Ordering::Release);
     MODAL_PENDING_OPEN.store(true, Ordering::Release);
     crate::undress::request_open_modal(
         TXT_FLIRT_TITLE,
@@ -536,6 +541,7 @@ pub fn open_flirt_chat_modal(
         return;
     }
     bbc_mods::pause_entries::set_label(TXT_FLIRT_TITLE, Some(title));
+    MODAL_FIRST.store(false, Ordering::Release);
     bbc_mods::pause_entries::set_label(TXT_FLIRT_BODY, Some(target_line));
     bbc_mods::pause_entries::set_label(TXT_FLIRT_SMOOTH, Some(accept));
     bbc_mods::pause_entries::set_label(TXT_FLIRT_BOLD, Some(option));

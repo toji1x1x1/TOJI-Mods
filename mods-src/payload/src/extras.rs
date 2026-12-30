@@ -1,5 +1,6 @@
 //! What has nothing to do with the mods themselves but is good to have: the tab "Extras".
 
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use bbc_mods::switches::{self, Choice, Switch};
@@ -17,6 +18,8 @@ const KEYS: [(&str, i32); 25] = [
 
 static BASE: AtomicUsize = AtomicUsize::new(0);
 static KEY: AtomicUsize = AtomicUsize::new(0);
+static BACK: AtomicBool = AtomicBool::new(true);
+static ZOOM: AtomicBool = AtomicBool::new(false);
 
 pub fn install(base: usize) {
     BASE.store(base, Ordering::Release);
@@ -33,6 +36,22 @@ pub fn install(base: usize) {
     });
     switches::register(Switch {
         group: GROUP,
+        key: "extras.hud_back",
+        label: "HUD Comes Back After Safe Areas",
+        help: "If you hid the HUD with the key above, it comes back by itself when you leave an area where weapons are not allowed.",
+        get: || BACK.load(Ordering::Relaxed),
+        set: |on| BACK.store(on, Ordering::Relaxed),
+    });
+    switches::register(Switch {
+        group: GROUP,
+        key: "extras.hud_zoom",
+        label: "Zoom While the HUD Is Hidden",
+        help: "On foot with the HUD hidden, the mouse wheel moves the camera closer or farther instead of changing the weapon. When the HUD comes back, so does the normal camera.",
+        get: || ZOOM.load(Ordering::Relaxed),
+        set: |on| ZOOM.store(on, Ordering::Relaxed),
+    });
+    switches::register(Switch {
+        group: GROUP,
         key: "extras.zoom_blur",
         label: "Blur When the Camera Is Close",
         help: "The background gets blurred when you bring the camera closer with the mouse wheel. Depth of field has to be on in Tequila (F10). Off: everything stays sharp.",
@@ -44,22 +63,72 @@ pub fn install(base: usize) {
 
 /// On each script frame.
 pub fn on_frame() {
+    static FRAMES: AtomicUsize = AtomicUsize::new(0);
+    if FRAMES.fetch_add(1, Ordering::Relaxed) % 64 == 0 {
+        lucia_emotes::set_walk_keys(intimacy::walk_keys());
+    }
     static DOWN: AtomicBool = AtomicBool::new(false);
-    let vk = KEYS[KEY.load(Ordering::Relaxed).min(KEYS.len() - 1)].1;
-    let down = vk != 0 && toji_ui::game_in_front() && toji_ui::real_key(vk);
+    // (The menu goes before it if both have the same key. Then nothing stays hidden.)
+    let vk = Some(KEYS[KEY.load(Ordering::Relaxed).min(KEYS.len() - 1)].1).filter(|&vk| vk != toji_ui::menu_key() as i32).unwrap_or(0);
+    let down = vk != 0 && toji_ui::game_in_front() && !bbc_mods::shopping::open() && toji_ui::real_key(vk);
     let pressed = down && !DOWN.swap(down, Ordering::Relaxed);
     if !down {
         DOWN.store(false, Ordering::Relaxed);
     }
     let hidden = HIDE.load(Ordering::Relaxed);
-    if WORKS.load(Ordering::Acquire) && wants_change(hidden, pressed, vk != 0) {
+    static INSIDE: AtomicBool = AtomicBool::new(false);
+    let place = intimacy::emotes::place_without_weapons();
+    let left = left_safe_area(INSIDE.swap(place == Some(true), Ordering::Relaxed), place);
+    static MARKED: Mutex<Option<[f32; 2]>> = Mutex::new(None);
+    // SAFETY: on the script thread.
+    let mark = unsafe { bbc_mods::natives::waypoint() };
+    let marked = new_mark(std::mem::replace(&mut *MARKED.lock().unwrap_or_else(|e| e.into_inner()), mark), mark);
+    let back = hidden && (marked || left && BACK.load(Ordering::Relaxed));
+    if WORKS.load(Ordering::Acquire) && wants_change(hidden, pressed || back, vk != 0) {
         HIDE.store(!hidden, Ordering::Relaxed);
         AGAIN.store(AGAIN_FRAMES, Ordering::Relaxed);
         // (A window of our own: it shows either way, as all the others of TOJI Mods.)
         let (title, text) = message(!hidden, KEYS[KEY.load(Ordering::Relaxed).min(KEYS.len() - 1)].0);
         toji_ui::show_toast(&title, &text, 3.0, false);
+        if hidden && ZOOM.load(Ordering::Relaxed) {
+            intimacy::emotes::end_zoom();
+        }
     }
+    intimacy::emotes::free_zoom(ZOOM.load(Ordering::Relaxed) && HIDE.load(Ordering::Relaxed) && wheel_is_free());
+    emote_panel();
     tips_again();
+}
+
+/// The hints of an emote are in a small panel of ours in place of the game's. It goes with the HUD.
+fn emote_panel() {
+    let works = TIPS_WORK.load(Ordering::Acquire) && toji_ui::panels_work();
+    if EMOTE_PANEL.swap(works, Ordering::Relaxed) != works {
+        AGAIN.store(AGAIN_FRAMES, Ordering::Relaxed);
+    }
+    static SHOWN: AtomicBool = AtomicBool::new(false);
+    let hints = if works && !HIDE.load(Ordering::Relaxed) { lucia_emotes::hints() } else { Vec::new() };
+    if hints.is_empty() {
+        if SHOWN.swap(false, Ordering::Relaxed) {
+            toji_ui::hide_tips();
+        }
+        return;
+    }
+    let hold = bbc_mods::lang::tr("hold");
+    let row = |(button, says): (char, String)| {
+        let (what, value) = if button == 'B' { (says, hold.to_string()) } else { parts(&says) };
+        toji_ui::HudKey { key: intimacy::hint_key(button), what, value }
+    };
+    toji_ui::show_tips(hints.into_iter().map(row).collect());
+    SHOWN.store(true, Ordering::Relaxed);
+}
+
+/// "Mood: Sultry Gaze" and "Next Twerk (4/18)" say what the key does and how that stands now.
+fn parts(says: &str) -> (String, String) {
+    let (what, value) = says
+        .split_once(": ")
+        .or_else(|| says.strip_suffix(')').and_then(|s| s.rsplit_once(" (")))
+        .unwrap_or((says, ""));
+    (what.to_owned(), value.to_owned())
 }
 
 fn message(hidden: bool, key: &str) -> (String, String) {
@@ -68,6 +137,27 @@ fn message(hidden: bool, key: &str) -> (String, String) {
         return (tr("HUD SHOWN").into_owned(), tr("Everything is back on the screen.").into_owned());
     }
     (tr("HUD HIDDEN").into_owned(), tr("Press {} to bring it back.").replace("{}", key))
+}
+
+/// With the weapon wheel open, or through a scope, the mouse wheel is the game's.
+fn wheel_is_free() -> bool {
+    use bbc_mods::natives;
+    let base = BASE.load(Ordering::Acquire);
+    // (The places these look at belong to one version of the title.)
+    base != 0
+        && natives::known(natives::PLAYER_PED_ID)
+        && !crate::truekeys::quick_select_open(base)
+        && !crate::truekeys::zoomed(base)
+}
+
+/// (Dying or loading there is not leaving it.)
+fn left_safe_area(was_inside: bool, place: Option<bool>) -> bool {
+    was_inside && place == Some(false)
+}
+
+/// A place was marked on the map, or the mark was moved. (Taking it away or getting there is neither.)
+fn new_mark(before: Option<[f32; 2]>, now: Option<[f32; 2]>) -> bool {
+    now.is_some_and(|n| before.is_none_or(|b| (n[0] - b[0]).hypot(n[1] - b[1]) > 5.0))
 }
 
 /// Without a key nobody could bring it back.
@@ -169,6 +259,8 @@ const AGAIN_FRAMES: usize = 10;
 
 static AGAIN: AtomicUsize = AtomicUsize::new(0);
 static TIPS_WORK: AtomicBool = AtomicBool::new(false);
+/// The hints of an emote are drawn by us.
+static EMOTE_PANEL: AtomicBool = AtomicBool::new(false);
 
 fn place_tips(base: usize) {
     // SAFETY: as in `place`.
@@ -207,10 +299,21 @@ fn tips_again() {
     }
 }
 
+/// The hints of TOJI Mods stay on a hidden HUD: without them nobody knows what can be done. Only
+/// those of an emote go with it, and are not the game's to draw while our panel has them.
+fn stays(hint: u64, hidden: bool, emote_panel: bool) -> bool {
+    if lucia_emotes::is_own_prompt(hint) {
+        return !hidden && !emote_panel;
+    }
+    !hidden || intimacy::is_own_prompt(hint)
+}
+
 extern "win64" fn tip(list: usize, seen: u8, says: usize, tell: u8) {
-    let seen = u8::from(seen != 0 && !HIDE.load(Ordering::Relaxed));
-    // SAFETY: the game's own function, in the place of the call that was here.
+    // SAFETY: the game's own function, in the place of the call that was here. What it says begins
+    // with the number of the hint.
     unsafe {
+        let hint = if says != 0 { (says as *const u64).read() } else { 0 };
+        let seen = u8::from(seen != 0 && stays(hint, HIDE.load(Ordering::Relaxed), EMOTE_PANEL.load(Ordering::Relaxed)));
         let plain: extern "win64" fn(usize, u8, usize, u8) = std::mem::transmute(BASE.load(Ordering::Acquire) + TIP);
         plain(list, seen, says, tell);
     }
@@ -237,6 +340,20 @@ mod tests {
     }
 
     #[test]
+    fn only_walking_out_of_a_safe_area_counts_as_leaving_it() {
+        assert!(left_safe_area(true, Some(false)));
+        assert!(!left_safe_area(false, Some(false)), "never was in one");
+        assert!(!left_safe_area(true, Some(true)) && !left_safe_area(true, None));
+    }
+
+    #[test]
+    fn only_a_new_place_on_the_map_counts_as_marked() {
+        let (a, b) = (Some([100.0, 200.0]), Some([400.0, 200.0]));
+        assert!(new_mark(None, a) && new_mark(a, b));
+        assert!(!new_mark(a, a) && !new_mark(a, None) && !new_mark(None, None));
+    }
+
+    #[test]
     fn the_calls_lead_to_the_functions_they_stand_for() {
         let leads_to = |(at, code): (usize, [u8; 5])| {
             at.wrapping_add(5).wrapping_add_signed(i32::from_le_bytes([code[1], code[2], code[3], code[4]]) as isize)
@@ -244,6 +361,22 @@ mod tests {
         assert!(TIP_CALLS.iter().all(|&c| leads_to(c) == TIP));
         assert_eq!(leads_to(WORLD_TIP_CALL), WORLD_TIP);
         assert_eq!(leads_to((CARRY_CALL, CARRY_CALL_CODE)), CARRY);
+    }
+
+    #[test]
+    fn only_the_hints_of_the_mods_stay_on_a_hidden_hud() {
+        assert!([0xBEBE_5201, 0xBEBE_520A].into_iter().all(|h| stays(h, true, true) && stays(h, false, true)));
+        assert!([0, 1, 0xBEBE_5200, 0xBEBE_520B, 0xBEBE_8204].into_iter().all(|h| !stays(h, true, true) && stays(h, false, true)));
+        assert!([0xBEBE_8201, 0xBEBE_8203].into_iter().all(|h| !stays(h, true, false) && !stays(h, false, true) && stays(h, false, false)));
+    }
+
+    #[test]
+    fn a_hint_of_an_emote_has_a_name_and_a_value() {
+        let two = |a: &str, b: &str| (a.to_owned(), b.to_owned());
+        assert_eq!(parts("Mood: Sultry Gaze"), two("Mood", "Sultry Gaze"));
+        assert_eq!(parts("Next Twerk (4/18)"), two("Next Twerk", "4/18"));
+        assert_eq!(parts("Próximo movimento: Dança (4/18)"), two("Próximo movimento", "Dança (4/18)"));
+        assert_eq!(parts("Stop Emote"), two("Stop Emote", ""));
     }
 
     #[test]

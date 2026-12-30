@@ -140,6 +140,18 @@ impl PadState {
 
     /// Polls XInput controllers `0..4` and merges the title's live `ioPad` (DualSense / DualShock
     /// over HID) unless `suppress_iopad` is active for foreground KB+M play.
+    /// What is held now counts as held before.
+    pub fn settle(&mut self) {
+        self.prev_mask = self.cur_mask;
+    }
+
+    /// Nothing is pressed on this frame, whatever the pad says.
+    pub fn silence(&mut self) {
+        self.cur = XInputGamepad::default();
+        self.cur_mask = 0;
+        self.prev_mask = 0;
+    }
+
     pub fn poll(&mut self, suppress_iopad: bool, foreground: bool) {
         self.prev_mask = self.cur_mask;
         let mut merged: Option<XInputGamepad> = None;

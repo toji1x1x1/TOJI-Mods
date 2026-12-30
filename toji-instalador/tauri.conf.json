@@ -9,9 +9,9 @@
       "label": "main",
       "title": "TOJI Instalador",
       "width": 1000,
-      "height": 750,
+      "height": 840,
       "minWidth": 840,
-      "minHeight": 700,
+      "minHeight": 740,
       "decorations": false,
       "center": true,
       "backgroundColor": "#080c1d"

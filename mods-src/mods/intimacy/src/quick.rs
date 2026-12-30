@@ -56,7 +56,7 @@ pub fn ask(ped: usize, keep_outfit: bool, light: bool) -> bool {
         text: tr(text).into_owned(),
         buttons: vec![button("Yes, start", detail), button("No, go back", "Nothing happens")],
         answer: answered,
-        hearts: false, free: false,
+        hearts: false, free: false, wait_ms: 0,
     });
     if shown {
         *asked = Some(Asked { ped, handle, keep_outfit, light, silent: 0 });

@@ -16,9 +16,11 @@ mod localize;
 mod math;
 mod panim_driver;
 mod prompt;
+pub use prompt::{hints, is_own as is_own_prompt};
 mod rva;
 mod sdk;
 mod tab_pill;
+mod tab_queue;
 mod wheel;
 
 /// Set by TOJI.dll before this mod begins: write `lucia-emotes.log`.
@@ -133,11 +135,20 @@ fn poll_wasd_held() -> bool {
     if !is_game_foreground() {
         return false;
     }
-    unsafe {
-        (GetAsyncKeyState(VK_W as i32) as u16 & 0x8000) != 0
-            || (GetAsyncKeyState(VK_A as i32) as u16 & 0x8000) != 0
-            || (GetAsyncKeyState(VK_S as i32) as u16 & 0x8000) != 0
-            || (GetAsyncKeyState(VK_D as i32) as u16 & 0x8000) != 0
+    let Ok(mut keys) = WALK_KEYS.lock() else { return false };
+    if keys.is_empty() {
+        keys.extend([VK_W, VK_A, VK_S, VK_D].map(i32::from));
+    }
+    // SAFETY: a plain question.
+    keys.iter().any(|&vk| unsafe { GetAsyncKeyState(vk) } as u16 & 0x8000 != 0)
+}
+
+static WALK_KEYS: Mutex<Vec<i32>> = Mutex::new(Vec::new());
+
+/// The keys the player walks with, which end an emote.
+pub fn set_walk_keys(keys: Vec<i32>) {
+    if let Ok(mut known) = WALK_KEYS.lock() {
+        *known = keys;
     }
 }
 
@@ -767,7 +778,7 @@ fn register_mod_settings() {
         GROUP,
         "lucia_emotes.move_to_cancel",
         "Move to Cancel Emote",
-        "Automatically blends out of any active emote or pose when you press WASD or push the left stick.",
+        "Off: only the stop button ends an emote. On: walking ends it too.",
         cb_move_cancel_get,
         cb_move_cancel_set,
     );

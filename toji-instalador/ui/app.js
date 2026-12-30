@@ -20,6 +20,10 @@ const TEXTS = {
     sure: "Isto remove os mods e devolve os arquivos originais do jogo. Seus presets e ajustes ficam.",
     removed: "Mods removidos e arquivos originais de volta. Seus presets e ajustes continuam na pasta mods.",
     wait: "Espere terminar antes de fechar.",
+    nativeOnly: "Compatível apenas com a versão NATIVE RENDERING do Tequila",
+    nativeText: "A versão CLASSIC não foi testada. Não sabemos se os mods funcionam nela.",
+    useThat: "Usar essa pasta", elsewhere: "O Tequila abre o jogo de outra pasta", allElsewhere: "Instalado, mas o Tequila abre o jogo de outra pasta. Veja o aviso em amarelo.",
+    elsewhereText: "{path}. Instale os mods nela ou, no launcher do Tequila, troque em Configurações → Launcher → Pastas → Núcleo do TEQUILA.",
     askDownload: "Vou baixar 76 MB de {source}. São só animações, com conteúdo adulto (18+). Clique em Confirmar para continuar.",
   },
   en: {
@@ -39,6 +43,10 @@ const TEXTS = {
     sure: "This removes the mods and brings back the original game files. Your presets and settings stay.",
     removed: "Mods removed and original files restored. Your presets and settings are still in the mods folder.",
     wait: "Wait until it has finished before closing.",
+    nativeOnly: "Only the NATIVE RENDERING version of Tequila is supported",
+    nativeText: "The CLASSIC version has not been tested. We don't know whether the mods work with it.",
+    useThat: "Use that folder", elsewhere: "Tequila starts the game from another folder", allElsewhere: "Installed, but Tequila starts the game from another folder. See the yellow notice.",
+    elsewhereText: "{path}. Install the mods there or, in Tequila's launcher, change it in Settings → Launcher → Folders → TEQUILA core.",
     askDownload: "This downloads 76 MB from {source}. Only animations, with adult content (18+). Click Confirm to continue.",
   },
   es: {
@@ -58,6 +66,10 @@ const TEXTS = {
     sure: "Esto quita los mods y devuelve los archivos originales del juego. Tus presets y ajustes se quedan.",
     removed: "Mods quitados y archivos originales restaurados. Tus presets y ajustes siguen en la carpeta mods.",
     wait: "Espera a que termine antes de cerrar.",
+    nativeOnly: "Compatible solo con la versión NATIVE RENDERING de Tequila",
+    nativeText: "La versión CLASSIC no se ha probado. No sabemos si los mods funcionan en ella.",
+    useThat: "Usar esa carpeta", elsewhere: "Tequila abre el juego desde otra carpeta", allElsewhere: "Instalado, pero Tequila abre el juego desde otra carpeta. Mira el aviso en amarillo.",
+    elsewhereText: "{path}. Instala los mods en ella o cambia la carpeta en el launcher de Tequila: Ajustes → Lanzador → Carpetas → Núcleo de TEQUILA.",
     askDownload: "Se descargarán 76 MB de {source}. Son solo animaciones, con contenido adulto (18+). Haz clic en Confirmar para continuar.",
   },
 };
@@ -98,6 +110,9 @@ function show(status) {
     $("button", row).textContent = path ? T.change : T.choose;
     $("button", row).classList.toggle("main", !path);
   }
+  $("#elsewhere").hidden = !status.elsewhere;
+  $("#elsewhere h2").textContent = T.elsewhere;
+  $("#elsewhere p").textContent = T.elsewhereText.replace("{path}", () => status.elsewhere ?? "");
   for (const row of $$("[data-id]")) {
     const mods = row.dataset.id === "mods";
     const info = mods ? { state: status.mods } : row.dataset.id === "animations" ? null : status.items.find((i) => i.id === row.dataset.id);
@@ -151,6 +166,7 @@ async function call(command, args, done) {
   setBusy(true);
   try {
     const status = show(await core.invoke(command, args));
+    if (done === T.allInstalled && status.elsewhere) return say(T.allElsewhere, true);
     say(done ?? (status.version ? "" : T.noPackage), !done && !status.version);
   } catch (e) {
     try { show(await core.invoke("status")); } catch { setBusy(false); }
@@ -161,6 +177,7 @@ async function call(command, args, done) {
 for (const row of $$("[data-folder]")) {
   $("button", row).onclick = () => { say(""); call("pick_folder", { which: row.dataset.folder }); };
 }
+$("#elsewhere button").onclick = () => { calm(); call("use_launched"); };
 for (const row of $$("[data-id]:not([data-id=mods])")) {
   $("button", row).onclick = (e) => {
     const { action } = e.currentTarget.dataset;
@@ -224,4 +241,12 @@ for (const b of $$("#langs button")) {
 event.listen("step", (e) => busy && say(e.payload));
 $("#min").onclick = () => win.getCurrentWindow().minimize();
 $("#close").onclick = () => (busy ? say(T.wait, true) : win.getCurrentWindow().close());
+// Something may have been changed in Tequila's launcher meanwhile.
+window.addEventListener("focus", async () => {
+  if (busy || sure) return;
+  try {
+    const status = await core.invoke("status");
+    if (!busy && !sure) show(status);
+  } catch { /* What is shown stays. */ }
+});
 call("status");

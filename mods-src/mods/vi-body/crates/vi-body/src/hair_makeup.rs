@@ -2469,6 +2469,17 @@ pub(crate) fn arrival_hair_steps(slot: CharacterSlot, current: &[WornPiece]) -> 
     if hair_missing(current) { saved_hair_steps(slot, current) } else { Vec::new() }
 }
 
+/// The same in ordinary play, where no hair can also be the player's choice.
+pub(crate) fn play_hair_steps(slot: CharacterSlot, current: &[WornPiece]) -> Vec<Step> {
+    if !matches!(slot, CharacterSlot::Lucia | CharacterSlot::Jason) || !hair_missing(current) { return Vec::new(); }
+    let own = OWN_HAIR.lock().unwrap_or_else(|e| e.into_inner())[(slot == CharacterSlot::Jason) as usize];
+    match own.look {
+        _ if own.bald => Vec::new(),
+        Some((hair, color)) => lost_hair_steps(hair, color, current),
+        None => saved_hair_steps(slot, current),
+    }
+}
+
 fn hair_missing(current: &[WornPiece]) -> bool {
     !hair_concealing_headwear(current) && !current.iter().any(|w| w.slot == SLOT_HAIR && w.item != 0)
 }

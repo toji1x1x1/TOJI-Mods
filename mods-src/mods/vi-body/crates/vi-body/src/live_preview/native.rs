@@ -312,7 +312,7 @@ fn active_origin(origin: Origin, menu: bool, closing: bool, arriving: bool) -> O
         (Origin::Load, false, _) => Some(Origin::Load),
         (Origin::Shop | Origin::Service | Origin::Handoff, true, _) => Some(origin),
         (Origin::Service | Origin::Handoff, false, true) => Some(Origin::Handoff),
-        (Origin::Service | Origin::Handoff, false, false) if arriving => Some(Origin::Arrival),
+        (Origin::Service | Origin::Handoff, false, false) => Some(if arriving { Origin::Arrival } else { Origin::Play }),
         _ => None,
     }
 }
@@ -359,7 +359,7 @@ fn prepare(base: usize, req: usize, request: &Request) -> Option<bool> {
         return None;
     };
     // No menu says who is being dressed here: only a request that names the player's character.
-    if origin == Origin::Arrival && tag == 0 {
+    if matches!(origin, Origin::Arrival | Origin::Play) && tag == 0 {
         return None;
     }
     if stored_outfit(base, id) {
@@ -402,7 +402,7 @@ extern "win64" fn inspect(req: usize, sp: usize) -> u32 {
         || (!loading
             && !wardrobe_studio::in_wardrobe()
             && !crate::WARDROBE_EXIT_LOCKED.load(Ordering::Acquire)
-            && !arriving_now())
+            && LAST_LOAD_BUILT.load(Ordering::Acquire) == 0)
         || !matches!(parent, 0x0277_243b | 0x03eb_4421 | 0x03eb_535a)
     {
         return original(req);
@@ -602,7 +602,7 @@ mod tests {
         for source in [Origin::Service, Origin::Handoff] {
             assert_eq!(active_origin(source, true, true, false), Some(source));
             assert_eq!(active_origin(source, false, true, false), Some(Origin::Handoff));
-            assert_eq!(active_origin(source, false, false, false), None);
+            assert_eq!(active_origin(source, false, false, false), Some(Origin::Play));
             // While the city comes up the same requests are completed, menus keep their own way.
             assert_eq!(active_origin(source, false, false, true), Some(Origin::Arrival));
             assert_eq!(active_origin(source, false, true, true), Some(Origin::Handoff));

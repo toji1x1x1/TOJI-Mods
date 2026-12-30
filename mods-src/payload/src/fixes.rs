@@ -54,19 +54,6 @@ pub fn install(base: usize) {
     });
     switches::register(Switch {
         group: GROUP,
-        key: "fixes.makeup",
-        label: "Lucia's Makeup Stays",
-        help: "Her makeup no longer wears off with water, sweat or time, nor comes off in the shower or in bed. Persistent Makeup by Vausito.",
-        get: || MAKEUP.load(Ordering::Relaxed),
-        set: |on| {
-            MAKEUP.store(on, Ordering::Relaxed);
-            makeup(on);
-        },
-    });
-    // (A setting that was never saved is not set by `register`.)
-    makeup(MAKEUP.load(Ordering::Relaxed));
-    switches::register(Switch {
-        group: GROUP,
         key: "fixes.dlss_hair",
         label: "Steadier Hair with DLSS (Experimental)",
         help: "For hair that flickers or breaks up with DLSS. Needs a restart of the game, and may leave trails behind sparks and smoke. FSR has no such setting: there, a higher quality mode helps most.",
@@ -91,6 +78,24 @@ extern "C" fn makeup_says(text: *const c_char) {
         // SAFETY: a text of its own, for the time of this call.
         tracing::info!("makeup: {}", unsafe { CStr::from_ptr(text) }.to_string_lossy());
     }
+}
+
+/// The switch, in the tab "Extras". (Its key is from when it was among the fixes: the saved choice stays.)
+pub fn register_makeup(base: usize) {
+    BASE.store(base, Ordering::Release);
+    switches::register(Switch {
+        group: crate::extras::GROUP,
+        key: "fixes.makeup",
+        label: "Lucia's Makeup Stays",
+        help: "Her makeup no longer wears off with water, sweat or time, nor comes off in the shower or in bed. Persistent Makeup by Vausito.",
+        get: || MAKEUP.load(Ordering::Relaxed),
+        set: |on| {
+            MAKEUP.store(on, Ordering::Relaxed);
+            makeup(on);
+        },
+    });
+    // (A setting that was never saved is not set by `register`.)
+    makeup(MAKEUP.load(Ordering::Relaxed));
 }
 
 /// OStimGTA has a scene, or puts the clothes back on after it.

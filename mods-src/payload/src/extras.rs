@@ -39,6 +39,7 @@ pub fn install(base: usize) {
         get: || intimacy::ZOOM_BLUR.load(Ordering::Relaxed),
         set: |on| intimacy::ZOOM_BLUR.store(on, Ordering::Relaxed),
     });
+    crate::fixes::register_makeup(base);
 }
 
 /// On each script frame.

@@ -28,6 +28,8 @@ enum Origin {
     Handoff,
     /// The game's scripts dress the player several times while the city comes up.
     Arrival,
+    /// The same scripts later on: the player puts on glasses, a vest, a hat...
+    Play,
 }
 
 #[derive(Clone, Copy)]
@@ -380,7 +382,7 @@ fn headless_restore_context(origin: Origin, in_wardrobe: bool, garment: bool, cu
 /// While the player arrives in the world the game's own scripts dress the character again, each
 /// time without head, eyes and body: the character would be invisible until our own repair.
 fn headless_arrival_context(origin: Origin, destination: bool, garment: bool, current: &[WornPiece]) -> bool {
-    matches!(origin, Origin::Arrival | Origin::Load)
+    matches!(origin, Origin::Arrival | Origin::Play | Origin::Load)
         && destination && garment
         && current.len() >= 16
         && current.iter().any(|w| w.slot == body_details::SLOT_SKINTONE && w.item != 0)
@@ -547,6 +549,11 @@ fn merge(
         trace_merge_skip(id, origin, "headless-destination-unverified", &current);
         return None;
     }
+    // Without clothes it is the shower or a scene: those are left alone.
+    if origin == Origin::Play && !clothes::has_any_garment_piece(&current) {
+        trace_merge_skip(id, origin, "play-without-clothes", &current);
+        return None;
+    }
     let now = crate::now_ms();
     let handoff = origin == Origin::Handoff;
     let hair = if handoff {
@@ -585,6 +592,10 @@ fn merge(
         steps.extend(hair);
     } else if origin == Origin::Arrival {
         steps.extend(hair_makeup::arrival_hair_steps(slot, &current));
+    } else if origin == Origin::Play {
+        if !hair_makeup::has_pending_groom_apply(now) {
+            steps.extend(hair_makeup::play_hair_steps(slot, &current));
+        }
     } else if headless_restore {
         steps.extend(lost_hair_steps(&current));
     } else if !restoring && !hair_makeup::has_pending_groom_apply(now) {

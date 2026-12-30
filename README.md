@@ -26,6 +26,8 @@ The project carries on the BBC mods with different ideas, integrations and new f
 
 ## Installation
 
+<p align="center"><img src=".github/images/installation.gif" width="760" alt="Six steps: run the installer, choose the Tequila folder, choose the game folder, click Download and install all, click Confirm, start the game and press Home"></p>
+
 1. Close the game and Tequila.
 2. Download **`TOJI-Installer`** from the [latest release](https://github.com/toji1x1x1/TOJI-Mods/releases/latest) and run it.
 3. Choose your Tequila folder and your game folder.

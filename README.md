@@ -77,13 +77,9 @@ It is not digitally signed, so Windows may show a warning the first time. Only d
 **New or changed in Velvet**
 
 - **Three languages.** The menu, prompts, notices, flirting and club texts are available in **English, Brazilian Portuguese and Spanish**. Some phone conversations are still in English.
-- **Settings in the TOJI menu.** Every option is in the Velvet tab (**Home**), with search, and applies live unless it says otherwise.
 - **Flirting (F8 or the native Flirt prompt).** Talks to the NPC closest to the center of the screen. Smooth or bold lines, adjustable rejection odds, and an option to talk to any gender. The NPC ignores threats and stays in place while the conversation lasts, then gets its normal behavior back.
 - **Dancing with NPCs.** Up to six nearby NPCs join in, move closer without interrupting the clip, follow you with their head and neck, and walk back to what they were doing afterwards.
-- **Street clients.** While Lucia dances outdoors there is one draw every 90 seconds, with an adjustable chance (10–75%, 25% by default). The client always comes on foot; people in vehicles are never picked. Payment happens at the goodbye. `T` or `LB + D-Pad Down` starts the street dance.
-- **Questions that wait.** Offers appear in TOJI's own window. If you are outside the game (Alt+Tab), the question waits for you to come back.
 - **Club.** Adjustable client refusal chance, mouse-wheel zoom while dancing, a smoothed, per-frame pole camera, and the outfit worn before the shift is given back at the end.
-- **Keyboard layouts.** Keys follow the printed character, so ABNT2 and other layouts work.
 - **With OStimGTA.** OStimGTA takes over almost all animations, and Velvet rests while its menu or a scene is open. See [OStimGTA support](#ostimgta-support).
 
 The animation packs for the paired scenes are optional: get them with the **Download** button in the [installer](#installation).

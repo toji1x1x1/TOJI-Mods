@@ -257,4 +257,15 @@ AI tools were used during development.
 
 TOJI Mods as a whole is licensed under **[GPL-3.0](LICENSE)** only, because of the parts taken from TrueKeys. Anyone who distributes a modified version must keep the license and credits and make the source code available.
 
-The MIT license text of Persistent Makeup is in `mods-src\payload\native\persistent_makeup.LICENSE`. The project's license grants no rights over the game or its owners' material. If the rights holders ask for removal, this repository will be taken down.
+The MIT license text of Persistent Makeup is in `mods-src\payload\native\persistent_makeup.LICENSE`.
+
+## Legal notice
+
+> [!CAUTION]
+> **This repository may be taken down at any time.**
+>
+> TOJI Mods does not include or distribute the game's files. **Even so, a mod like this may be considered illegal or against the game's terms**, and the rights holders may have it removed.
+>
+> - The project's license grants **no rights** over the game or its owners' material.
+> - If the rights holders ask for removal, **this repository will be taken down**.
+> - You use TOJI Mods **at your own risk**.

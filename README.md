@@ -17,9 +17,9 @@ The project carries on the BBC mods with different ideas, integrations and new f
 
 | | |
 |---|---|
-| **Version** | 1.7.1 |
+| **Version** | 1.8.0 |
 | **Compatible with** | Tequila 1.0 and 0.8.2, **Native Rendering only** |
-| **Menu key** | **Home** |
+| **Menu key** | **F2** (can be changed) |
 | **Menu languages** | English, Portuguese and Spanish (some texts are still only in English) |
 | **License** | GPL-3.0 |
 
@@ -47,7 +47,7 @@ The project carries on the BBC mods with different ideas, integrations and new f
 ![TOJI menu open beside the character](.github/images/game-extras.jpg)
 ## Installation
 
-<p align="center"><img src=".github/images/installation.gif" width="760" alt="Six steps: run the installer, choose the Tequila folder, choose the game folder, click Download and install all, click Confirm, start the game and press Home"></p>
+<p align="center"><img src=".github/images/installation.gif" width="760" alt="Six steps: run the installer, choose the Tequila folder, choose the game folder, click Download and install all, click Confirm, start the game and press F2"></p>
 
 1. Close the game and Tequila.
 2. Download **`TOJI-Installer`** from the [latest release](https://github.com/toji1x1x1/TOJI-Mods/releases/latest) and run it.
@@ -55,7 +55,7 @@ The project carries on the BBC mods with different ideas, integrations and new f
 4. Pick one:
    - **Download and install all:** everything, including Velvet's optional animation packs (needs internet, about 76 MB).
    - **Install all:** everything except the animation packs. You can add them later with the **Download** button next to **Velvet animation packs**.
-5. Start the game in Native Rendering and press **Home**.
+5. Start the game in Native Rendering. The menu opens by itself once your save has loaded. After that, press **F2** to open it.
 
 > [!TIP]
 > **Recommended:** keep both of these extras installed. Both install buttons include them, and each one also has its own button in the installer.
@@ -83,11 +83,11 @@ If they match, choose **More info** and then **Run anyway**. The source code of 
 
 | Module | What it does |
 |---|---|
-| **TOJI Menu** (`mods-src/ui`, `mods-src/payload/src/menu.rs`) | Opened with **Home**, in its own window above the game. One tab per mod, live search, adjustable color, mouse and keyboard navigation. Changes apply live unless an option says it needs a restart, and are saved to `mods\toji.ini`. |
+| **TOJI Menu** (`mods-src/ui`, `mods-src/payload/src/menu.rs`) | Opened with **F2** (can be changed), in its own window above the game. One tab per mod, live search, adjustable color, mouse and keyboard navigation. Changes apply live unless an option says it needs a restart, and are saved to `mods\toji.ini`. |
 | **Velvet** (`mods-src/mods/intimacy`) | The continuation of **Intimacy (VISF)**: NPC flirting, street and club interactions, phone contacts and the paired-animation framework for `.panim` packs, now in English, Brazilian Portuguese and Spanish. See [Velvet in detail](#velvet-in-detail). |
 | **Body Studio** (`mods-src/mods/vi-body`) | Based on **VI CBBE**. Body, face, hair and makeup editing for Lucia, Mandy, Vicki and Jason, with live preview, inside the safehouse wardrobe. Presets are JSON files in `mods\body_studio`, with an auto-load preset per character. **Character Swap** mixes compatible faces, hair and bodies. A saved look is reapplied when the game rebuilds the character after loading, sleeping, showering or changing clothes. |
 | **OBody** (`mods-src/mods/vi-body`) | Live preset list for the NPC you are looking at: **O** on the keyboard, **LB + D-Pad Down** on the controller. Can also spread presets at random across female street and club NPCs (optional). |
-| **Lucia Emotes** (`mods-src/mods/lucia-emotes`) | Adds an **EMOTES** tab to the loadout wheel (`WEAPONS \| ITEMS \| EMOTES \| CLOTHES`, cycled with `RB` / `Q`) for Lucia and female character swaps; hidden on Jason. **71 native animation clips**, 8 custom radial icons and 5 `FaceEngine` moods. `Y`/`E` next variant, `X`/`R` facial mood, `B`/`V` stop. Moving can cancel the emote. Custom `.panim` poses are read from `mods\lucia_emotes\poses\`. |
+| **Lucia Emotes** (`mods-src/mods/lucia-emotes`) | Adds an **EMOTES** tab to the loadout wheel (`WEAPONS \| ITEMS \| EMOTES \| CLOTHES`, cycled with `RB` / `Q`) for Lucia and female character swaps; hidden on Jason. **71 native animation clips**, 8 custom radial icons and 5 `FaceEngine` moods. `Y`/`E` next variant, `X`/`R` facial mood, `B`/`V` stop. Walking does not cancel the emote by default. Custom `.panim` poses are read from `mods\lucia_emotes\poses\`. |
 | **Undress and Character Swap** (`mods-src/mods/undress-wardrobe`) | Adds a **CLOTHES** tab to the loadout wheel to take off or put back tops, bras, bottoms, underwear, shoes and accessories one by one. Lets Lucia play as Lucia, Mandy or Vicki. Adds a **Mandy and Vicki** tab to the safehouse wardrobe with 33 outfits and individual pieces that mix with the native tabs. |
 | **Car Trunk Wardrobe** (`mods-src/mods/car-wardrobe`) | Stand behind your personal vehicle, or the last one you drove, for a native 3D **Wardrobe** prompt. It opens the game's real safehouse wardrobe controller at the car, with the native camera, savegame persistence, Body Studio and the Mandy and Vicki tab. |
 | **Classic Mode** (`mods-src/mods/classic-mode`) | Six independent options: **Free combat** (no restricted weapon areas or protected targets), **Steal any car**, **Kill essential characters**, **Kill mission allies**, **Free karma**, and **Reset karma & relationship to positive max**. |
@@ -126,6 +126,8 @@ If they match, choose **More info** and then **Run anyway**. The source code of 
 | Option | How it works |
 |---|---|
 | **Key to Hide the HUD** | Choose a key, then press it in the game to hide the map, the money, the button hints and everything else the game draws. Press it again to bring it all back. The buttons keep working and TOJI Mods' messages still show. Off by default. |
+| **HUD Comes Back After Safe Areas** | If you hid the HUD, it comes back when you leave an area where weapons are not allowed. On by default. |
+| **Zoom While the HUD Is Hidden** | Lets the mouse wheel zoom work anywhere on foot while the HUD is hidden. Off by default. |
 | **Mouse wheel zoom** | On foot, wherever the game does not let you use weapons, the mouse wheel brings the camera close to your character. It also works anywhere during an emote, a dance or with a client. Where weapons are allowed, or with **Free combat** on, the camera goes back to the game's normal view by itself. Always on. |
 | **Blur When the Camera Is Close** | The background gets blurred as you bring the camera closer with the mouse wheel. On by default. |
 | **Lucia's makeup stays** | Adapted from Persistent Makeup: refuses the wear caused by water, sweat, time, showers and sleep. Paused during OStimGTA scenes. On by default. |
@@ -185,7 +187,7 @@ Install TOJI Mods first. OStimGTA is not in the TOJI installer. The adjustments 
            ├── OStimGTA.ini
            └── OStimGTA\
    ```
-7. Start the game and press **Home**. If it worked, the **OStimGTA** tab is no longer grey and shows "Detected".
+7. Start the game and press **F2**. If it worked, the **OStimGTA** tab is no longer grey and shows "Detected".
 
 **If you already use a separate installation of VISE or ViceHook**, put OStimGTA in that loader's folder instead, following the official repository's instructions. Do not install it in both places.
 

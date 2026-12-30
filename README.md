@@ -42,9 +42,9 @@ The project carries on the BBC mods with different ideas, integrations and new f
 
 ![Body Studio tab in the wardrobe, with presets, character swap, face, hair, makeup, tattoos and body shape](.github/images/game-body-studio.jpg)
 
-**TOJI Menu:** the Extras tab
+**TOJI Menu:** constantly updated with new features in each release
 
-![TOJI menu open on the Extras tab, beside the character](.github/images/game-extras.jpg)
+![TOJI menu open beside the character](.github/images/game-extras.jpg)
 ## Installation
 
 <p align="center"><img src=".github/images/installation.gif" width="760" alt="Six steps: run the installer, choose the Tequila folder, choose the game folder, click Download and install all, click Confirm, start the game and press Home"></p>

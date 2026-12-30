@@ -25,6 +25,17 @@ pub fn set_club_stage_unlock(active: bool) {
     CLUB_STAGE_UNLOCK.store(active, Ordering::Release);
 }
 
+/// "Free combat" of Classic Mode: weapons are allowed everywhere.
+static FREE_COMBAT: AtomicBool = AtomicBool::new(false);
+
+pub fn set_free_combat(on: bool) {
+    FREE_COMBAT.store(on, Ordering::Release);
+}
+
+pub fn free_combat() -> bool {
+    FREE_COMBAT.load(Ordering::Acquire)
+}
+
 #[inline]
 pub fn club_stage_unlock_active() -> bool {
     CLUB_STAGE_UNLOCK.load(Ordering::Acquire)

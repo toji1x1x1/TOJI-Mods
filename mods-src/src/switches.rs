@@ -506,7 +506,13 @@ fn launcher_root() -> Option<PathBuf> {
 }
 
 fn ini_override() -> Option<PathBuf> {
-    std::env::var_os("BBC_MODS_INI").filter(|v| !v.is_empty()).map(PathBuf::from)
+    std::env::var_os("BBC_MODS_INI").and_then(own_ini)
+}
+
+/// Tequila 1.0 sets the variable to an old `mods.ini` if one is left: ours is `toji.ini`, which has its values already.
+pub fn own_ini(path: std::ffi::OsString) -> Option<PathBuf> {
+    let path = PathBuf::from(path);
+    path.file_name().is_some_and(|n| !n.eq_ignore_ascii_case("mods.ini")).then_some(path)
 }
 
 fn ini_path() -> Option<PathBuf> {
@@ -810,6 +816,13 @@ fn wake_saver() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_old_ini_named_by_tequila_is_not_ours() {
+        assert_eq!(own_ini(r"D:\Tequila\Mods.ini".into()), None);
+        assert_eq!(own_ini("".into()), None);
+        assert_eq!(own_ini(r"D:\x\toji.ini".into()), Some(PathBuf::from(r"D:\x\toji.ini")));
+    }
     use std::path::Path;
 
     #[test]

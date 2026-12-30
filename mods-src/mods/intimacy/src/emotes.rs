@@ -116,33 +116,117 @@ impl Zoom {
     }
 }
 
-/// Looks only now and then whether the player is in a club: the answer stays for this long.
-const CLUB_EVERY_MS: u64 = 500;
+/// The game's own answer to why the player cannot use a weapon now (0: they can).
+const WEAPON_BLOCK_RVA: usize = 0x0063_2380;
+/// (Behind the entry, which Classic Mode replaces.)
+const WEAPON_BLOCK_INSIDE: (usize, [u8; 6]) = (0x23, [0xf6, 0x41, 0x61, 0x04, 0x75, 0x72]);
+/// What the area the player stands in forbids: 96 bits, `[CPlayerInfo + 0x1080] + 0x18`. Here: weapons
+/// (0x05), violence (0x09), the weapon wheel (0x16) and drawing (0x17).
+const AREA_LOCKS_WEAPONS: u32 = 1 << 0x05 | 1 << 0x09 | 1 << 0x16 | 1 << 0x17;
+const ASK_EVERY_MS: u64 = 250;
+/// A script that forbids weapons for a moment only is not a place: it has to last this long.
+const SCRIPT_MS: u64 = 1_000;
+/// So long, and so far around, a place stays one while the game names another reason.
+const KEEP_MS: u64 = 3_000;
+const KEEP_M: f32 = 4.0;
 
-/// On foot in a club or bar, with the phone put away.
-fn in_club() -> bool {
-    static LOOKED_MS: AtomicU64 = AtomicU64::new(0);
-    static INSIDE: AtomicBool = AtomicBool::new(false);
-    let now = crate::now_ms();
-    if now.saturating_sub(LOOKED_MS.load(Ordering::Relaxed)) >= CLUB_EVERY_MS {
-        LOOKED_MS.store(now, Ordering::Relaxed);
-        let inside = local_player_ped().and_then(entity_world_pos).is_some_and(|pos| detect_club_context(pos).is_some());
-        INSIDE.store(inside, Ordering::Relaxed);
+/// Whether the player is in a place without weapons.
+#[derive(Clone, Copy, Debug)]
+struct Unarmed {
+    inside: bool,
+    /// Since when a script forbids them (0: none does).
+    script_ms: u64,
+    /// When and where the place was last sure.
+    seen: (u64, Vec3),
+    free: u8,
+}
+
+impl Unarmed {
+    const NONE: Self = Self { inside: false, script_ms: 0, seen: (0, Vec3::ZERO), free: 0 };
+
+    fn hear(&mut self, reason: u32, locked: bool, here: Vec3, now: u64) -> bool {
+        let script = matches!(reason, 0x04 | 0x27 | 0x28);
+        if !script {
+            self.script_ms = 0;
+        } else if self.script_ms == 0 {
+            self.script_ms = now.max(1);
+        }
+        self.free = if reason == 0 && !locked { self.free.saturating_add(1) } else { 0 };
+        // The area, the venue, the zone, the safe zone. (0x09 is no place: an app like the weapon wheel is open.)
+        let place = locked || matches!(reason, 0x14 | 0x15 | 0x26);
+        if place || (script && (self.inside || now.saturating_sub(self.script_ms) >= SCRIPT_MS)) {
+            self.inside = true;
+            self.seen = (now, here);
+        } else if reason == 0 {
+            // (Twice, so that a single picture in between changes nothing.)
+            self.inside &= self.free < 2;
+        } else {
+            // Seated, falling, drawing: says nothing about the place.
+            self.inside &= now.saturating_sub(self.seen.0) < KEEP_MS || here.dist(self.seen.1) < KEEP_M;
+        }
+        self.inside
     }
-    INSIDE.load(Ordering::Relaxed) && !crate::rva::is_cellphone_active()
+}
+
+fn weapon_block(ped: usize) -> Option<u32> {
+    static KNOWN: OnceLock<bool> = OnceLock::new();
+    let at = crate::rva::base() + WEAPON_BLOCK_RVA;
+    let known = *KNOWN.get_or_init(|| {
+        let known = crate::rva::check_bytes(at + WEAPON_BLOCK_INSIDE.0, &WEAPON_BLOCK_INSIDE.1);
+        if !known {
+            tracing::warn!("intimacy[zoom]: the weapon check of the game is another one, no zoom in places without weapons");
+        }
+        known
+    });
+    known.then(|| unsafe { std::mem::transmute::<usize, extern "C" fn(usize) -> u32>(at)(ped) })
+}
+
+fn area_locks(player: usize) -> Option<[u32; 3]> {
+    use crate::rva::{RVA_GET_COMP_33, base, is_valid_ptr, rd};
+    let handle = entity_handle(player)?;
+    unsafe {
+        let info = std::mem::transmute::<usize, extern "C" fn(u32) -> usize>(base() + RVA_GET_COMP_33)(handle);
+        let locks = is_valid_ptr(info).then(|| rd::<usize>(info + 0x1080)).flatten().filter(|&p| is_valid_ptr(p))?;
+        rd::<[u32; 3]>(locks + 0x18)
+    }
+}
+
+/// In a place without weapons, with the phone put away. Asks the game only now and then.
+fn in_unarmed_place(player: usize) -> bool {
+    static ASKED_MS: AtomicU64 = AtomicU64::new(0);
+    static PLACE: Mutex<Unarmed> = Mutex::new(Unarmed::NONE);
+    let now = crate::now_ms();
+    let Ok(mut place) = PLACE.lock() else { return false };
+    if now.saturating_sub(ASKED_MS.load(Ordering::Relaxed)) >= ASK_EVERY_MS {
+        ASKED_MS.store(now, Ordering::Relaxed);
+        let known = (!bbc_mods::free_combat() && is_ped_live(player) && !is_ped_dead_or_dying(player))
+            .then(|| Some((weapon_block(player)?, entity_world_pos(player)?)))
+            .flatten();
+        match known {
+            Some((reason, here)) => {
+                let locks = area_locks(player).unwrap_or([0; 3]);
+                // (No club allows weapons, whatever way it forbids them.)
+                let club = detect_club_context(here).is_some();
+                place.hear(reason, club || locks[0] & AREA_LOCKS_WEAPONS != 0, here, now);
+            }
+            None => *place = Unarmed::NONE,
+        }
+    }
+    place.inside && !crate::rva::is_cellphone_active()
 }
 
 /// Whether the wheel is the camera's: during an emote, a dance by the street, as long as a client
-/// is there, and everywhere in a club. (At the pole and in a scene of OStimGTA there are other cameras.)
+/// is there, and on foot wherever the game allows no weapons. (At the pole and in a scene of
+/// OStimGTA there are other cameras.)
 pub(crate) fn may_zoom() -> bool {
     use crate::escort::{is_dancing_fast, is_pole_cam_active, with_client_fast};
     playing().is_some()
         || (!is_pole_cam_active()
             && !bbc_mods::ostim::busy()
-            && (is_dancing_fast() || with_client_fast() || in_club())
-            && local_player_ped().is_some_and(|p| ped_current_vehicle(p).is_none()))
+            && local_player_ped().is_some_and(|p| {
+                ped_current_vehicle(p).is_none() && (is_dancing_fast() || with_client_fast() || in_unarmed_place(p))
+            }))
 }
-
 /// Every frame, with `on` from `may_zoom`: `notches` of the wheel (up is more).
 pub(crate) fn turn_wheel(on: bool, notches: f32) {
     if !on && !ZOOMED.load(Ordering::Acquire) {
@@ -842,6 +926,33 @@ mod tests {
         assert!(z.step(body, body.add(Vec3::new(0.0, 0.3, 0.0)), fwd, 0.033).is_none());
     }
 
+    #[test]
+    fn the_wheel_is_the_cameras_only_where_weapons_are_not_allowed() {
+        let here = Vec3::ZERO;
+        // Every kind of place counts at once, and weapons allowed again end it.
+        for (reason, locked) in [(0x14, false), (0x15, false), (0x26, false), (0, true), (0x09, true)] {
+            let mut p = Unarmed::NONE;
+            assert!(!p.hear(0, false, here, 1_000));
+            assert!(p.hear(reason, locked, here, 1_250));
+            assert!(p.hear(0, false, here, 1_500), "a single answer in between");
+            assert!(p.hear(reason, locked, here, 1_750) && p.hear(0, false, here, 2_000));
+            assert!(!p.hear(0, false, here, 2_250));
+        }
+        // The weapon wheel on the street is no place.
+        let mut p = Unarmed::NONE;
+        assert!(!p.hear(0x09, false, here, 1_000) && !p.hear(0x09, false, here, 5_000));
+        // A script has to forbid them for a while.
+        let mut p = Unarmed::NONE;
+        assert!(!p.hear(0x28, false, here, 1_000) && !p.hear(0x28, false, here, 1_750) && p.hear(0x28, false, here, 2_000));
+        let mut p = Unarmed::NONE;
+        assert!(!p.hear(0x27, false, here, 1_000) && !p.hear(0, false, here, 1_500) && !p.hear(0x27, false, here, 2_100));
+        // Swimming or falling is no place, but does not end one either while the player stays there.
+        let mut p = Unarmed::NONE;
+        assert!(!p.hear(0x0c, false, here, 1_000) && !p.hear(0x0c, false, here, 9_000));
+        assert!(p.hear(0x14, false, here, 10_000) && p.hear(0x0c, false, here, 60_000));
+        let away = Vec3::new(9.0, 0.0, 0.0);
+        assert!(p.hear(0x0c, false, away, 10_500) && !p.hear(0x0c, false, away, 60_250));
+    }
     #[test]
     fn headings_point_at_the_player() {
         let from = Vec3::new(1.0, 1.0, 0.0);

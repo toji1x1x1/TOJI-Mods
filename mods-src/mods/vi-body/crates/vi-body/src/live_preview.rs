@@ -601,6 +601,13 @@ fn merge(
             steps.extend(grooming);
         }
     }
+    // A hat or a bandana goes on: the hair stays.
+    if !steps.iter().any(|s| s.add && hair_makeup::item_def_slot_pub(s.item) == Some(0x864B_03AE)) {
+        let kept = hair_makeup::hat_hair_steps(slot, &current);
+        for s in kept {
+            if !steps.iter().any(|t| t.item == s.item || (t.add && s.add && hair_makeup::item_def_slot_pub(t.item) == hair_makeup::item_def_slot_pub(s.item))) { steps.push(s); }
+        }
+    }
     let groom = steps.len() - mix;
     if include_pins
         && slot == CharacterSlot::Lucia

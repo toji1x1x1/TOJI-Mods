@@ -449,7 +449,8 @@ fn hair_dropped_long_after_startup_is_given_back_without_fighting_the_game() {
     h.observe(None, false, 106_000);
     assert!(!h.due(107_000), "hair removed at the salon stays removed");
 }
-// One compatibility attempt per observed face-bandana episode, never every frame.
+static OWN_HAIR_AT: AtomicU64 = AtomicU64::new(0);
+// The hair back under a hat or bandana that is already on: one attempt per piece, never every frame.
 #[derive(Clone,Copy,Default,PartialEq,Eq)]
 struct FaceBandanaAttempt { item: Option<(u32,u32)>, since: u64, last_poll: u64, attempted: bool, streams_requested: bool }
 impl FaceBandanaAttempt {
@@ -1754,6 +1755,12 @@ unsafe extern "system" fn hook_scr_update_all(ins_count: u32) {
                         || (last_native_req > next.last_mix_sync_ms && native_req_settled));
                 let headwear_context = is_player && !in_wardrobe && !wardrobe_exiting && !cur_in_clothing_store
                     && !cur_in_salon && !cur_in_tattoo_parlor && !currently_in_native_shower;
+                // (Shops and the wardrobe too: hats are tried on there.)
+                if is_player && !cur_in_salon && !wardrobe_exiting && !currently_in_native_shower && !hair_makeup::has_pending_groom_apply(now)
+                    && now.saturating_sub(OWN_HAIR_AT.load(Ordering::Relaxed)) >= 250 {
+                    OWN_HAIR_AT.store(now, Ordering::Relaxed);
+                    hair_makeup::remember_own_hair(slot, &wardrobe_naked::worn_pieces(row.ped), now);
+                }
                 if headwear_context {
                     if next.headwear_hair.last_observed == 0 || now.saturating_sub(next.headwear_hair.last_observed) >= 100 {
                         next.headwear_hair.last_observed = now;
@@ -1763,7 +1770,7 @@ unsafe extern "system" fn hook_scr_update_all(ins_count: u32) {
                             next.lost_hair.observe(hair_makeup::native_hair_snapshot(&actual), concealed, now);
                             live_preview::offer_lost_hair(row.ped, next.lost_hair.seen.filter(|_| next.lost_hair.lost_at != 0));
                             next.headwear_hair.observe(Some(concealed), now);
-                            next.face_bandana_attempt.observe(hair_makeup::face_bandana_candidate(&actual), now);
+                            next.face_bandana_attempt.observe(hair_makeup::hat_or_bandana(&actual), now);
                         }
                     }
                 } else {
@@ -1771,9 +1778,9 @@ unsafe extern "system" fn hook_scr_update_all(ins_count: u32) {
                     next.lost_hair.forget(); next.headwear_hair.cancel(); next.face_bandana_attempt = FaceBandanaAttempt::default(); }
                 let headwear_recovery = headwear_context && next.headwear_hair.due(now)
                     && char_mix::persisted_mix(slot).hair_key == 0;
-                let face_bandana_due = headwear_context && slot == CharacterSlot::Lucia && next.face_bandana_attempt.due(now)
+                let face_bandana_due = headwear_context && next.face_bandana_attempt.due(now)
                     && native_req_settled && !hair_makeup::has_pending_groom_apply(now)
-                    && char_mix::persisted_mix(slot).hair_key == 0 && !state::assigned_face_slug(slot).is_empty();
+                    && char_mix::persisted_mix(slot).hair_key == 0;
                 let startup_candidate = is_player && !in_wardrobe && !wardrobe_exiting && !cur_in_clothing_store
                     && !cur_in_salon && !cur_in_tattoo_parlor
                     && startup_face_due(next.first_seen_ms, next.startup_face_done_at, live_preview::startup_load_ms(slot), now)
@@ -1907,11 +1914,11 @@ unsafe extern "system" fn hook_scr_update_all(ins_count: u32) {
                                     use body_details::{SLOT_HEADS,SLOT_EYES,SLOT_BODYUPPERS,SLOT_BODYLOWERS};
                                     let structural_ready = [SLOT_HEADS,SLOT_EYES,SLOT_BODYUPPERS,SLOT_BODYLOWERS].iter()
                                         .all(|sl| before.iter().any(|w| w.slot == *sl && w.item != 0));
-                                    if structural_ready && hair_makeup::face_bandana_candidate(&before) == next.face_bandana_attempt.item {
+                                    if structural_ready && hair_makeup::hat_or_bandana(&before) == next.face_bandana_attempt.item {
                                         next.face_bandana_attempt.last_poll = now;
                                         if before.iter().any(|w| w.slot == 0x864B_03AE && w.item != 0) {
                                             next.face_bandana_attempt.attempted = true;
-                                        } else if let Some(step) = hair_makeup::face_bandana_selected_hair(slot, &before) {
+                                        } else if let Some(step) = hair_makeup::hat_hair_step(slot, &before) {
                                             next.face_bandana_attempt.attempted = true;
                                             let result = wardrobe_naked::apply_face_bandana_hair(row.ped, &before, step);
                                             #[cfg(feature = "appearance-trace")]

@@ -333,6 +333,10 @@ pub extern "C" fn bbc_mod_init(base: usize, tls_index: u32) {
     if parts::old_core_loaded() {
         return;
     }
+    // Tequila 1.0 calls this in Native too, before the bridge.
+    if parts::bridge_waits() {
+        return;
+    }
     core_init(base, tls_index);
     // A loader that knows nothing about the parts (Classic): all of them, in the usual order.
     parts::init_all(base, tls_index);

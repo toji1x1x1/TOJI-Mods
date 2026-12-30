@@ -152,8 +152,9 @@ fn parse_undress_wheel_mode(text: &str) -> u8 {
 /// Resolve the same saved switch file as the core (BBC_MODS_INI override, then
 /// launcher root). Refresh only on each wheel opening, not every UI frame.
 fn refresh_wheel_mode() {
-    let path = std::env::var_os("BBC_MODS_INI").filter(|v| !v.is_empty())
-        .map(std::path::PathBuf::from)
+    let path = std::env::var_os("BBC_MODS_INI").map(std::path::PathBuf::from)
+        // Tequila 1.0 may name an old `mods.ini` here: not ours, as in the core.
+        .filter(|p| p.file_name().is_some_and(|n| !n.eq_ignore_ascii_case("mods.ini")))
         .or_else(|| {
             let exe = std::env::current_exe().ok()?;
             let dir = exe.parent()?;

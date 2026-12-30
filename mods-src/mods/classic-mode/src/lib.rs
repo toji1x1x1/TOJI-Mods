@@ -952,6 +952,7 @@ pub fn install(base: usize) {
     FREE_KARMA_ON.store(env_on("BBC_MOD_FREE_KARMA"), Ordering::Release);
     RESET_KARMA_POSITIVE_ON.store(env_on("BBC_MOD_RESET_KARMA_POSITIVE"), Ordering::Release);
     FREE_COMBAT_ON.store(env_on("BBC_MOD_FREE_COMBAT"), Ordering::Release);
+    bbc_mods::set_free_combat(FREE_COMBAT_ON.load(Ordering::Acquire));
     STEAL_ANY_CAR_ON.store(env_on("BBC_MOD_STEAL_ANY_CAR"), Ordering::Release);
     KILL_ALLIES.store(env_on("BBC_MOD_KILL_ALLIES"), Ordering::Release);
     KILL_ESSENTIAL.store(env_on("BBC_MOD_KILL_ESSENTIAL"), Ordering::Release);
@@ -5286,6 +5287,7 @@ fn register_switches() {
         get: || FREE_COMBAT_ON.load(Ordering::Acquire),
         set: |on| {
             FREE_COMBAT_ON.store(on, Ordering::Release);
+            bbc_mods::set_free_combat(on);
             apply_patches();
         },
     });

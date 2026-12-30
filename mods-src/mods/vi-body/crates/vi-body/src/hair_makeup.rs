@@ -2498,33 +2498,94 @@ pub(crate) fn startup_force_hair(slot: u32) -> bool { hair_slot(slot) }
 pub(crate) fn hair_concealing_headwear(current: &[WornPiece]) -> bool {
     current.iter().any(|w| w.item != 0 && matches!(w.slot, 0x9925_C067 | 0x7505_EF42 | 0xB8F8_D0AE | 0xBF71_8B3A))
 }
-// Exact face-covering bandana observed in the live request trace. Other
-// bandanas, hats and masks retain native concealment. This is only a candidate
-// for the native compatibility check; it does not declare mesh compatibility.
-pub(crate) fn face_bandana_candidate(current: &[WornPiece]) -> Option<(u32,u32)> {
-    let piece = current.iter().find(|w| w.slot == 0xBF71_8B3A && w.item == 0xCB02_BF1C)?;
-    if current.iter().any(|w| w.item != 0 && (matches!(w.slot, 0x9925_C067 | 0x7505_EF42 | 0xB8F8_D0AE)
-        || (w.slot == 0xBF71_8B3A && w.item != piece.item))) { return None; }
-    Some((piece.item, piece.variant))
+/// The hat or bandana that the hair stays on under. The game takes the hair off for any of them;
+/// under a mask it stays off.
+pub(crate) fn hat_or_bandana(current: &[WornPiece]) -> Option<(u32,u32)> {
+    if current.iter().any(|w| w.item != 0 && w.slot == 0x7505_EF42) { return None; }
+    current.iter().find(|w| w.item != 0 && matches!(w.slot, 0x9925_C067 | 0xB8F8_D0AE | 0xBF71_8B3A))
+        .map(|w| (w.item, w.variant))
 }
 
-pub(crate) fn face_bandana_selected_hair(slot: CharacterSlot, current: &[WornPiece]) -> Option<Step> {
-    face_bandana_candidate(current)?;
-    if current.iter().any(|w| w.slot == SLOT_HAIR && w.item != 0) { return None; }
-    let saved = state::assigned_face_grooming(slot);
-    let (item, variant) = saved.get(&format!("{SLOT_HAIR:#010x}")).and_then(|v| parse_pair_hex(v))?;
-    if item == 0 || variant == 0 || item_def_slot(item) != Some(SLOT_HAIR)
-        || !variant_valid(item, variant) || rejected_editor_pair(item, variant) { return None; }
-    Some(Step { item, variant, add: true })
+type HairLook = ((u32,u32), Option<(u32,u32)>);
+/// The hair each protagonist has when nothing covers it.
+#[derive(Clone, Copy, Default)]
+struct OwnHair { look: Option<HairLook>, bald_since: u64, bald: bool }
+impl OwnHair {
+    fn observe(&mut self, current: &[WornPiece], now: u64) {
+        if let Some(look) = native_hair_snapshot(current) {
+            *self = Self { look: Some(look), ..Self::default() };
+        } else if hair_concealing_headwear(current) || !body_is_complete(current) {
+            self.bald_since = 0;
+        } else if self.bald_since == 0 {
+            self.bald_since = now;
+        } else if now.saturating_sub(self.bald_since) >= 5_000 {
+            // (Not the moment in which the game dresses the character: no hair is what was chosen.)
+            *self = Self { bald: true, bald_since: self.bald_since, look: None };
+        }
+    }
+}
+static OWN_HAIR: Mutex<[OwnHair; 2]> = Mutex::new([OwnHair { look: None, bald_since: 0, bald: false }; 2]);
+
+pub(crate) fn remember_own_hair(slot: CharacterSlot, current: &[WornPiece], now: u64) {
+    if !matches!(slot, CharacterSlot::Lucia | CharacterSlot::Jason) { return; }
+    OWN_HAIR.lock().unwrap_or_else(|e| e.into_inner())[(slot == CharacterSlot::Jason) as usize].observe(current, now);
+}
+
+/// The hair to keep on under a hat or a bandana, in the request that would leave it out.
+pub(crate) fn hat_hair_steps(slot: CharacterSlot, current: &[WornPiece]) -> Vec<Step> {
+    if !matches!(slot, CharacterSlot::Lucia | CharacterSlot::Jason) || hat_or_bandana(current).is_none()
+        || current.iter().any(|w| w.slot == SLOT_HAIR && w.item != 0) { return Vec::new(); }
+    let own = OWN_HAIR.lock().unwrap_or_else(|e| e.into_inner())[(slot == CharacterSlot::Jason) as usize];
+    if own.bald { return Vec::new(); }
+    let Some((hair, color)) = own.look.or_else(|| {
+        // A save that opens with the hat already on.
+        let saved = state::assigned_face_grooming(slot);
+        let get = |sl: u32| saved.get(&format!("{sl:#010x}")).and_then(|v| parse_pair_hex(v)).filter(|p| p.0 != 0);
+        Some((get(SLOT_HAIR)?, get(SLOT_HAIRCOLOR)))
+    }) else { return saved_hair_steps(slot, current) };
+    load_hair_plan(Some(hair), color, current, |sl,it,vr| {
+        item_def_slot(it) == Some(sl) && variant_valid(it,vr) && !rejected_editor_pair(it,vr)
+    })
+}
+
+/// The same, alone, for a hat that is already on.
+pub(crate) fn hat_hair_step(slot: CharacterSlot, current: &[WornPiece]) -> Option<Step> {
+    hat_hair_steps(slot, current).into_iter().find(|s| s.add && item_def_slot(s.item) == Some(SLOT_HAIR))
 }
 
 #[cfg(test)]
 #[test]
-fn only_observed_face_bandana_can_attempt_hair_and_never_with_other_headwear() {
-    let bandana = WornPiece {slot:0xBF71_8B3A,item:0xCB02_BF1C,variant:BASE_VARIANT};
-    assert_eq!(face_bandana_candidate(&[bandana]), Some((bandana.item,bandana.variant)));
-    assert!(face_bandana_candidate(&[WornPiece{item:123,..bandana}]).is_none());
-    assert!(face_bandana_candidate(&[bandana,WornPiece{slot:0x9925_C067,item:9,variant:1}]).is_none());
+fn hair_stays_under_hats_and_bandanas_but_not_under_a_mask() {
+    for slot in [0x9925_C067, 0xB8F8_D0AE, 0xBF71_8B3A] {
+        let hat = WornPiece { slot, item: 9, variant: 1 };
+        assert_eq!(hat_or_bandana(&[hat]), Some((9, 1)));
+        assert!(hat_or_bandana(&[WornPiece { item: 0, ..hat }]).is_none());
+        assert!(hat_or_bandana(&[hat, WornPiece { slot: 0x7505_EF42, item: 5, variant: 1 }]).is_none());
+    }
+}
+#[cfg(test)]
+#[test]
+fn own_hair_survives_a_hat_and_only_a_lasting_bare_head_is_a_choice() {
+    use crate::body_details::{SLOT_BODYLOWERS, SLOT_BODYUPPERS, SLOT_EYES, SLOT_HEADS};
+    let body: Vec<_> = [SLOT_HEADS, SLOT_EYES, SLOT_BODYUPPERS, SLOT_BODYLOWERS].iter()
+        .map(|&slot| WornPiece { slot, item: slot, variant: 1 }).collect();
+    let with = |more: &[WornPiece]| { let mut v = body.clone(); v.extend_from_slice(more); v };
+    let hair = WornPiece { slot: SLOT_HAIR, item: 17, variant: 5 };
+    let hat = WornPiece { slot: 0x9925_C067, item: 9, variant: 1 };
+    let mut own = OwnHair::default();
+    own.observe(&with(&[hair]), 1_000);
+    assert_eq!(own.look, Some(((17, 5), None)));
+    own.observe(&with(&[hat]), 2_000);
+    own.observe(&with(&[hat]), 60_000);
+    assert_eq!(own.look, Some(((17, 5), None)));
+    // The game is dressing her.
+    own.observe(&with(&[]), 61_000);
+    own.observe(&with(&[]), 63_000);
+    assert!(own.look.is_some() && !own.bald);
+    own.observe(&with(&[]), 66_000);
+    assert!(own.look.is_none() && own.bald);
+    own.observe(&with(&[hair, hat]), 67_000);
+    assert!(own.look.is_some() && !own.bald);
 }
 
 pub(crate) fn startup_hair_missing(slot: CharacterSlot, current: &[WornPiece]) -> bool {

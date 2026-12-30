@@ -9,6 +9,9 @@
 // bytes back, starts the mods (those inside this DLL, and the other DLLs by their
 // `bbc_mod_init`) and lets the game begin. No Tequila file is changed.
 //
+// Tequila 1.0 and later call `bbc_mod_init` themselves, a moment earlier and before VISE is waited for. While
+// the jump is still to come, those calls do nothing (`toji_bridge_waits`): everything begins here, in this order.
+//
 // The order is DEFAULT_ORDER below. A file mods\toji-native-init.txt replaces it:
 // a mod it does not name is not started.
 //
@@ -50,6 +53,7 @@ static uint8_t g_original[PATCH];
 static uint8_t g_jump[PATCH];
 static void *g_fallback;
 static volatile LONG g_ran;
+static bool g_called; // Tequila calls every `bbc_mod_init` itself
 
 // ---------------------------------------------------------------- the log
 
@@ -436,6 +440,13 @@ static void begin_mods()
             say(L"%ls: has no bbc_mod_init, left out", name);
             continue;
         }
+        // (Ours asked `toji_bridge_waits` and did nothing then; anyone else's has already begun.)
+        if (g_called && _wcsicmp(name, L"TOJIHook.dll") != 0)
+        {
+            say(L"%ls: begun by Tequila", name);
+            begun++;
+            continue;
+        }
         say(L"%ls: bbc_mod_init begins", name);
         init(g_base, g_tls);
         say(L"%ls: bbc_mod_init done", name);
@@ -569,10 +580,20 @@ static bool set_up()
     if (!write_code(entry, g_jump, PATCH))
     {
         say(L"inactive: the game's entry cannot be changed (error %lu)", GetLastError());
+        g_entry = nullptr;
         return false;
     }
     say(L"ready: base %p, entry +0x%llx, TLS index %u; waiting for the game to begin", (void *)g_base, (unsigned long long)((uintptr_t)entry - g_base), g_tls);
     return true;
+}
+
+// Asked by our `bbc_mod_init`s (TOJI.dll, TOJIHook.dll). 1: the mods will be started here, and this has not begun yet.
+extern "C" __declspec(dllexport) int toji_bridge_waits()
+{
+    if (!g_entry || g_ran)
+        return 0;
+    g_called = true;
+    return 1;
 }
 
 // From this DLL's DllMain. 1: the mods will be started here.

@@ -93,6 +93,15 @@ fn own_folder() -> Option<std::path::PathBuf> {
 unsafe extern "C" {
     /// `native\bridge.cpp`: 1 when it will start the mods at the game's entry.
     fn toji_bridge_attach(module: *mut c_void) -> i32;
+    fn toji_bridge_waits() -> i32;
+}
+
+/// Whether the bridge has yet to start everything: until then nobody else does.
+pub fn bridge_waits() -> bool {
+    #[cfg(not(test))]
+    return unsafe { toji_bridge_waits() } != 0;
+    #[cfg(test)]
+    false
 }
 
 /// # Safety

@@ -4125,9 +4125,18 @@ pub unsafe fn remove_ped_from_group_locked(ped: usize) -> bool {
 /// The police and the army, as the game groups them (the hashes of "COP" and "ARMY").
 const IN_UNIFORM: [u32; 2] = [0xA49E_591C, 0xE3D9_76F3];
 
-/// Somebody on duty for the police or the army: they take no part in anything here.
+/// Security: the game has no group of its own for them, so by their models.
+const GUARDS: [u64; 4] = [
+    0x15f5_fcd0_2a72_293b, // s_f_x_aa_securityguard_00
+    0x0f02_0235_cf8c_75c3, // s_m_x_aa_securityguard_00
+    0x397a_dc12_ac14_eee3, // s_f_m_prison_guard_00
+    0x96d9_2d9f_2d39_d637, // cs_delights_bouncer
+];
+
+/// Somebody on duty for the police, the army or security: they take no part in anything here.
 pub fn is_in_uniform(ped: usize) -> bool {
     ped_relationship_group_hash(ped).is_some_and(|g| IN_UNIFORM.contains(&g))
+        || ped_model_key64(ped).is_some_and(|k| GUARDS.contains(&k))
 }
 
 /// Reads `ped`'s current `CRelationshipGroup` hash via `GET_REL_GROUP` (`0x144FC0450`, `+0x10`).

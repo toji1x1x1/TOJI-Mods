@@ -115,6 +115,11 @@ extern "C" __declspec(dllexport) bool bbc_frame_close_v1(uintptr_t image) {
     return base==image && can_finalize.exchange(false);
 }
 extern "C" __declspec(dllexport) void bbc_mod_init(uintptr_t image, uint32_t tls_index) {
+    // Tequila 1.0 calls this before the bridge in TOJI.dll, which starts everything in order a moment later.
+    if (const HMODULE toji = GetModuleHandleW(L"TOJI.dll")) {
+        const auto waits = reinterpret_cast<int (*)()>(GetProcAddress(toji, "toji_bridge_waits"));
+        if (waits && waits()) return;
+    }
     if (initialized.test_and_set()) return;
     try { initialize(image, tls_index); }
     catch (...) { hook::log("Initialization failed, check the script directory"); }

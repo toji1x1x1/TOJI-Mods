@@ -495,7 +495,7 @@ pub(crate) fn apply_obody_locked(ped: usize, before: &[WornPiece], steps: &[Step
 /// alternate variants or removal of any part of the complete native appearance.
 pub(crate) fn apply_face_bandana_hair(ped: usize, before: &[WornPiece], step: Step) -> Result<(),u8> {
     if before.is_empty() || !step.add || step.item == 0 || step.variant == 0
-        || crate::hair_makeup::face_bandana_candidate(before).is_none()
+        || crate::hair_makeup::hat_or_bandana(before).is_none()
         || crate::hair_makeup::item_def_slot_pub(step.item) != Some(0x864B_03AE)
         || crate::hair_makeup::resolve_valid_variant_pub(step.item,step.variant) != Some(step.variant) {
         return Err(INCOMPLETE_OUTFIT);

@@ -63,7 +63,7 @@ The installer is available in English, Portuguese and Spanish. It keeps your own
 Get-FileHash .\TOJI-Installer-*.exe
 ```
 
-If they match, choose **More info** and then **Run anyway**. The source code of the mods and the installer is in this repository; the only exception is [TOJIHook](#what-is-not-included).
+If they match, choose **More info** and then **Run anyway**. The source code of the mods and the installer is in this repository; the only exception is TOJIHook, which is based on [BBCVIHook](https://github.com/Bd105/BBCVIHook).
 
 ## Included mods
 
@@ -223,7 +223,6 @@ The installer is made by `toji-instalador\montar-publico.ps1`. GitHub builds eac
 - OStimGTA. Get it from its official repository.
 - Velvet's animation packs and the extra poses of Lucia Emotes. They are in [Velvet-Animations](https://github.com/toji1x1x1/Velvet-Animations), and the installer downloads them if you want them.
 - Game files.
-- The source code of TOJIHook.
 
 ## Credits
 

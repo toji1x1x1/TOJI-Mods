@@ -78,7 +78,7 @@ If they match, choose **More info** and then **Run anyway**. The source code of 
 | **Car Trunk Wardrobe** (`mods-src/mods/car-wardrobe`) | Stand behind your personal vehicle, or the last one you drove, for a native 3D **Wardrobe** prompt. It opens the game's real safehouse wardrobe controller at the car, with the native camera, savegame persistence, Body Studio and the Mandy and Vicki tab. |
 | **Classic Mode** (`mods-src/mods/classic-mode`) | Six independent options: **Free combat** (no restricted weapon areas or protected targets), **Steal any car**, **Kill essential characters**, **Kill mission allies**, **Free karma**, and **Reset karma & relationship to positive max**. |
 | **Fixes** (`mods-src/payload/src/fixes.rs`, `mods-src/payload/src/truekeys`) | See [Fixes in detail](#fixes-in-detail). |
-| **Extras** (`mods-src/payload/src/extras.rs`) | A key that hides the HUD, a camera zoom for peaceful places, a background blur for close-ups and makeup that stays on. See [Extras in detail](#extras-in-detail). |
+| **Extras** (`mods-src/payload/src/extras.rs`) | A key that hides the HUD, a mouse wheel zoom for areas where weapons are not allowed, a background blur for close-ups and makeup that stays on. See [Extras in detail](#extras-in-detail). |
 | **TOJIHook** (`tojihook`) | Loads ViceHook `.asi` plugins, VISE plugins and Luau scripts from `mods\TOJIHook`. Based on [BBCVIHook](https://github.com/Bd105/BBCVIHook), by fxceless. It only starts when there is something to load, and it steps back when VISE or ViceHook is installed on its own. The two files in its `compat` folder come ready-made from BBCVIHook and make it work with [ViceHook](https://github.com/0x000NULL/vicehook) and VISE mods. |
 
 ### Velvet in detail
@@ -107,12 +107,12 @@ If they match, choose **More info** and then **Run anyway**. The source code of 
 
 ### Extras in detail
 
-![Extras: a key that hides the HUD, a blur for close-ups, a zoom for peaceful places, and lasting makeup](.github/images/extras.jpg)
+![Extras: a key that hides the HUD, a blur for close-ups, a mouse wheel zoom for areas where weapons are not allowed, and lasting makeup](.github/images/extras.jpg)
 
 | Option | How it works |
 |---|---|
 | **Key to Hide the HUD** | Choose a key, then press it in the game to hide the map, the money, the button hints and everything else the game draws. Press it again to bring it all back. The buttons keep working and TOJI Mods' messages still show. Off by default. |
-| **Zoom in peaceful places** | On foot, wherever the game does not let you use weapons, the mouse wheel brings the camera close to your character. It also works anywhere during an emote, a dance or with a client. Where weapons are allowed, or with **Free combat** on, the camera goes back to the game's normal view by itself. Always on. |
+| **Mouse wheel zoom** | On foot, wherever the game does not let you use weapons, the mouse wheel brings the camera close to your character. It also works anywhere during an emote, a dance or with a client. Where weapons are allowed, or with **Free combat** on, the camera goes back to the game's normal view by itself. Always on. |
 | **Blur When the Camera Is Close** | The background gets blurred as you bring the camera closer with the mouse wheel. On by default. |
 | **Lucia's makeup stays** | Adapted from Persistent Makeup: refuses the wear caused by water, sweat, time, showers and sleep. Paused during OStimGTA scenes. On by default. |
 

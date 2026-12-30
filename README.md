@@ -93,7 +93,7 @@ If they match, choose **More info** and then **Run anyway**. The source code of 
 | **Classic Mode** (`mods-src/mods/classic-mode`) | Six independent options: **Free combat** (no restricted weapon areas or protected targets), **Steal any car**, **Kill essential characters**, **Kill mission allies**, **Free karma**, and **Reset karma & relationship to positive max**. |
 | **Fixes** (`mods-src/payload/src/fixes.rs`, `mods-src/payload/src/truekeys`) | See [Fixes in detail](#fixes-in-detail). |
 | **Extras** (`mods-src/payload/src/extras.rs`) | A key that hides the HUD, a mouse wheel zoom for areas where weapons are not allowed, a background blur for close-ups and makeup that stays on. See [Extras in detail](#extras-in-detail). |
-| **TOJIHook** (`tojihook`) | Loads ViceHook `.asi` plugins, VISE plugins and Luau scripts from `mods\TOJIHook`. Based on [BBCVIHook](https://github.com/Bd105/BBCVIHook), by fxceless. It only starts when there is something to load, and it steps back when VISE or ViceHook is installed on its own. The two files in its `compat` folder come ready-made from BBCVIHook and make it work with [ViceHook](https://github.com/0x000NULL/vicehook) and VISE mods. |
+| **TOJIHook** (`tojihook`) | Loads ViceHook `.asi` plugins, VISE plugins and Luau scripts from `mods\TOJIHook`. Based on [BBCVIHook](https://github.com/Bd105/BBCVIHook), by fxceless. It only starts when there is something to load, and it steps back when VISE or ViceHook is installed on its own. The two files in its `compat` folder come ready-made from BBCVIHook and make it work with [ViceHook](https://github.com/0x000NULL/vicehook) and VISE mods. **Compatibility with VISE still has to be confirmed.** |
 
 ### Velvet in detail
 

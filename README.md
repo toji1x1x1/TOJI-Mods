@@ -49,7 +49,7 @@ It is not digitally signed, so Windows may show a warning the first time. Only d
 | Module | What it does |
 |---|---|
 | **TOJI Menu** (`mods-src/ui`, `mods-src/payload/src/menu.rs`) | A standalone overlay opened with **Home**, drawn with Direct2D/DirectWrite and Windows Composition in its own window above the game. One tab per mod, live search, adjustable accent color (0–355°), mouse and keyboard navigation. Changes apply live unless an option says it needs a restart, and are saved to `mods\toji.ini`. The **Mod Settings** entry in the pause menu is optional. |
-| **Velvet** (`mods-src/mods/intimacy`) | The continuation of **Intimacy (VISF)**: NPC flirting, street and club interactions, phone contacts and the paired-animation framework for `.panim` packs. See [Velvet in detail](#velvet-in-detail). |
+| **Velvet** (`mods-src/mods/intimacy`) | The continuation of **Intimacy (VISF)**: NPC flirting, street and club interactions, phone contacts and the paired-animation framework for `.panim` packs, now in English, Brazilian Portuguese and Spanish. See [Velvet in detail](#velvet-in-detail). |
 | **Body Studio** (`mods-src/mods/vi-body`) | Based on **VI CBBE**. Body, face, hair and makeup editing for Lucia, Mandy, Vicki and Jason, with live preview, inside the safehouse wardrobe. Presets are JSON files in `mods\body_studio`, with an auto-load preset per character. **Character Swap** mixes compatible faces, hair and bodies. A saved look is reapplied when the game rebuilds the character after loading, sleeping, showering or changing clothes. |
 | **OBody** (`mods-src/mods/vi-body`) | Live preset list for the NPC you are looking at: **O** on the keyboard, **LB + D-Pad Down** on the controller. Can also spread presets at random across female street and club NPCs (optional). |
 | **Lucia Emotes** (`mods-src/mods/lucia-emotes`) | Adds an **EMOTES** tab to the loadout wheel (`WEAPONS \| ITEMS \| EMOTES \| CLOTHES`, cycled with `RB` / `Q`) for Lucia and female character swaps; hidden on Jason. **71 native animation clips**, 8 custom radial icons and 5 `FaceEngine` moods. `Y`/`E` next variant, `X`/`R` facial mood, `B`/`V` stop. Moving can cancel the emote. Custom `.panim` poses are read from `mods\lucia_emotes\poses\`. |
@@ -61,14 +61,30 @@ It is not digitally signed, so Windows may show a warning the first time. Only d
 
 ### Velvet in detail
 
+**Velvet is the continuation of VISF** (the Intimacy module of [BBC Mods](https://github.com/Bd105/bbc-mods), by fxceless, Bd105 and contributors), adapted to Tequila's Native Rendering. It keeps VISF's systems and adds its own fixes, a new interface and translations.
+
+**Kept from VISF**
+
+- **Animation framework.** Loads binary `.panim` clips described by a `pack.json`, samples them with cross-fade blending, and writes the pose of two or three characters inside the game's own skeleton update. Your own packs go in `mods\intimacy\packs\`.
+- **Placement.** Finds real furniture, walls and parked cars around the player, and checks the surface with the game's physics probes before offering a prompt. Characters of different heights are aligned automatically.
+- **Faces and voices.** Expressions go through the game's native `FaceEngine`, so eyelids, brows, lips and wrinkles react together. Vocal intensity has three levels.
+- **Phone apps.** Pester, Fappages, Siren and Strangers use the phone's native screens, with contacts that change with the protagonist. The installer adds 50 AI-generated profile portraits and two app icons to unused texture slots.
+- **Club shifts.** Lucia can clock in at Jack of Hearts, Delights Cabaret and NINE1NINE: stage and pole dancing, tips, private booth clients, and clocking out.
+- **Both protagonists.** Works with Jason and Lucia, and with Mandy and Vicki through Character Swap.
+- **Scene camera and movement.** Orbit and first-person cameras, plus optional free movement of the whole scene.
+- **Controllers.** Rumble, DualSense haptics over USB and adaptive triggers. Keyboard and controller bindings can be changed one by one and are saved to `intimacy-keys.ini`.
+
+**New or changed in Velvet**
+
+- **Three languages.** The menu, prompts, notices, flirting and club texts are available in **English, Brazilian Portuguese and Spanish**. Some phone conversations are still in English.
+- **Settings in the TOJI menu.** Every option is in the Velvet tab (**Home**), with search, and applies live unless it says otherwise.
 - **Flirting (F8 or the native Flirt prompt).** Talks to the NPC closest to the center of the screen. Smooth or bold lines, adjustable rejection odds, and an option to talk to any gender. The NPC ignores threats and stays in place while the conversation lasts, then gets its normal behavior back.
 - **Dancing with NPCs.** Up to six nearby NPCs join in, move closer without interrupting the clip, follow you with their head and neck, and walk back to what they were doing afterwards.
 - **Street clients.** While Lucia dances outdoors there is one draw every 90 seconds, with an adjustable chance (10–75%, 25% by default). The client always comes on foot; people in vehicles are never picked. Payment happens at the goodbye. `T` or `LB + D-Pad Down` starts the street dance.
-- **Club shifts.** Lucia can clock in at Jack of Hearts, Delights Cabaret and NINE1NINE: stage and pole dancing, tips, private booth clients, and clocking out. The outfit worn before the shift is given back at the end.
-- **Phone.** Pester, Fappages, Siren and Strangers, with contacts that change with the protagonist. The installer adds 50 AI-generated profile portraits and two app icons to unused texture slots.
-- **Camera.** Mouse-wheel zoom while dancing and a smoothed, per-frame pole camera.
-- **Input.** Keyboard keys follow the printed character, so ABNT2 and other layouts work. DualSense rumble, haptics and adaptive triggers are supported.
-- **With OStimGTA.** OStimGTA takes over almost all animations. See [OStimGTA support](#ostimgta-support).
+- **Questions that wait.** Offers appear in TOJI's own window. If you are outside the game (Alt+Tab), the question waits for you to come back.
+- **Club.** Adjustable client refusal chance, mouse-wheel zoom while dancing, a smoothed, per-frame pole camera, and the outfit worn before the shift is given back at the end.
+- **Keyboard layouts.** Keys follow the printed character, so ABNT2 and other layouts work.
+- **With OStimGTA.** OStimGTA takes over almost all animations, and Velvet rests while its menu or a scene is open. See [OStimGTA support](#ostimgta-support).
 
 The animation packs for the paired scenes are optional: get them with the **Download** button in the [installer](#installation).
 
@@ -82,6 +98,7 @@ The animation packs for the paired scenes are optional: get them with the **Down
 | **Steadier hair with DLSS** (experimental) | For hair that flickers or breaks up with DLSS. Needs a restart and may leave trails behind sparks and smoke. FSR has no equivalent. |
 
 Modules check the target bytes before hooking the game. If they are not the expected ones, that part stays off.
+
 ## OStimGTA support
 
 **OStimGTA**, by charleskleinman, is a separate and **optional** mod. It is not part of TOJI Mods and does not come with it.

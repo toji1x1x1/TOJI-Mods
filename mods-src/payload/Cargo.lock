@@ -284,7 +284,7 @@ dependencies = [
 
 [[package]]
 name = "toji-ui"
-version = "1.6.3"
+version = "1.6.4"
 dependencies = [
  "miniz_oxide",
  "texture2ddecoder",

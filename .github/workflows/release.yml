@@ -60,7 +60,7 @@ jobs:
             "**Native Rendering only.** The Classic version is untested.",
             "",
             "OStimGTA is not included. It is a separate, optional mod: the README explains how to add it.",
-            "Velvet's own scene animations are not included either.",
+            "Velvet's animation packs are optional: the installer downloads them from BBC Mods if you want them (adult content, 18+).",
             "",
             "The .zip has only TOJI.dll, for installing by hand.",
             "",

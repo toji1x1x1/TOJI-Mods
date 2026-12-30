@@ -4,6 +4,7 @@
 //!   that is there, and only removed while unchanged.
 //! - A name ending in `/` is a folder that begins empty.
 //! - Everything else is replaced on install and removed on uninstall.
+//! - The animations that were downloaded stay when a package without any is installed.
 //! - Files the mods or the player made (presets, `toji.ini`) are in no list, so they stay.
 
 use std::fs::{self, File};
@@ -15,6 +16,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use zip::ZipArchive;
 
+use crate::animations::is_animation;
 use crate::files::{State, free_space, refuse_if_open};
 use crate::lang::t;
 
@@ -51,15 +53,15 @@ const HOOK_FOLDER: &str = "TOJIHook";
 const OLD_HOOK_FOLDER: &str = "BBCVIHook";
 
 #[derive(Serialize, Deserialize)]
-struct Record {
+pub struct Record {
     version: String,
-    files: Vec<Entry>,
+    pub files: Vec<Entry>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
-struct Entry {
-    path: String,
-    sha256: String,
+pub struct Entry {
+    pub path: String,
+    pub sha256: String,
 }
 
 #[derive(Deserialize)]
@@ -93,12 +95,60 @@ fn record_file(tequila: &Path) -> PathBuf {
     tequila.join("mods").join(RECORD)
 }
 
-fn read_record(tequila: &Path) -> Option<Record> {
+pub fn read_record(tequila: &Path) -> Option<Record> {
     serde_json::from_str(&fs::read_to_string(record_file(tequila)).ok()?).ok()
 }
 
 pub fn recorded(tequila: &Path) -> bool {
     read_record(tequila).is_some()
+}
+
+/// Whether the package brings the animations itself.
+pub fn has_animations(zip: &ZipArchive<impl Source>) -> bool {
+    zip.file_names().any(is_animation)
+}
+
+fn no_write(e: std::io::Error) -> String {
+    t!("não consegui gravar na pasta do Tequila ({e}).", "could not write to the Tequila folder ({e}).", "no se pudo escribir en la carpeta de Tequila ({e}).")
+}
+
+/// Writes one file of the mods, whole or not at all.
+pub fn put(tequila: &Path, name: &str, bytes: &[u8]) -> Result<(), String> {
+    let to = target(tequila, name).ok_or(t!("o pacote dos mods tem um caminho inválido.", "the mods package has an invalid path.", "el paquete de los mods tiene una ruta no válida."))?;
+    if let Some(dir) = to.parent() {
+        fs::create_dir_all(dir).map_err(no_write)?;
+    }
+    let tmp = to.with_extension("toji-tmp");
+    fs::write(&tmp, bytes).map_err(no_write)?;
+    fs::rename(&tmp, &to).map_err(|e| {
+        let _ = fs::remove_file(&tmp);
+        no_write(e)
+    })
+}
+
+fn write_record(tequila: &Path, record: &Record) -> Result<(), String> {
+    let json = serde_json::to_string_pretty(record).map_err(|e| e.to_string())?;
+    fs::write(record_file(tequila), json).map_err(no_write)
+}
+
+/// Adds files to what is noted as installed.
+pub fn note(tequila: &Path, files: Vec<Entry>) -> Result<(), String> {
+    let Some(mut record) = read_record(tequila) else { return Ok(()) };
+    record.files.retain(|f| !files.iter().any(|n| n.path == f.path));
+    record.files.extend(files);
+    write_record(tequila, &record)
+}
+
+/// Removes some of the installed files, and only those.
+pub fn take_out(tequila: &Path, which: impl Fn(&str) -> bool) -> Result<(), String> {
+    let Some(mut record) = read_record(tequila) else { return Ok(()) };
+    let (out, stay): (Vec<Entry>, Vec<Entry>) = record.files.into_iter().partition(|f| which(&f.path));
+    let left = remove(tequila, &out);
+    if left > 0 {
+        return Err(t!("{left} arquivos dos mods não puderam ser apagados. Feche o jogo e tente de novo.", "{left} mod files could not be deleted. Close the game and try again.", "no se pudieron borrar {left} archivos de los mods. Cierra el juego e inténtalo de nuevo."));
+    }
+    record.files = stay;
+    write_record(tequila, &record)
 }
 
 /// `Partial`: another version, or put there without this program.
@@ -123,7 +173,7 @@ fn target(tequila: &Path, name: &str) -> Option<PathBuf> {
 }
 
 pub fn install(tequila: &Path, zip: &mut ZipArchive<impl Source>, step: impl Fn(&str)) -> Result<(), String> {
-    let text = |e: std::io::Error| t!("não consegui gravar na pasta do Tequila ({e}).", "could not write to the Tequila folder ({e}).", "no se pudo escribir en la carpeta de Tequila ({e}).");
+    let text = no_write;
     let version = package_version(zip).ok_or(t!("o pacote dos mods está incompleto. Baixe o instalador de novo.", "the mods package is incomplete. Download the installer again.", "el paquete de los mods está incompleto. Descarga el instalador de nuevo."))?;
     let mut size = 0;
     for i in 0..zip.len() {
@@ -172,26 +222,20 @@ pub fn install(tequila: &Path, zip: &mut ZipArchive<impl Source>, step: impl Fn(
             step(&t!("Mods: separando as versões antigas", "Mods: setting old versions aside", "Mods: apartando las versiones antiguas"));
             set_aside(tequila, previous.is_none())?;
         }
-        if let Some(dir) = to.parent() {
-            fs::create_dir_all(dir).map_err(text)?;
-        }
         let mut bytes = Vec::with_capacity(entry.size() as usize);
         entry.read_to_end(&mut bytes).map_err(|_| t!("o pacote dos mods está danificado. Baixe o instalador de novo.", "the mods package is damaged. Download the installer again.", "el paquete de los mods está dañado. Descarga el instalador de nuevo."))?;
-        let tmp = to.with_extension("toji-tmp");
-        fs::write(&tmp, &bytes).map_err(text)?;
-        fs::rename(&tmp, &to).map_err(|e| {
-            let _ = fs::remove_file(&tmp);
-            text(e)
-        })?;
+        put(tequila, &name, &bytes)?;
         files.push(Entry { sha256: hex(&Sha256::digest(&bytes)), path: name });
     }
     if let Some(old) = &previous {
+        if !files.iter().any(|f| is_animation(&f.path)) {
+            files.extend(old.files.iter().filter(|f| is_animation(&f.path)).cloned());
+        }
         // Files of the earlier version that this one no longer has.
         let gone: Vec<Entry> = old.files.iter().filter(|f| !files.iter().any(|n| n.path == f.path)).cloned().collect();
         remove(tequila, &gone);
     }
-    let record = serde_json::to_string_pretty(&Record { version, files }).map_err(|e| e.to_string())?;
-    fs::write(record_file(tequila), record).map_err(text)
+    write_record(tequila, &Record { version, files })
 }
 
 /// Moves the earlier forms of the mods out of `mods`, so they do not run too.
@@ -305,7 +349,7 @@ fn remove(tequila: &Path, files: &[Entry]) -> usize {
     left
 }
 
-fn hex(bytes: &[u8]) -> String {
+pub fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
@@ -425,6 +469,19 @@ mod tests {
         assert_eq!(read(t.join(PRESET_INSTALLER)), "presets 2");
         assert_eq!(read(presets.join("a.json")), "a mudado");
 
+        // A package without animations leaves those that are there, and they are still removed at the end.
+        let mut three = package("3", &[
+            ("mods/TOJI.dll", "a mais nova"),
+            ("mods/TOJIHook/scripts/", ""),
+            ("mods/TOJIHook/vice/", ""),
+            ("mods/lucia_emotes/config.json", "padrao"),
+            (PRESET_INSTALLER, "presets 3"),
+            ("mods/body_studio/presets/a.json", "a"),
+            ("mods/body_studio/presets/c.json", "c"),
+        ]);
+        assert!(has_animations(&two) && !has_animations(&three));
+        install(&t, &mut three, |_| {}).unwrap();
+        assert_eq!(read(m.join("intimacy/packs/x/1.panim")), "1");
         {
             let _open = File::open(m.join("TOJI.dll")).unwrap();
             assert!(uninstall(&t, |_| {}).unwrap_err().contains("em uso"));

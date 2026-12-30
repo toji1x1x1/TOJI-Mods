@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod animations;
 mod files;
 mod lang;
 mod mods;
@@ -25,6 +26,8 @@ struct Folders {
 struct App {
     folders: Mutex<Folders>,
     version: Option<String>,
+    /// The package brings the animations, so there is nothing to download.
+    bundled: bool,
     busy: Mutex<bool>,
 }
 
@@ -36,6 +39,8 @@ struct Status {
     mods: Option<files::State>,
     /// Installed by this program, so it can also remove them.
     recorded: bool,
+    animations: Option<files::State>,
+    bundled: bool,
     items: Vec<Info>,
 }
 
@@ -75,6 +80,8 @@ fn read_status(app: &App) -> Status {
         version: app.version.clone(),
         mods: folders.tequila.as_ref().map(|t| mods::state(t, app.version.as_deref())),
         recorded: folders.tequila.as_ref().is_some_and(|t| mods::recorded(t)),
+        animations: folders.tequila.as_ref().map(|t| animations::state(t)),
+        bundled: app.bundled,
         items: folders.game.iter().flat_map(|g| ITEMS.map(|i| i.info(g))).collect(),
         folders,
     }
@@ -143,6 +150,13 @@ fn install_all(folders: &Folders, step: &dyn Fn(&str)) -> Result<(), String> {
     all_items(|i| files::install(i, game, step)).map_err(|e| t!("Os mods foram instalados, mas faltou um arquivo do jogo. {e}", "The mods were installed, but one game file was not. {e}", "Los mods se instalaron, pero faltó un archivo del juego. {e}"))
 }
 
+/// The mods, the game's files and the animations. The last need the internet: without it all the rest is there.
+fn download_and_install_all(folders: &Folders, step: &dyn Fn(&str)) -> Result<(), String> {
+    install_all(folders, step)?;
+    let tequila = folders.tequila.as_ref().expect("checked by install_all");
+    animations::install(tequila, step).map_err(|e| t!("Tudo foi instalado, menos as animações: {e}", "Everything was installed except the animations: {e}", "Todo se instaló, menos las animaciones: {e}"))
+}
+
 fn uninstall_all(folders: &Folders, step: &dyn Fn(&str)) -> Result<(), String> {
     let (Some(tequila), Some(game)) = (&folders.tequila, &folders.game) else {
         return Err(t!("Escolha as duas pastas primeiro.", "Choose both folders first.", "Elige primero las dos carpetas."));
@@ -171,7 +185,17 @@ async fn run(handle: AppHandle, app: State<'_, App>, action: String, item: Optio
         let step = |m: &str| {
             let _ = handle.emit("step", m);
         };
+        if item.as_deref() == Some("animations") {
+            let tequila = folders.tequila.as_deref().ok_or(t!("Escolha a pasta do Tequila primeiro.", "Choose the Tequila folder first.", "Elige primero la carpeta de Tequila."))?;
+            return match action.as_str() {
+                "install" => animations::install(tequila, &step),
+                "restore" => animations::remove(tequila, &step),
+                _ => Err(t!("Ação desconhecida.", "Unknown action.", "Acción desconocida.")),
+            }
+            .map_err(|e| t!("Animações: {e}", "Animations: {e}", "Animaciones: {e}"));
+        }
         match (action.as_str(), item.as_deref().map(Item::from_id)) {
+            ("download", None) => download_and_install_all(&folders, &step),
             ("install", None) => install_all(&folders, &step),
             ("uninstall", None) => uninstall_all(&folders, &step),
             (action @ ("install" | "restore"), Some(Some(item))) => {
@@ -214,9 +238,11 @@ fn game_running() -> bool {
 }
 
 fn main() {
-    let version = mods::own_package().ok().and_then(|mut zip| mods::package_version(&mut zip));
+    let package = mods::own_package().ok();
+    let bundled = package.as_ref().is_some_and(mods::has_animations);
+    let version = package.and_then(|mut zip| mods::package_version(&mut zip));
     tauri::Builder::default()
-        .manage(App { version, ..App::default() })
+        .manage(App { version, bundled, ..App::default() })
         .setup(|app| {
             let saved = language_file(app.handle()).and_then(|p| fs::read_to_string(p).ok());
             lang::set(saved.and_then(|s| Lang::from_code(&s)).unwrap_or_else(Lang::windows));

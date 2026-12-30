@@ -8,7 +8,7 @@ The project carries on the BBC mods with different ideas, integrations and new f
 
 | | |
 |---|---|
-| **Version** | 1.6.3 |
+| **Version** | 1.6.4 |
 | **Compatible with** | Tequila 0.8.2, **Native Rendering only** |
 | **Classic version** | Untested: we don't know whether it works |
 | **Menu key** | **Home** |
@@ -22,20 +22,24 @@ The project carries on the BBC mods with different ideas, integrations and new f
 > **Adults only (18+).** This is a non-profit fan project. It is not affiliated with or endorsed by the owners of the game. You need your own copy of the game: none of its files are distributed here.
 
 > [!NOTE]
-> The installer does not come with OStimGTA or with Velvet's own scene animations. See [what is not included](#what-is-not-included).
+> **Velvet's animation packs are optional.** If you want them, the installer has a button that downloads and installs them for you. OStimGTA is a separate, optional mod: see [how to add it](#ostimgta-support).
 
 ## Installation
 
 1. Close the game and Tequila.
 2. Download **`TOJI-Installer`** from the [latest release](https://github.com/toji1x1x1/TOJI-Mods/releases/latest) and run it.
 3. Choose your Tequila folder and your game folder.
-4. Click **Install all**. This also installs the two recommended extras below.
+4. Pick one:
+   - **Download and install all:** everything, including Velvet's optional animation packs (needs internet, about 90 MB).
+   - **Install all:** everything except the animation packs. You can add them later with the **Download** button next to **Velvet animation packs**.
 5. Start the game in Native Rendering and press **Home**.
 
 > [!TIP]
-> **Recommended:** keep both of these extras installed. **Install all** includes them, and each one also has its own button in the installer.
+> **Recommended:** keep both of these extras installed. Both install buttons include them, and each one also has its own button in the installer.
 > - **Mandy skin texture:** adjusts the texture of Mandy's body.
 > - **Pester and Fappages art:** adds the profile portraits and the icons of the two phone apps.
+
+**About Velvet's animation packs:** adult content, 18+. They come from the [BBC Mods](https://github.com/Bd105/bbc-mods) project, which publishes them, and are not stored in this repository or inside the installer. The download also brings the climax effects and 12 extra poses for Lucia Emotes, is checked before anything is copied, and can be removed with one click. Without the packs, Velvet's own scenes have no animations.
 
 The installer is available in English, Portuguese and Spanish. It keeps your own presets and settings, sets older versions of the same mods aside, and changes two game files after saving a copy of the originals. **Uninstall all** removes the mods and puts the originals back.
 
@@ -66,7 +70,7 @@ It is not digitally signed, so Windows may show a warning the first time. Only d
 - **Input.** Keyboard keys follow the printed character, so ABNT2 and other layouts work. DualSense rumble, haptics and adaptive triggers are supported.
 - **With OStimGTA.** OStimGTA takes over almost all animations. See [OStimGTA support](#ostimgta-support).
 
-The paired-animation framework is included, but [its animation packs are not](#what-is-not-included).
+The animation packs for the paired scenes are optional: get them with the **Download** button in the [installer](#installation).
 
 ### Fixes in detail
 
@@ -170,7 +174,7 @@ The installer is made by `toji-instalador\montar-publico.ps1`. GitHub builds eac
 ### What is not included
 
 - OStimGTA. Get it from its official repository.
-- Velvet's own scene animations and the extra poses of Lucia Emotes.
+- Velvet's animation packs and the extra poses of Lucia Emotes. The installer downloads them from BBC Mods if you want them.
 - Game files.
 - The source code of TOJIHook.
 ## Credits

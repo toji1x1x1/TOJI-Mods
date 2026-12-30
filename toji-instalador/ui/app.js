@@ -7,6 +7,8 @@ const TEXTS = {
     html: "pt-BR", window: "TOJI Instalador", language: "Idioma", minimize: "Minimizar", close: "Fechar",
     tequilaFolder: "Pasta do Tequila", version: "Versão do Tequila compatível com estes mods", gameFolder: "Pasta do jogo",
     modsText: "Body Studio, Velvet, Lucia Emotes, guarda-roupa do carro, TOJIHook e instalador de presets.",
+    animations: "Pacotes de animação do Velvet", animationsText: "Cenas (18+) e poses extras, baixadas do BBC Mods.",
+    optional: "Opcional", download: "Baixar", take: "Remover", downloadAll: "Baixar e instalar tudo", itemRemoved: "removido",
     pester: "Arte do Pester e do Fappages", pesterText: "Retratos de perfil e ícones dos dois aplicativos no celular.",
     mandy: "Textura de pele da Mandy", mandyText: "Ajuste na textura do corpo da personagem.",
     states: { original: "Necessário", installed: "Ativado", partial: "Outra versão", unknown: "Versão desconhecida", missing: "Arquivo não encontrado" },
@@ -23,6 +25,8 @@ const TEXTS = {
     html: "en", window: "TOJI Installer", language: "Language", minimize: "Minimize", close: "Close",
     tequilaFolder: "Tequila folder", version: "Tequila version these mods work with", gameFolder: "Game folder",
     modsText: "Body Studio, Velvet, Lucia Emotes, car wardrobe, TOJIHook and preset installer.",
+    animations: "Velvet animation packs", animationsText: "Scenes (18+) and extra poses, from BBC Mods.",
+    optional: "Optional", download: "Download", take: "Remove", downloadAll: "Download and install all", itemRemoved: "removed",
     pester: "Pester and Fappages art", pesterText: "Profile portraits and icons for the two phone apps.",
     mandy: "Mandy skin texture", mandyText: "Adjustment to the character's body texture.",
     states: { original: "Required", installed: "Enabled", partial: "Other version", unknown: "Unknown version", missing: "File not found" },
@@ -39,6 +43,8 @@ const TEXTS = {
     html: "es", window: "TOJI Instalador", language: "Idioma", minimize: "Minimizar", close: "Cerrar",
     tequilaFolder: "Carpeta de Tequila", version: "Versión de Tequila compatible con estos mods", gameFolder: "Carpeta del juego",
     modsText: "Body Studio, Velvet, Lucia Emotes, armario del coche, TOJIHook e instalador de presets.",
+    animations: "Paquetes de animación de Velvet", animationsText: "Escenas (18+) y poses extra, desde BBC Mods.",
+    optional: "Opcional", download: "Descargar", take: "Quitar", downloadAll: "Descargar e instalar todo", itemRemoved: "quitado",
     pester: "Arte de Pester y Fappages", pesterText: "Retratos de perfil e iconos de las dos aplicaciones del móvil.",
     mandy: "Textura de piel de Mandy", mandyText: "Ajuste en la textura del cuerpo del personaje.",
     states: { original: "Necesario", installed: "Activado", partial: "Otra versión", unknown: "Versión desconocida", missing: "Archivo no encontrado" },
@@ -90,11 +96,21 @@ function show(status) {
   }
   for (const row of $$("[data-id]")) {
     const mods = row.dataset.id === "mods";
-    const info = mods ? { state: status.mods } : status.items.find((i) => i.id === row.dataset.id);
+    const info = mods ? { state: status.mods } : row.dataset.id === "animations" ? null : status.items.find((i) => i.id === row.dataset.id);
     const label = $(".state", row);
     label.textContent = T.states[info?.state] ?? "";
     label.dataset.state = info?.state ?? "";
     if (mods) continue;
+    if (row.dataset.id === "animations") {
+      const there = status.animations === "installed";
+      label.textContent = there ? T.states.installed : status.animations === "partial" ? T.states.partial : T.optional;
+      label.dataset.state = there ? "installed" : "optional";
+      const button = $("button", row);
+      button.textContent = there ? T.take : T.download;
+      button.dataset.action = there ? "restore" : "install";
+      allow(button, status.recorded);
+      continue;
+    }
     row.title = info?.file ?? "";
     const button = $("button", row);
     const restore = info?.state === "installed" || (info?.state === "missing" && info.backup);
@@ -108,7 +124,11 @@ function show(status) {
   const removable = status.recorded;
   $("#title").textContent = complete ? T.titleDone : recorded ? T.titleUpdate : T.titleInstall;
   $("#install").textContent = complete ? T.again : recorded ? T.updateAll : T.installAll;
-  $("#install").classList.toggle("main", !!ready && !complete);
+  const fetch = !status.bundled && status.animations !== "installed";
+  $("#download").textContent = T.downloadAll;
+  $("#download").hidden = !fetch;
+  allow($("#download"), ready && status.version);
+  $("#install").classList.toggle("main", !!ready && !complete && !fetch);
   allow($("#install"), ready && status.version);
   $("#remove").textContent = T.removeAll;
   $("#remove").hidden = !removable;
@@ -137,12 +157,17 @@ for (const row of $$("[data-id]:not([data-id=mods])")) {
     const { action } = e.currentTarget.dataset;
     const name = $("h2", row).textContent;
     say(T.checking);
-    call("run", { action, item: row.dataset.id }, `${name}: ${action === "install" ? T.itemInstalled : T.itemRestored}.`);
+    call("run", { action, item: row.dataset.id }, `${name}: ${action === "install" ? T.itemInstalled : row.dataset.id === "animations" ? T.itemRemoved : T.itemRestored}.`);
   };
 }
 $("#install").onclick = () => {
   say(T.checking);
   call("run", { action: "install", item: null }, T.allInstalled);
+};
+
+$("#download").onclick = () => {
+  say(T.checking);
+  call("run", { action: "download", item: null }, T.allInstalled);
 };
 
 // Desinstalar pede um segundo clique.

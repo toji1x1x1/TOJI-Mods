@@ -1,5 +1,5 @@
-﻿# Makes the public installer: the compiled program with the package of the mods (a zip) after it.
-# It leaves out the animations of Velvet and the extra poses of Lucia Emotes.
+# Makes the public installer: the compiled program with the package of the mods (a zip) after it.
+# The animations of Velvet and the extra poses of Lucia Emotes are not in it: the installer downloads them from BBC Mods when asked.
 param(
   [Parameter(Mandatory)][string]$Version,
   [Parameter(Mandatory)][string]$Dll,

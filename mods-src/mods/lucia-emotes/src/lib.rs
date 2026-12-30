@@ -776,7 +776,8 @@ fn register_mod_settings() {
     );
     sdk::register_switch(
         GROUP,
-        "lucia_emotes.move_to_cancel",
+        // (Under its old name everybody has it on: that was the default, and it is saved.)
+        "lucia_emotes.walk_to_stop",
         "Move to Cancel Emote",
         "Off: only the stop button ends an emote. On: walking ends it too.",
         cb_move_cancel_get,

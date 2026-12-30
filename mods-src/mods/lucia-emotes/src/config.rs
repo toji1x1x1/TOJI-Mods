@@ -13,7 +13,7 @@ use crate::sdk;
 pub struct EmoteConfig {
     pub enabled: bool,
     /// (Another name than before: what older versions saved was their default, not a choice.)
-    #[serde(rename = "walking_ends_emote")]
+    #[serde(rename = "walk_to_stop")]
     pub move_to_cancel: bool,
     pub expressions_enabled: bool,
     pub panim_jiggle_enabled: bool,
@@ -114,9 +114,9 @@ mod tests {
 
     #[test]
     fn walking_ends_an_emote_only_if_the_player_wants_it() {
-        let old: EmoteConfig = serde_json::from_str(r#"{"move_to_cancel":true}"#).unwrap();
+        let old: EmoteConfig = serde_json::from_str(r#"{"move_to_cancel":true,"walking_ends_emote":true}"#).unwrap();
         assert!(!old.move_to_cancel && !EmoteConfig::default().move_to_cancel);
-        let chosen: EmoteConfig = serde_json::from_str(r#"{"walking_ends_emote":true}"#).unwrap();
+        let chosen: EmoteConfig = serde_json::from_str(r#"{"walk_to_stop":true}"#).unwrap();
         assert!(chosen.move_to_cancel);
     }
 

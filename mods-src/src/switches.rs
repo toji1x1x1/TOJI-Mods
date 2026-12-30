@@ -543,8 +543,8 @@ pub fn full_log() -> bool {
     tracing::level_filters::STATIC_MAX_LEVEL >= tracing::level_filters::LevelFilter::INFO
 }
 
-/// Settings of mods that are no longer here.
-const RETIRED_KEYS: [&str; 2] = ["bbcvi_hook.enabled", "first_person.enabled"];
+/// Settings of mods that are no longer here, and those that go by another name now so that the old default does not stay.
+const RETIRED_KEYS: [&str; 3] = ["bbcvi_hook.enabled", "first_person.enabled", "lucia_emotes.move_to_cancel"];
 
 /// The same text without the retired keys and the titles they leave empty. None if it has none.
 fn without_retired(text: &str) -> Option<String> {
@@ -905,6 +905,12 @@ mod tests {
         assert!(!migrate_ini(&old, &new).unwrap(), "an existing toji.ini is never replaced");
         assert_eq!(std::fs::read_to_string(&new).unwrap(), "undress.on = 1\n");
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn walking_does_not_end_emotes_because_an_old_version_saved_it() {
+        let text = "; Lucia Emotes\nlucia_emotes.enabled = 1\nlucia_emotes.move_to_cancel = 1\n";
+        assert_eq!(without_retired(text).as_deref(), Some("; Lucia Emotes\nlucia_emotes.enabled = 1\n"));
     }
 
     #[test]

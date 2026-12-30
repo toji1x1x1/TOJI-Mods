@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://github.com/toji1x1x1/TOJI-Mods/releases/latest"><b>Download</b></a> &nbsp;•&nbsp;
   <a href="#installation"><b>Installation</b></a> &nbsp;•&nbsp;
+  <a href="#in-game-images"><b>In-game images</b></a> &nbsp;•&nbsp;
   <a href="#included-mods"><b>Included mods</b></a> &nbsp;•&nbsp;
   <a href="#ostimgta-support"><b>OStimGTA</b></a> &nbsp;•&nbsp;
   <a href="https://github.com/toji1x1x1/TOJI-Mods/issues/new"><b>Report a problem</b></a>
@@ -31,6 +32,19 @@ The project carries on the BBC mods with different ideas, integrations and new f
 > [!IMPORTANT]
 > **Adults only (18+).** This is a non-profit fan project. It is not affiliated with or endorsed by the owners of the game. You need your own copy of the game: none of its files are distributed here.
 
+## In-game images
+
+**Velvet:** talking to someone on the street
+
+![Velvet: a small window with the choices Smooth Compliment, Bold Move and Walk Away beside the two characters](.github/images/game-flirt.jpg)
+
+**Body Studio:** inside the safehouse wardrobe
+
+![Body Studio tab in the wardrobe, with presets, character swap, face, hair, makeup, tattoos and body shape](.github/images/game-body-studio.jpg)
+
+**TOJI Menu:** the Extras tab
+
+![TOJI menu open on the Extras tab, beside the character](.github/images/game-extras.jpg)
 ## Installation
 
 <p align="center"><img src=".github/images/installation.gif" width="760" alt="Six steps: run the installer, choose the Tequila folder, choose the game folder, click Download and install all, click Confirm, start the game and press Home"></p>

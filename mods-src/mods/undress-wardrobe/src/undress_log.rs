@@ -141,6 +141,9 @@ pub(crate) fn ms() -> u128 {
 }
 
 pub(crate) fn log(line: String) {
+    if !bbc_mods::switches::full_log() {
+        return;
+    }
     if WRITTEN.fetch_add(1, Ordering::Relaxed) >= MAX_LINES {
         return;
     }
@@ -473,6 +476,7 @@ fn writer() {
 static LOG_ON: AtomicBool = AtomicBool::new(false);
 
 pub fn install(base: usize, log_on: bool) {
+    let log_on = log_on && bbc_mods::switches::full_log();
     LOG_ON.store(log_on, Ordering::Release);
     BASE.store(base, Ordering::Release);
     let _ = ms();
@@ -485,7 +489,7 @@ pub fn install(base: usize, log_on: bool) {
         // SAFETY: the entry bytes are checked by `detour` before anything is changed; runs before the title starts.
         match bbc_mods::host::detour_rip(base + rva, entry, rip, stubs + i * STUB_STRIDE, &UNDRESS_ORIGS[i]) {
             Ok(()) => placed += 1,
-            Err(e) => log(format!("hook {name} NOT placed: {e}")),
+            Err(e) => tracing::warn!("undress: hook {name} NOT placed: {e}"),
         }
     }
     // SAFETY: as above.
@@ -493,7 +497,9 @@ pub fn install(base: usize, log_on: bool) {
     tracing::info!("wardrobe: script frame subscription={subscribed}");
     log(format!("undress log: {placed}/{} hooks placed", PROBES.len()));
     tracing::info!("undress log: {placed}/{} hooks placed", PROBES.len());
-    let _ = std::thread::Builder::new().name("undress-log".into()).spawn(writer);
+    if bbc_mods::switches::full_log() {
+        let _ = std::thread::Builder::new().name("undress-log".into()).spawn(writer);
+    }
 }
 
 // Every probe needs its own stub: the stub list in `stubs!` must name 0..PROBES.len()-1.

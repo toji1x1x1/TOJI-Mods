@@ -155,15 +155,21 @@ fn log_of(target: &str) -> Log {
 }
 
 impl Logs {
-    pub fn open(folder: &Path) -> Option<Self> {
+    /// Without `full`, the few lines left all go to `toji.log`.
+    pub fn open(folder: &Path, full: bool) -> Option<Self> {
         let open = |name: &str| {
             let file = OpenOptions::new().create(true).write(true).truncate(true).open(folder.join(name));
             file.ok().map(Mutex::new)
         };
         Some(Self {
             core: open("toji.log")?,
-            body: open("vi-body.log"),
+            body: if full { open("vi-body.log") } else { None },
         })
+    }
+
+    /// A line that is always written, whatever the level is.
+    pub fn note(&self, line: &str) {
+        let _ = writeln!(self.core.lock().unwrap_or_else(|e| e.into_inner()), "{line}");
     }
 }
 
@@ -218,7 +224,7 @@ mod tests {
         std::fs::create_dir_all(&folder).unwrap();
         let subscriber = tracing_subscriber::fmt()
             .with_ansi(false)
-            .with_writer(Logs::open(&folder).unwrap())
+            .with_writer(Logs::open(&folder, true).unwrap())
             .finish();
         tracing::subscriber::with_default(subscriber, || {
             tracing::info!(target: "vi_body::x", "from the body");
@@ -233,6 +239,10 @@ mod tests {
             assert!(log.contains(text), "{name}: {log}");
             assert_eq!(log.lines().count(), 1, "{name}: {log}");
         }
+        std::fs::remove_file(folder.join("vi-body.log")).unwrap();
+        let quiet = tracing_subscriber::fmt().with_ansi(false).with_writer(Logs::open(&folder, false).unwrap()).finish();
+        tracing::subscriber::with_default(quiet, || tracing::warn!(target: "vi_body::x", "a warning"));
+        assert!(!folder.join("vi-body.log").exists() && read("toji.log").contains("a warning"));
         std::fs::remove_dir_all(&folder).unwrap();
     }
 }

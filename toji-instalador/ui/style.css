@@ -51,6 +51,7 @@ output, .row p { display: block; margin: 2px 0 0; color: var(--muted); font-size
 }
 .state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px rgba(var(--c), 0.8); }
 .state:empty { display: none; }
+#source { display: block; width: fit-content; color: #ffc2e4; text-underline-offset: 2px; }
 .state[data-state="installed"] { --c: 111, 240, 218; }
 .state[data-state="optional"] { --c: 188, 198, 218; }
 .tag {

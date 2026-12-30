@@ -9,6 +9,13 @@ description = "Universal standalone DLL bundle of released BBC mods (Mod Setting
 name = "TOJI"
 crate-type = ["cdylib", "rlib"]
 
+[features]
+# Without the detailed log lines: only warnings and errors are compiled in.
+# To look for a bug: cargo build --release --no-default-features --features full-log
+default = ["quiet"]
+quiet = ["tracing/release_max_level_warn"]
+full-log = ["vi-body/appearance-trace"]
+
 [dependencies]
 bbc-mods = { path = ".." }
 classic-mode = { path = "../mods/classic-mode" }
@@ -17,7 +24,7 @@ undress-wardrobe = { path = "../mods/undress-wardrobe" }
 car_wardrobe = { path = "../mods/car-wardrobe", features = ["bundled"] }
 lucia-emotes = { path = "../mods/lucia-emotes", features = ["bundled"] }
 toji-ui = { path = "../ui" }
-vi-body = { path = "../mods/vi-body/crates/vi-body", features = ["bundled", "appearance-trace"] }
+vi-body = { path = "../mods/vi-body/crates/vi-body", features = ["bundled"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "ansi"] }
 windows-sys = { version = "0.61", features = [

@@ -516,16 +516,51 @@ fn ini_path() -> Option<PathBuf> {
     }
     let root = launcher_root()?;
     let path = root.join("mods").join("toji.ini");
-    MIGRATED.call_once(|| match migrate_ini(&root.join("mods.ini"), &path) {
-        Ok(true) => tracing::info!("mod settings: mods.ini copied to {}", path.display()),
-        Ok(false) => {}
-        Err(e) => tracing::warn!("mod settings: mods.ini not copied to {}: {e}", path.display()),
+    MIGRATED.call_once(|| {
+        match migrate_ini(&root.join("mods.ini"), &path) {
+            Ok(true) => tracing::info!("mod settings: mods.ini copied to {}", path.display()),
+            Ok(false) => {}
+            Err(e) => tracing::warn!("mod settings: mods.ini not copied to {}: {e}", path.display()),
+        }
+        if let Ok(text) = std::fs::read_to_string(&path)
+            && let Some(clean) = without_retired(&text)
+            && let Err(e) = write_whole(&path, &clean)
+        {
+            tracing::warn!("mod settings: old entries not removed: {e}");
+        }
     });
     Some(path)
 }
 
+/// False in the DLL people get: it is built without the detailed log lines (feature `quiet` of `payload`).
+pub fn full_log() -> bool {
+    tracing::level_filters::STATIC_MAX_LEVEL >= tracing::level_filters::LevelFilter::INFO
+}
+
 /// Settings of mods that are no longer here.
 const RETIRED_KEYS: [&str; 2] = ["bbcvi_hook.enabled", "first_person.enabled"];
+
+/// The same text without the retired keys and the titles they leave empty. None if it has none.
+fn without_retired(text: &str) -> Option<String> {
+    let mut out: Vec<&str> = Vec::new();
+    let mut found = false;
+    let mut lines = text.split_inclusive('\n').peekable();
+    while let Some(line) = lines.next() {
+        if !line.split_once('=').is_some_and(|(key, _)| RETIRED_KEYS.contains(&key.trim())) {
+            out.push(line);
+            continue;
+        }
+        found = true;
+        let ends = lines.peek().is_none_or(|next| next.trim().is_empty() || next.starts_with(';'));
+        if ends && out.last().is_some_and(|last| last.starts_with("; ")) {
+            out.pop();
+            if out.last().is_some_and(|last| last.trim().is_empty()) {
+                out.pop();
+            }
+        }
+    }
+    found.then(|| out.concat())
+}
 
 /// Fills the new file from the old one, only if there is no new one yet. The old file stays as it is.
 fn migrate_ini(old: &std::path::Path, new: &std::path::Path) -> std::io::Result<bool> {
@@ -857,6 +892,15 @@ mod tests {
         assert!(!migrate_ini(&old, &new).unwrap(), "an existing toji.ini is never replaced");
         assert_eq!(std::fs::read_to_string(&new).unwrap(), "undress.on = 1\n");
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn retired_keys_leave_an_existing_file() {
+        let text = "; Mod Settings.\n\n; BBCVIHook\nbbcvi_hook.enabled = 0\n\n; Undress\nundress.on = 0\n\n; First Person\nfirst_person.enabled = 0\n\n; X\nfirst_person.enabled = 1\nx.y = 2\n";
+        let clean = "; Mod Settings.\n\n; Undress\nundress.on = 0\n\n; X\nx.y = 2\n";
+        assert_eq!(without_retired(text).as_deref(), Some(clean));
+        assert_eq!(without_retired(&text.replace('\n', "\r\n")), Some(clean.replace('\n', "\r\n")));
+        assert_eq!(without_retired(clean), None);
     }
 
     #[test]

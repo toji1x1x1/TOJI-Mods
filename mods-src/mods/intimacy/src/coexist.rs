@@ -57,6 +57,9 @@ pub(crate) fn pause(now: u64) -> bool {
         toji_ui::keep_game_out(false);
         toji_ui::reserve_key(0);
     }
+    if scene {
+        crate::escort::count_scene(now);
+    }
     if scene && !ENDED.swap(true, Ordering::AcqRel) {
         // (A companion stays: it may be the very one of that scene.)
         crate::stop_scene("a scene of OStimGTA begins");

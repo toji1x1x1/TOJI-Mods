@@ -8,7 +8,7 @@ The project carries on the BBC mods with different ideas, integrations and new f
 
 | | |
 |---|---|
-| **Version** | 1.6.4 |
+| **Version** | 1.6.7 |
 | **Compatible with** | Tequila 0.8.2, **Native Rendering only** |
 | **Classic version** | Untested: we don't know whether it works |
 | **Menu key** | **Home** |
@@ -30,7 +30,7 @@ The project carries on the BBC mods with different ideas, integrations and new f
 2. Download **`TOJI-Installer`** from the [latest release](https://github.com/toji1x1x1/TOJI-Mods/releases/latest) and run it.
 3. Choose your Tequila folder and your game folder.
 4. Pick one:
-   - **Download and install all:** everything, including Velvet's optional animation packs (needs internet, about 90 MB).
+   - **Download and install all:** everything, including Velvet's optional animation packs (needs internet, about 76 MB).
    - **Install all:** everything except the animation packs. You can add them later with the **Download** button next to **Velvet animation packs**.
 5. Start the game in Native Rendering and press **Home**.
 
@@ -39,11 +39,23 @@ The project carries on the BBC mods with different ideas, integrations and new f
 > - **Mandy skin texture:** adjusts the texture of Mandy's body.
 > - **Pester and Fappages art:** adds the profile portraits and the icons of the two phone apps.
 
-**About Velvet's animation packs:** adult content, 18+. They come from the [BBC Mods](https://github.com/Bd105/bbc-mods) project, which publishes them, and are not stored in this repository or inside the installer. The download also brings the climax effects and 12 extra poses for Lucia Emotes, is checked before anything is copied, and can be removed with one click. Without the packs, Velvet's own scenes have no animations.
+**About Velvet's animation packs:** adult content, 18+. They come from **[our own Velvet-Animations repository](https://github.com/toji1x1x1/Velvet-Animations)**, which is dedicated only to animations.
+
+- **Your choice:** nothing is downloaded until you click **Download** and then confirm. The installer shows the address, and you can click it to see the repository first.
+- **Animations only:** the download has Velvet's scenes, the climax effects and 12 extra poses for Lucia Emotes. There are no programs in it.
+- **Checked:** the installer compares the files with a SHA-256 stored inside it. If anything is different, nothing is installed.
+- **Easy to remove:** one click removes the packs. Without them, Velvet's own scenes have no animations.
 
 The installer is available in English, Portuguese and Spanish. It keeps your own presets and settings, sets older versions of the same mods aside, and changes two game files after saving a copy of the originals. **Uninstall all** removes the mods and puts the originals back.
 
-It is not digitally signed, so Windows may show a warning the first time. Only download it from this page. The SHA-256 of each file is in the release notes.
+**Windows may show "Windows protected your PC" the first time.** This happens because the installer is not digitally signed. Only download it from this page. To check your copy, run this command in PowerShell and compare the result with the SHA-256 in the release notes:
+
+```powershell
+Get-FileHash .\TOJI-Installer-*.exe
+```
+
+If they match, choose **More info** and then **Run anyway**. All the source code is in this repository.
+
 ## Included mods
 
 | Module | What it does |
@@ -60,6 +72,8 @@ It is not digitally signed, so Windows may show a warning the first time. Only d
 | **TOJIHook** | Loads ViceHook `.asi` plugins, VISE plugins and Luau scripts from `mods\TOJIHook`. Based on [BBCVIHook](https://github.com/Bd105/BBCVIHook). It only starts when there is something to load, and it steps back when VISE or ViceHook is installed on its own. It comes ready-made in the installer; its source code is not in this repository. |
 
 ### Velvet in detail
+
+![Velvet: 348 animation clips in 26 optional packs, 4 phone apps, 3 languages, faces, voices, animation framework, clubs, dancing with NPCs and controllers](.github/images/velvet.jpg)
 
 **Velvet is the continuation of VISF** (the Intimacy module of [BBC Mods](https://github.com/Bd105/bbc-mods), by fxceless, Bd105 and contributors), adapted to Tequila's Native Rendering. It keeps VISF's systems and adds its own fixes, a new interface and translations.
 
@@ -78,6 +92,7 @@ It is not digitally signed, so Windows may show a warning the first time. Only d
 
 - **Three languages.** The menu, prompts, notices, flirting and club texts are available in **English, Brazilian Portuguese and Spanish**. Some phone conversations are still in English.
 - **Flirting (F8 or the native Flirt prompt).** Talks to the NPC closest to the center of the screen. Smooth or bold lines, adjustable rejection odds, and an option to talk to any gender. The NPC ignores threats and stays in place while the conversation lasts, then gets its normal behavior back.
+- **Street clients.** They come on foot, only if they are alone, and pay as they leave when the OStimGTA scene lasted 30 seconds or more.
 - **Dancing with NPCs.** Up to six nearby NPCs join in, move closer without interrupting the clip, follow you with their head and neck, and walk back to what they were doing afterwards.
 - **Club.** Adjustable client refusal chance, mouse-wheel zoom while dancing, a smoothed, per-frame pole camera, and the outfit worn before the shift is given back at the end.
 - **With OStimGTA.** OStimGTA takes over almost all animations, and Velvet rests while its menu or a scene is open. See [OStimGTA support](#ostimgta-support).
@@ -85,6 +100,8 @@ It is not digitally signed, so Windows may show a warning the first time. Only d
 The animation packs for the paired scenes are optional: get them with the **Download** button in the [installer](#installation).
 
 ### Fixes in detail
+
+![Fixes: mouse wheel, pause menu clicks, lasting makeup and steadier hair. More fixes are on the way](.github/images/fixes.jpg)
 
 | Option | How it works |
 |---|---|
@@ -95,11 +112,17 @@ The animation packs for the paired scenes are optional: get them with the **Down
 
 Modules check the target bytes before hooking the game. If they are not the expected ones, that part stays off.
 
+**More fixes are coming in future versions.** If something bothers you in the game, [open an issue](https://github.com/toji1x1x1/TOJI-Mods/issues/new) and tell us.
+
 ## OStimGTA support
+
+![OStimGTA is optional and recommended: animations from other games, more variety, the TOJI look, and it works together with Velvet](.github/images/ostimgta.jpg)
 
 **OStimGTA**, by charleskleinman, is a separate and **optional** mod. It is not part of TOJI Mods and does not come with it.
 
 **Official repository: https://github.com/charleskleinman/OStimGTA**
+
+**For the fullest and most immersive experience, we recommend having it installed.** Its big advantage is variety: its installer can import OStim Standalone animation packs made for other games, so you can choose from many different animations.
 
 What TOJI Mods does when it is installed:
 - **While OStimGTA is active, it is responsible for almost all animations.**
@@ -151,7 +174,7 @@ Changes made in the OStimGTA tab of the TOJI menu take effect the next time the 
 ### Troubleshooting
 - **The tab is grey:** `OStimGTA.asi` was not loaded. Check the folder from step 4.
 - **The menu opens but there are no animations:** the `OStimGTA\` folder is missing next to the `.asi` file. Run its installer again.
-- **Anything else:** check `logs\toji.log` in your Tequila folder. It is restarted every time the game opens, so copy it before launching again.
+- **Anything else:** check `logs\toji.log` in your Tequila folder. It only has warnings and errors, stays on your PC and is restarted every time the game opens, so copy it before launching again.
 
 ## Found a problem? Open an issue
 
@@ -187,14 +210,14 @@ The installer is made by `toji-instalador\montar-publico.ps1`. GitHub builds eac
 ### What is not included
 
 - OStimGTA. Get it from its official repository.
-- Velvet's animation packs and the extra poses of Lucia Emotes. The installer downloads them from BBC Mods if you want them.
+- Velvet's animation packs and the extra poses of Lucia Emotes. They are in [Velvet-Animations](https://github.com/toji1x1x1/Velvet-Animations), and the installer downloads them if you want them.
 - Game files.
 - The source code of TOJIHook.
 ## Credits
 
 | Author | Contribution | License |
 |---|---|---|
-| **fxceless**, **[Bd105](https://github.com/Bd105/bbc-mods)** and contributors | BBC Mods and Intimacy (VISF), which TOJI and Velvet are based on | GPL-3.0 |
+| **fxceless**, **[Bd105](https://github.com/Bd105/bbc-mods)** and contributors | BBC Mods and Intimacy (VISF), which TOJI and Velvet are based on, and the original release of Velvet's animation packs | GPL-3.0 |
 | **toji1x1x1** | TOJI Mods and Velvet: continuation, integrations and new fixes | GPL-3.0 |
 | **[FiveNine](https://github.com/FiveNine/truekeys)**, with research by **Night6767** | TrueKeys: mouse wheel and mouse support in the pause menu | GPL-3.0-only |
 | **[Vausito](https://github.com/Vausito/persistent-makeup)** | Persistent Makeup | MIT |

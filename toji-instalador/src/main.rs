@@ -40,6 +40,9 @@ struct Status {
     /// Installed by this program, so it can also remove them.
     recorded: bool,
     animations: Option<files::State>,
+    /// The mods are there, so the animations can be added.
+    present: bool,
+    source: &'static str,
     bundled: bool,
     items: Vec<Info>,
 }
@@ -81,6 +84,8 @@ fn read_status(app: &App) -> Status {
         mods: folders.tequila.as_ref().map(|t| mods::state(t, app.version.as_deref())),
         recorded: folders.tequila.as_ref().is_some_and(|t| mods::recorded(t)),
         animations: folders.tequila.as_ref().map(|t| animations::state(t)),
+        present: folders.tequila.as_ref().is_some_and(|t| mods::present(t)),
+        source: animations::PAGE,
         bundled: app.bundled,
         items: folders.game.iter().flat_map(|g| ITEMS.map(|i| i.info(g))).collect(),
         folders,
@@ -212,6 +217,13 @@ async fn run(handle: AppHandle, app: State<'_, App>, action: String, item: Optio
     Ok(read_status(&app))
 }
 
+/// The page the animations come from, in the player's browser.
+#[tauri::command]
+fn open_source() {
+    let windows = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
+    let _ = std::process::Command::new(Path::new(&windows).join("explorer.exe")).arg(animations::PAGE).spawn();
+}
+
 fn game_running() -> bool {
     use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
     use windows_sys::Win32::System::Diagnostics::ToolHelp::{
@@ -250,7 +262,7 @@ fn main() {
             *app.state::<App>().folders.lock().unwrap() = folders;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![status, set_language, pick_folder, run])
+        .invoke_handler(tauri::generate_handler![status, set_language, pick_folder, run, open_source])
         .run(tauri::generate_context!())
         .expect("não foi possível abrir a janela");
 }

@@ -284,8 +284,18 @@ pub unsafe extern "C" fn bbc_sdk_log(utf8_ptr: *const u8, utf8_len: usize) {
     }
     let bytes = unsafe { std::slice::from_raw_parts(utf8_ptr, utf8_len) };
     if let Ok(s) = std::str::from_utf8(bytes) {
-        tracing::info!("{s}");
+        if is_problem(s) {
+            tracing::warn!("{s}");
+        } else {
+            tracing::info!("{s}");
+        }
     }
+}
+
+/// A line of a plugin has no level: one that tells of a failure stays in the short log too.
+fn is_problem(line: &str) -> bool {
+    let line = line.to_ascii_lowercase();
+    ["failed", "error", "crash", "could not"].iter().any(|word| line.contains(word))
 }
 
 fn init_logging() {
@@ -302,7 +312,10 @@ fn init_logging() {
         .unwrap_or_else(|| PathBuf::from("."))
         .join("logs");
     let _ = std::fs::create_dir_all(&log_dir);
-    if let Some(logs) = parts::Logs::open(&log_dir) {
+    let full = bbc_mods::switches::full_log();
+    lucia_emotes::FULL_LOG.store(full, std::sync::atomic::Ordering::Release);
+    if let Some(logs) = parts::Logs::open(&log_dir, full) {
+        logs.note(concat!("TOJI.dll v", env!("CARGO_PKG_VERSION")));
         let _ = tracing_subscriber::fmt()
             .with_ansi(false)
             .with_target(false)

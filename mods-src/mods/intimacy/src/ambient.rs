@@ -87,8 +87,71 @@ pub(super) struct Candidate {
     pub club: Option<&'static str>,
 }
 
+/// So near two people stay who belong together. (Not asked in a club, where all stand close.)
+const TOGETHER_M: f32 = 2.5;
+/// Between two looks at the people around, and how old a look may be.
+const LOOK_MS: u64 = 1_200;
+const LOOK_OLD_MS: u64 = 5_000;
+const LOOK_M: f32 = 22.0;
+
+type People = Vec<(u32, Vec3)>;
+
+/// Who stood where around the player, twice: whoever is beside the same person both times is with them,
+/// and not alone. Two who only pass each other are apart by then.
+struct Crowd {
+    before: (u64, People),
+    last: (u64, People),
+}
+
+impl Crowd {
+    const fn new() -> Self {
+        Self { before: (0, Vec::new()), last: (0, Vec::new()) }
+    }
+
+    fn look(&mut self, now: u64, people: impl FnOnce() -> People) {
+        if self.last.0 != 0 && now.saturating_sub(self.last.0) < LOOK_MS {
+            return;
+        }
+        self.before = std::mem::replace(&mut self.last, (now, people()));
+    }
+
+    fn accompanied(&self, now: u64, people: &People, who: u32, within: f32) -> bool {
+        let beside = |all: &People| -> Vec<u32> {
+            let Some(&(_, at)) = all.iter().find(|p| p.0 == who) else { return Vec::new() };
+            all.iter().filter(|p| p.0 != who && p.1.dist_2d(at) <= within && (p.1.z - at.z).abs() < 1.5).map(|p| p.0).collect()
+        };
+        let here = beside(people);
+        if here.is_empty() {
+            return false;
+        }
+        let earlier = [&self.last, &self.before].into_iter().find(|(at, all)| {
+            *at != 0 && (LOOK_MS / 2..=LOOK_OLD_MS).contains(&now.saturating_sub(*at)) && all.iter().any(|p| p.0 == who)
+        });
+        match earlier {
+            Some((_, all)) => beside(all).iter().any(|h| here.contains(h)),
+            // (Not seen before: somebody beside them is enough.)
+            None => true,
+        }
+    }
+}
+
+fn people_around(player: usize, pos: Vec3) -> People {
+    let mut all = Vec::new();
+    for_each_live_ped(player, |ped, at, _| {
+        if pos.dist_2d(at) <= LOOK_M
+            && (crate::rva::is_ped_female_human(ped) || crate::rva::is_ped_male_human(ped))
+            && !is_ped_dead_or_dying(ped)
+            && let Some(handle) = entity_handle(ped)
+        {
+            all.push((handle, at));
+        }
+    });
+    all
+}
+
 pub(super) struct Schedule {
     next_ms: u64,
+    crowd: Crowd,
     rolls: u64,
     // Skip protected candidates on subsequent automatic scans without
     // changing the player's manual interaction cooldowns.
@@ -149,6 +212,7 @@ impl Schedule {
     pub const fn new() -> Self {
         Self {
             next_ms: 0,
+            crowd: Crowd::new(),
             rolls: 0,
             skipped: crate::flirt::CooldownList::new(),
         }
@@ -173,6 +237,11 @@ impl Schedule {
         self.skipped.record(handle, now);
     }
 
+    /// Often, while somebody could come: ind needs to know who belongs together.
+    pub fn look_around(&mut self, now: u64, player: usize, pos: Vec3) {
+        self.crowd.look(now, || people_around(player, pos));
+    }
+
     pub fn poll(
         &mut self,
         now: u64,
@@ -181,7 +250,11 @@ impl Schedule {
         pos: Vec3,
         cooldowns: &mut crate::flirt::CooldownList,
     ) -> Option<Candidate> {
-        if !enabled() || crate::focus::held() || !self.due(now) || !guard::free_roam() {
+        if !enabled() || crate::focus::held() {
+            return None;
+        }
+        self.look_around(now, player, pos);
+        if !self.due(now) || !guard::free_roam() {
             return None;
         }
         let club = crate::flirt::detect_club_context(pos);
@@ -197,7 +270,7 @@ impl Schedule {
         self.find(now, who, player, pos, cooldowns)
     }
 
-    /// Somebody on foot near the player who could come. Never anybody in a vehicle.
+    /// Somebody on foot near the player who could come, and in the street only who is alone. Never anybody in a vehicle.
     pub fn find(
         &mut self,
         now: u64,
@@ -215,6 +288,7 @@ impl Schedule {
             ActiveProtagonist::Lucia => (4.0, 2.2),
             ActiveProtagonist::Jason => (3.5, 2.0),
         };
+        let people = if club.is_some() { Vec::new() } else { people_around(player, pos) };
         let mut best = None;
         let mut best_score = f32::INFINITY;
         for_each_live_ped(player, |ped, target, _| {
@@ -236,6 +310,7 @@ impl Schedule {
                 || self.skipped.is_cooled_down(handle, now)
                 || crate::bootycall::is_dismissing_ped(ped, handle)
                 || get_interior_at_coords(target) != interior
+                || (club.is_none() && self.crowd.accompanied(now, &people, handle, TOGETHER_M))
             {
                 return;
             }
@@ -286,6 +361,24 @@ mod tests {
             assert!(!schedule.due(1000 + delay - 1));
             assert!(schedule.due(1000 + delay));
         }
+    }
+
+    #[test]
+    fn only_people_who_are_alone_come() {
+        let at = |x: f32, y: f32| Vec3::new(x, y, 0.0);
+        // 1 and 2 walk together; 3 and 4 pass each other; 5 stands alone.
+        let first = vec![(1, at(0.0, 0.0)), (2, at(1.0, 0.0)), (3, at(10.0, 0.0)), (4, at(10.0, 4.0)), (5, at(-9.0, 0.0))];
+        let then = vec![(1, at(0.0, 2.0)), (2, at(1.0, 2.1)), (3, at(10.0, 1.8)), (4, at(10.0, 2.2)), (5, at(-9.0, 0.0)), (6, at(-9.0, 9.0)), (7, at(-8.0, 9.0))];
+        let mut crowd = Crowd::new();
+        crowd.look(1_000, || first);
+        crowd.look(1_500, || panic!("too soon"));
+        let with = |who| crowd.accompanied(2_300, &then, who, TOGETHER_M);
+        assert!(with(1) && with(2), "a couple");
+        assert!(!with(3) && !with(4), "they only pass");
+        assert!(!with(5));
+        assert!(with(6), "just arrived, and somebody is beside them");
+        // An old look says nothing any more.
+        assert!(crowd.accompanied(60_000, &then, 3, TOGETHER_M));
     }
 
     #[test]

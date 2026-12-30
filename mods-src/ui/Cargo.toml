@@ -1,7 +1,7 @@
 [package]
 name = "toji-ui"
 # The version of TOJI Mods: the menu's footer shows it and the installer is made with it. Changed only here.
-version = "1.6.4"
+version = "1.6.7"
 edition = "2024"
 license = "GPL-3.0-or-later"
 description = "TOJI's own windows over the game: the settings menu, the choice dialog and the OBody list"

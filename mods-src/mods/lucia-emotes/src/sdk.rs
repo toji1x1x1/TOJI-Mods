@@ -90,6 +90,9 @@ pub fn init(tls_index: u32) -> bool {
     });
 
     let _ = LOG_FILE.get_or_init(|| {
+        if !crate::FULL_LOG.load(Ordering::Acquire) {
+            return Mutex::new(None);
+        }
         let log_dir = root_dir().join("logs");
         let _ = fs::create_dir_all(&log_dir);
         let path = log_dir.join("lucia-emotes.log");

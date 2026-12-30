@@ -151,14 +151,23 @@ pub fn take_out(tequila: &Path, which: impl Fn(&str) -> bool) -> Result<(), Stri
     write_record(tequila, &record)
 }
 
-/// `Partial`: another version, or put there without this program.
+/// Installed by this program and still there: the player may have deleted them by hand, and the record stayed.
+pub fn present(tequila: &Path) -> bool {
+    recorded(tequila) && tequila.join(DLL).is_file()
+}
+
+/// `Partial`: another version, put there without this program, or with files missing.
 pub fn state(tequila: &Path, version: Option<&str>) -> State {
-    let dll = tequila.join(DLL).is_file() || tequila.join("mods/bbc_mods.dll").is_file();
+    if !tequila.join(DLL).is_file() && !tequila.join("mods/bbc_mods.dll").is_file() {
+        return State::Original;
+    }
+    let whole = |r: &Record| {
+        let needed = |f: &&Entry| !f.path.ends_with('/') && !is_players(&f.path) && !is_animation(&f.path);
+        r.files.iter().filter(needed).all(|f| target(tequila, &f.path).is_some_and(|p| p.is_file()))
+    };
     match read_record(tequila) {
-        Some(r) if dll && Some(r.version.as_str()) == version => State::Installed,
-        Some(_) => State::Partial,
-        None if dll => State::Partial,
-        None => State::Original,
+        Some(r) if Some(r.version.as_str()) == version && whole(&r) => State::Installed,
+        _ => State::Partial,
     }
 }
 
@@ -513,6 +522,16 @@ mod tests {
         let version = package_version(&mut zip).unwrap();
         let t = scratch("pronto");
         install(&t, &mut zip, |_| {}).unwrap();
+        assert_eq!(state(&t, Some(&version)), State::Installed);
+        // Deleted by hand, with the record left behind: they are not there, and installing puts them back.
+        fs::remove_file(t.join("mods/TOJIHook.dll")).unwrap();
+        assert_eq!(state(&t, Some(&version)), State::Partial);
+        fs::remove_file(t.join(DLL)).unwrap();
+        fs::remove_dir_all(t.join("mods/TOJIHook")).unwrap();
+        assert!(recorded(&t) && !present(&t));
+        assert_eq!(state(&t, Some(&version)), State::Original);
+        install(&t, &mut zip, |_| {}).unwrap();
+        assert!(present(&t) && t.join("mods/TOJIHook.dll").is_file() && t.join("mods/TOJIHook/compat/ViceHook.dll").is_file());
         assert_eq!(state(&t, Some(&version)), State::Installed);
         let record = read_record(&t).unwrap();
         assert_eq!(record.files.len(), zip.len() - 1);

@@ -7,7 +7,7 @@ const TEXTS = {
     html: "pt-BR", window: "TOJI Instalador", language: "Idioma", minimize: "Minimizar", close: "Fechar",
     tequilaFolder: "Pasta do Tequila", version: "Versão do Tequila compatível com estes mods", gameFolder: "Pasta do jogo",
     modsText: "Body Studio, Velvet, Lucia Emotes, guarda-roupa do carro, TOJIHook e instalador de presets.",
-    animations: "Pacotes de animação do Velvet", animationsText: "Cenas (18+) e poses extras, baixadas do BBC Mods.",
+    animations: "Pacotes de animação do Velvet", animationsText: "Cenas (18+) e poses extras, do nosso repositório:",
     optional: "Opcional", download: "Baixar", take: "Remover", downloadAll: "Baixar e instalar tudo", itemRemoved: "removido",
     pester: "Arte do Pester e do Fappages", pesterText: "Retratos de perfil e ícones dos dois aplicativos no celular.",
     mandy: "Textura de pele da Mandy", mandyText: "Ajuste na textura do corpo da personagem.",
@@ -20,12 +20,13 @@ const TEXTS = {
     sure: "Isto remove os mods e devolve os arquivos originais do jogo. Seus presets e ajustes ficam.",
     removed: "Mods removidos e arquivos originais de volta. Seus presets e ajustes continuam na pasta mods.",
     wait: "Espere terminar antes de fechar.",
+    askDownload: "Vou baixar 76 MB de {source}. São só animações, com conteúdo adulto (18+). Clique em Confirmar para continuar.",
   },
   en: {
     html: "en", window: "TOJI Installer", language: "Language", minimize: "Minimize", close: "Close",
     tequilaFolder: "Tequila folder", version: "Tequila version these mods work with", gameFolder: "Game folder",
     modsText: "Body Studio, Velvet, Lucia Emotes, car wardrobe, TOJIHook and preset installer.",
-    animations: "Velvet animation packs", animationsText: "Scenes (18+) and extra poses, from BBC Mods.",
+    animations: "Velvet animation packs", animationsText: "Scenes (18+) and extra poses, from our repository:",
     optional: "Optional", download: "Download", take: "Remove", downloadAll: "Download and install all", itemRemoved: "removed",
     pester: "Pester and Fappages art", pesterText: "Profile portraits and icons for the two phone apps.",
     mandy: "Mandy skin texture", mandyText: "Adjustment to the character's body texture.",
@@ -38,12 +39,13 @@ const TEXTS = {
     sure: "This removes the mods and brings back the original game files. Your presets and settings stay.",
     removed: "Mods removed and original files restored. Your presets and settings are still in the mods folder.",
     wait: "Wait until it has finished before closing.",
+    askDownload: "This downloads 76 MB from {source}. Only animations, with adult content (18+). Click Confirm to continue.",
   },
   es: {
     html: "es", window: "TOJI Instalador", language: "Idioma", minimize: "Minimizar", close: "Cerrar",
     tequilaFolder: "Carpeta de Tequila", version: "Versión de Tequila compatible con estos mods", gameFolder: "Carpeta del juego",
     modsText: "Body Studio, Velvet, Lucia Emotes, armario del coche, TOJIHook e instalador de presets.",
-    animations: "Paquetes de animación de Velvet", animationsText: "Escenas (18+) y poses extra, desde BBC Mods.",
+    animations: "Paquetes de animación de Velvet", animationsText: "Escenas (18+) y poses extra, de nuestro repositorio:",
     optional: "Opcional", download: "Descargar", take: "Quitar", downloadAll: "Descargar e instalar todo", itemRemoved: "quitado",
     pester: "Arte de Pester y Fappages", pesterText: "Retratos de perfil e iconos de las dos aplicaciones del móvil.",
     mandy: "Textura de piel de Mandy", mandyText: "Ajuste en la textura del cuerpo del personaje.",
@@ -56,10 +58,12 @@ const TEXTS = {
     sure: "Esto quita los mods y devuelve los archivos originales del juego. Tus presets y ajustes se quedan.",
     removed: "Mods quitados y archivos originales restaurados. Tus presets y ajustes siguen en la carpeta mods.",
     wait: "Espera a que termine antes de cerrar.",
+    askDownload: "Se descargarán 76 MB de {source}. Son solo animaciones, con contenido adulto (18+). Haz clic en Confirmar para continuar.",
   },
 };
 let T = TEXTS.en;
 let busy = false;
+let source = "";
 
 function speak(code) {
   T = TEXTS[code] ?? TEXTS.en;
@@ -108,7 +112,11 @@ function show(status) {
       const button = $("button", row);
       button.textContent = there ? T.take : T.download;
       button.dataset.action = there ? "restore" : "install";
-      allow(button, status.recorded);
+      allow(button, there ? status.recorded : status.present);
+      // Where the download comes from: written in the row, and on hover.
+      source = status.source.replace("https://", "");
+      $("#source").textContent = source;
+      $("#source").title = button.title = status.source;
       continue;
     }
     row.title = info?.file ?? "";
@@ -126,6 +134,7 @@ function show(status) {
   $("#install").textContent = complete ? T.again : recorded ? T.updateAll : T.installAll;
   const fetch = !status.bundled && status.animations !== "installed";
   $("#download").textContent = T.downloadAll;
+  $("#download").title = status.source;
   $("#download").hidden = !fetch;
   allow($("#download"), ready && status.version);
   $("#install").classList.toggle("main", !!ready && !complete && !fetch);
@@ -156,39 +165,53 @@ for (const row of $$("[data-id]:not([data-id=mods])")) {
   $("button", row).onclick = (e) => {
     const { action } = e.currentTarget.dataset;
     const name = $("h2", row).textContent;
-    say(T.checking);
-    call("run", { action, item: row.dataset.id }, `${name}: ${action === "install" ? T.itemInstalled : row.dataset.id === "animations" ? T.itemRemoved : T.itemRestored}.`);
+    const animations = row.dataset.id === "animations";
+    const go = () => {
+      say(T.checking);
+      call("run", { action, item: row.dataset.id }, `${name}: ${action === "install" ? T.itemInstalled : animations ? T.itemRemoved : T.itemRestored}.`);
+    };
+    if (animations && action === "install") ask(e.currentTarget, askDownload(), go);
+    else { calm(); go(); }
   };
 }
 $("#install").onclick = () => {
+  calm();
   say(T.checking);
   call("run", { action: "install", item: null }, T.allInstalled);
 };
 
-$("#download").onclick = () => {
+$("#download").onclick = (e) => ask(e.currentTarget, askDownload(), () => {
   say(T.checking);
   call("run", { action: "download", item: null }, T.allInstalled);
+});
+
+$("#source").onclick = (e) => {
+  e.preventDefault();
+  core.invoke("open_source");
 };
 
-// Desinstalar pede um segundo clique.
-let sure = 0;
-$("#remove").onclick = () => {
-  if (!sure) {
-    say(T.sure);
-    $("#remove").textContent = T.confirm;
-    sure = setTimeout(calm, 6000);
+// Baixar e desinstalar pedem um segundo clique.
+const askDownload = () => T.askDownload.replace("{source}", source);
+let sure = null;
+function ask(button, text, go) {
+  if (sure?.button === button) {
+    calm();
+    go();
     return;
   }
   calm();
-  call("run", { action: "uninstall", item: null }, T.removed);
-};
+  say(text);
+  sure = { button, label: button.textContent, timer: setTimeout(calm, 12000) };
+  button.textContent = T.confirm;
+}
 function calm() {
-  clearTimeout(sure);
-  sure = 0;
-  $("#remove").textContent = T.removeAll;
+  if (!sure) return;
+  clearTimeout(sure.timer);
+  sure.button.textContent = sure.label;
+  sure = null;
   if (!busy) say("");
 }
-
+$("#remove").onclick = (e) => ask(e.currentTarget, T.sure, () => call("run", { action: "uninstall", item: null }, T.removed));
 for (const b of $$("#langs button")) {
   b.onclick = () => {
     if (busy) return;

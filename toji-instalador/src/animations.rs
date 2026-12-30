@@ -1,6 +1,6 @@
 //! The animations of Velvet and the extra poses of Lucia Emotes. They are not in this program: when the
-//! player asks for them they are downloaded from the BBC Mods project, which publishes them, always from
-//! the same revision, and compared with what is expected before anything is written.
+//! player asks for them they are downloaded from a repository of their own, always the same release, and
+//! compared with what is expected before anything is written. They were made for BBC Mods.
 
 use std::fs::{self, File};
 use std::io::Read;
@@ -16,17 +16,20 @@ use crate::files::{State, free_space};
 use crate::lang::t;
 use crate::mods::{self, Entry, Source, hex};
 
-const REVISION: &str = "7bc0604af75246a5814430c6564864d5f2d69c8a";
+/// The page for the player to look at.
+pub const PAGE: &str = "https://github.com/toji1x1x1/Velvet-Animations";
+const FILE: &str = "releases/download/1.0/velvet_animations.zip";
 /// Of all the paths and contents taken from it, see [`digest`].
-const EXPECTED: &str = "11267ab1f00c224d3987f500b9ef78c953912d7b893076a17178aefae9e2947d";
+const EXPECTED: &str = "9b6a8b41ae1407b144caab5a5e3ce7fe57ae2bfd1887ec736d60740e8aee08b8";
 const DOWNLOAD: &str = "toji-download.tmp";
+
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 /// Where they are in the download, and where they go.
 const PLACES: [(&str, &str); 3] = [
-    ("mods/intimacy/packs/", "mods/intimacy/packs/"),
-    ("mods/intimacy/climax/", "mods/intimacy/climax/"),
-    ("mods/lucia-emotes/poses/", "mods/lucia_emotes/poses/"),
+    ("intimacy/packs/", "mods/intimacy/packs/"),
+    ("intimacy/climax/", "mods/intimacy/climax/"),
+    ("lucia_emotes/poses/", "mods/lucia_emotes/poses/"),
 ];
 
 pub fn is_animation(name: &str) -> bool {
@@ -46,7 +49,7 @@ pub fn state(tequila: &Path) -> State {
 }
 
 pub fn install(tequila: &Path, step: &dyn Fn(&str)) -> Result<(), String> {
-    if !mods::recorded(tequila) {
+    if !mods::present(tequila) {
         return Err(t!("Instale os mods primeiro.", "Install the mods first.", "Instala los mods primero."));
     }
     if free_space(tequila).is_some_and(|free| free < 450 * 1024 * 1024) {
@@ -67,14 +70,14 @@ fn damaged() -> String {
 
 /// With the curl that comes with Windows.
 fn download(to: &Path, step: &dyn Fn(&str)) -> Result<(), String> {
-    let failed = || t!("não consegui baixar do BBC Mods. Confira a internet e tente de novo.", "could not download from BBC Mods. Check your connection and try again.", "no se pudo descargar de BBC Mods. Revisa tu conexión e inténtalo de nuevo.");
+    let failed = || t!("não consegui baixar do GitHub. Confira a internet e tente de novo.", "could not download from GitHub. Check your connection and try again.", "no se pudo descargar de GitHub. Revisa tu conexión e inténtalo de nuevo.");
     let _ = fs::remove_file(to);
-    step(&t!("Animações: baixando do BBC Mods", "Animations: downloading from BBC Mods", "Animaciones: descargando de BBC Mods"));
+    step(&t!("Animações: baixando do GitHub", "Animations: downloading from GitHub", "Animaciones: descargando de GitHub"));
     let windows = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
     let mut curl = Command::new(Path::new(&windows).join("System32").join("curl.exe"))
         .args(["--fail", "--location", "--silent", "--proto", "=https", "--retry", "3", "--connect-timeout", "20", "--speed-limit", "1000", "--speed-time", "60", "--output"])
         .arg(to)
-        .arg(format!("https://codeload.github.com/Bd105/bbc-mods/zip/{REVISION}"))
+        .arg(format!("{PAGE}/{FILE}"))
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -89,16 +92,15 @@ fn download(to: &Path, step: &dyn Fn(&str)) -> Result<(), String> {
         let now = fs::metadata(to).map_or(0, |m| m.len() / 1_000_000);
         if now != shown {
             shown = now;
-            step(&t!("Animações: baixando do BBC Mods, {now} MB", "Animations: downloading from BBC Mods, {now} MB", "Animaciones: descargando de BBC Mods, {now} MB"));
+            step(&t!("Animações: baixando do GitHub, {now} MB", "Animations: downloading from GitHub, {now} MB", "Animaciones: descargando de GitHub, {now} MB"));
         }
         std::thread::sleep(Duration::from_millis(250));
     }
 }
 
-/// The path in Tequila of a file of the download (which has everything in one folder), if it is wanted.
+/// The path in Tequila of a file of the download, if it is wanted.
 fn place(name: &str) -> Option<String> {
-    let inner = name.split_once('/')?.1;
-    PLACES.iter().find_map(|(from, to)| Some(format!("{to}{}", inner.strip_prefix(from)?)))
+    PLACES.iter().find_map(|(from, to)| Some(format!("{to}{}", name.strip_prefix(from)?)))
 }
 
 /// One number for all of the files, which come sorted by their path.
@@ -161,7 +163,7 @@ mod tests {
     fn archive(files: &[(&str, &str)]) -> ZipArchive<Cursor<Vec<u8>>> {
         let mut z = zip::ZipWriter::new(Cursor::new(Vec::new()));
         let opt = zip::write::SimpleFileOptions::default();
-        z.add_directory("bbc-mods-x/mods/intimacy/packs/", opt).unwrap();
+        z.add_directory("intimacy/packs/", opt).unwrap();
         for (name, text) in files {
             z.start_file(*name, opt).unwrap();
             z.write_all(text.as_bytes()).unwrap();
@@ -173,6 +175,7 @@ mod tests {
         let t = scratch(name);
         fs::create_dir_all(t.join("mods")).unwrap();
         fs::write(t.join("mods/toji-instalado.json"), r#"{"version":"1","files":[]}"#).unwrap();
+        fs::write(t.join("mods/TOJI.dll"), "dll").unwrap();
         t
     }
 
@@ -184,10 +187,10 @@ mod tests {
     fn only_what_is_expected_is_copied_and_removed() {
         let t = with_mods("animacoes");
         let mut zip = archive(&[
-            ("bbc-mods-x/mods/lucia-emotes/poses/1.panim", "pose"),
-            ("bbc-mods-x/mods/intimacy/packs/a/1.panim", "um"),
-            ("bbc-mods-x/mods/intimacy/src/lib.rs", "codigo"),
-            ("bbc-mods-x/README.md", "texto"),
+            ("lucia_emotes/poses/1.panim", "pose"),
+            ("intimacy/packs/a/1.panim", "um"),
+            ("intimacy/src/lib.rs", "codigo"), ("lucia_emotes/config.json", "outro"),
+            ("README.md", "texto"),
         ]);
         let expected = digest(&[sum("mods/intimacy/packs/a/1.panim", "um"), sum("mods/lucia_emotes/poses/1.panim", "pose")]);
         assert_eq!(state(&t), State::Original);
@@ -196,7 +199,7 @@ mod tests {
         unpack(&t, &mut zip, &expected, &|_| {}).unwrap();
         assert_eq!(state(&t), State::Installed);
         assert_eq!(fs::read_to_string(t.join("mods/lucia_emotes/poses/1.panim")).unwrap(), "pose");
-        assert!(!t.join("mods/intimacy/src").exists());
+        assert!(!t.join("mods/intimacy/src").exists() && !t.join("mods/lucia_emotes/config.json").exists());
         // Again: noted once.
         unpack(&t, &mut zip, &expected, &|_| {}).unwrap();
         assert_eq!(mods::read_record(&t).unwrap().files.len(), 2);
@@ -212,6 +215,12 @@ mod tests {
     fn the_mods_come_first() {
         let t = scratch("animacoes-sem-mods");
         assert!(install(&t, &|_| {}).is_err());
+        fs::remove_dir_all(&t).unwrap();
+        // The record alone is not enough.
+        let t = with_mods("animacoes-so-registro");
+        fs::remove_file(t.join("mods/TOJI.dll")).unwrap();
+        assert!(install(&t, &|_| {}).is_err());
+        assert!(!t.join("mods/intimacy").exists());
         fs::remove_dir_all(&t).unwrap();
     }
 
@@ -235,7 +244,7 @@ mod tests {
             }
         }
         remove(&t, &|_| {}).unwrap();
-        assert_eq!(fs::read_dir(t.join("mods")).unwrap().count(), 1, "only the record");
+        assert_eq!(fs::read_dir(t.join("mods")).unwrap().count(), 2, "only the record and the DLL");
         fs::remove_dir_all(&t).unwrap();
     }
 }

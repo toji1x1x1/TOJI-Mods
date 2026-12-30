@@ -21,6 +21,9 @@ mod sdk;
 mod tab_pill;
 mod wheel;
 
+/// Set by TOJI.dll before this mod begins: write `lucia-emotes.log`.
+pub static FULL_LOG: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 use std::cell::Cell;
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};

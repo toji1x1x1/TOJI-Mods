@@ -2026,19 +2026,35 @@ struct Owed {
     usd: u32,
     since_ms: u64,
     joined: bool,
-    played: bool,
+    /// So long OStimGTA has played with him, and when that was last added to.
+    scene_ms: u64,
+    seen_ms: u64,
 }
 
+/// From here on it counts as done, and he pays.
+const PAID_SCENE_MS: u64 = 30_000;
+
 impl Owed {
-    /// None: he is still there. Otherwise he goes now, and it says whether he pays: only if there
-    /// was a scene.
+    /// A scene of OStimGTA runs. (Short breaks between two animations count too.)
+    fn in_scene(&mut self, with_player: bool, now: u64) {
+        self.joined |= with_player;
+        if !self.joined {
+            return;
+        }
+        if self.seen_ms != 0 {
+            self.scene_ms += now.saturating_sub(self.seen_ms).min(1_000);
+        }
+        self.seen_ms = now;
+    }
+
+    /// None: he is still there. Otherwise he goes now, and it says whether he pays: only if the
+    /// scene was long enough.
     fn settle(&mut self, scene: bool, with_player: bool, now: u64) -> Option<bool> {
         self.joined |= with_player;
-        self.played |= scene && self.joined;
         if with_player || scene {
             None
         } else if self.joined {
-            Some(self.played)
+            Some(self.scene_ms >= PAID_SCENE_MS)
         } else {
             (now.saturating_sub(self.since_ms) >= 30_000).then_some(false)
         }
@@ -2141,6 +2157,19 @@ unsafe fn keep_car_locked(st: &mut EscortState, now: u64) {
     st.kept_car = Some(k);
 }
 
+/// On every frame of a scene of OStimGTA: everything else here rests meanwhile (`coexist::pause`).
+pub(crate) fn count_scene(now: u64) {
+    let owed: Vec<(usize, u32)> = match STATE.lock() {
+        Ok(st) if !st.owed.is_empty() => st.owed.iter().map(|o| (o.ped, o.handle)).collect(),
+        _ => return,
+    };
+    // (Asked without holding this state: the other one has its own lock.)
+    let with: Vec<u32> = owed.into_iter().filter(|&(p, h)| crate::bootycall::stays_with_player(p, h)).map(|(_, h)| h).collect();
+    if let Ok(mut st) = STATE.lock() {
+        st.owed.iter_mut().for_each(|o| o.in_scene(with.contains(&o.handle), now));
+    }
+}
+
 /// Whoever leaves now pays now.
 fn settle_owed(now: u64) {
     let owed: Vec<Owed> = match STATE.lock() {
@@ -2194,7 +2223,7 @@ fn hand_to_ostim(st: &mut EscortState, rate: u32, kiss: bool, now: u64) {
         .map(|handle| KeptCar { ped, handle, veh: car, ready: false, leaves_ms: 0, asked_ms: 0 });
     st.solicit = SolicitPhase::Idle;
     if let Some(handle) = entity_handle(ped) {
-        st.owed.push(Owed { ped, handle, usd: rate, since_ms: now, joined: false, played: false });
+        st.owed.push(Owed { ped, handle, usd: rate, since_ms: now, joined: false, scene_ms: 0, seen_ms: 0 });
     }
     set_desired_objective(st, None);
     set_desired_prompts(st, None, None, None);
@@ -3358,6 +3387,9 @@ pub fn tick_frame(
                 DanceMode::None => crate::emotes::street_pull(),
                 DanceMode::Pole { .. } => None,
             };
+            if pull.is_some() {
+                st.ambient.look_around(now, player, ppos);
+            }
             if pull.is_none() {
                 st.solicit = SolicitPhase::Idle;
                 set_desired_objective(&mut st, None);
@@ -5601,14 +5633,22 @@ mod tests {
 
     #[test]
     fn an_undecided_client_comes_along() {
-        let mut owed = Owed { ped: 1, handle: 1, usd: 200, since_ms: 0, joined: false, played: false };
+        let mut owed = Owed { ped: 1, handle: 1, usd: 200, since_ms: 0, joined: false, scene_ms: 0, seen_ms: 0 };
         assert_eq!(owed.settle(false, false, 5_000), None, "not even there yet");
         assert_eq!(Owed { ..owed }.settle(false, false, 30_000), Some(false));
         assert_eq!(owed.settle(false, true, 6_000), None);
         assert_eq!(Owed { ..owed }.settle(false, false, 7_000), Some(false), "nothing happened");
-        assert_eq!(owed.settle(true, true, 8_000), None, "no money while it lasts");
+        // As in the game: while the scene runs only `in_scene` is called, on every frame.
+        let play = |owed: &mut Owed, from: u64, to: u64| (from..=to).step_by(20).for_each(|now| owed.in_scene(true, now));
+        play(&mut owed, 10_000, 39_000);
+        assert_eq!(Owed { ..owed }.settle(true, true, 39_000), None, "no money while it lasts");
+        assert_eq!(Owed { ..owed }.settle(false, false, 40_000), Some(false), "29 seconds are too short");
+        play(&mut owed, 39_020, 40_000);
         assert_eq!(owed.settle(false, true, 60_000), None, "nor before he goes");
         assert_eq!(owed.settle(false, false, 61_000), Some(true));
+        let mut other = Owed { ped: 2, handle: 2, usd: 200, since_ms: 0, joined: false, scene_ms: 0, seen_ms: 0 };
+        (0..60_000).step_by(20).for_each(|now| other.in_scene(false, now));
+        assert_eq!(other.scene_ms, 0, "a scene without him");
         assert!(does_not_come(false, COME_ALONG_MS, 3.0) && does_not_come(false, 5_000, 30.0));
         assert!(!does_not_come(true, 90_000, 0.0) && !does_not_come(false, 20_000, 12.0));
         let near = stands_within(true, 0);

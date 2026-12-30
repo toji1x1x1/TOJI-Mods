@@ -63,7 +63,7 @@ The installer is available in English, Portuguese and Spanish. It keeps your own
 Get-FileHash .\TOJI-Installer-*.exe
 ```
 
-If they match, choose **More info** and then **Run anyway**. The source code of the mods and the installer is in this repository; the only exception is TOJIHook, which is based on [BBCVIHook](https://github.com/Bd105/BBCVIHook).
+If they match, choose **More info** and then **Run anyway**. The source code of the mods, the installer and TOJIHook is in this repository.
 
 ## Included mods
 
@@ -78,7 +78,7 @@ If they match, choose **More info** and then **Run anyway**. The source code of 
 | **Car Trunk Wardrobe** (`mods-src/mods/car-wardrobe`) | Stand behind your personal vehicle, or the last one you drove, for a native 3D **Wardrobe** prompt. It opens the game's real safehouse wardrobe controller at the car, with the native camera, savegame persistence, Body Studio and the Mandy and Vicki tab. |
 | **Classic Mode** (`mods-src/mods/classic-mode`) | Six independent options: **Free combat** (no restricted weapon areas or protected targets), **Steal any car**, **Kill essential characters**, **Kill mission allies**, **Free karma**, and **Reset karma & relationship to positive max**. |
 | **Fixes** (`mods-src/payload/src/fixes.rs`, `mods-src/payload/src/truekeys`) | See [Fixes in detail](#fixes-in-detail). |
-| **TOJIHook** | Loads ViceHook `.asi` plugins, VISE plugins and Luau scripts from `mods\TOJIHook`. Based on [BBCVIHook](https://github.com/Bd105/BBCVIHook). It only starts when there is something to load, and it steps back when VISE or ViceHook is installed on its own. It comes ready-made in the installer; its source code is not in this repository. |
+| **TOJIHook** (`tojihook`) | Loads ViceHook `.asi` plugins, VISE plugins and Luau scripts from `mods\TOJIHook`. Based on [BBCVIHook](https://github.com/Bd105/BBCVIHook), by fxceless. It only starts when there is something to load, and it steps back when VISE or ViceHook is installed on its own. The two files in its `compat` folder come ready-made from BBCVIHook and make it work with [ViceHook](https://github.com/0x000NULL/vicehook) and VISE mods. |
 
 ### Velvet in detail
 
@@ -204,7 +204,7 @@ cd mods-src\payload
 cargo build --release
 ```
 
-The result is `mods-src\payload\target\release\TOJI.dll`.
+The result is `mods-src\payload\target\release\TOJI.dll`. To build `TOJIHook.dll`, run `tojihook\build.cmd`.
 
 | Folder | Contents |
 |---|---|
@@ -212,6 +212,7 @@ The result is `mods-src\payload\target\release\TOJI.dll`.
 | `mods-src\src` | Shared code and translations |
 | `mods-src\ui` | Menu windows, dialogs and OBody |
 | `mods-src\mods` | The code of each mod |
+| `tojihook` | `TOJIHook.dll`: loads scripts and plugins |
 | `toji-instalador` | The installer, in English, Portuguese and Spanish |
 
 The installer is made by `toji-instalador\montar-publico.ps1`. GitHub builds each release with it: see `.github\workflows\release.yml`.
@@ -228,10 +229,11 @@ The installer is made by `toji-instalador\montar-publico.ps1`. GitHub builds eac
 
 | Author | Contribution | License |
 |---|---|---|
-| **fxceless**, **[Bd105](https://github.com/Bd105/bbc-mods)** and contributors | BBC Mods and Intimacy (VISF), which TOJI and Velvet are based on, and the original release of Velvet's animation packs | GPL-3.0 |
+| **fxceless**, **[Bd105](https://github.com/Bd105/bbc-mods)** and contributors | BBC Mods, Intimacy (VISF) and BBCVIHook, which TOJI and Velvet are based on, and the original release of Velvet's animation packs | GPL-3.0 |
 | **toji1x1x1** | TOJI Mods and Velvet: continuation, integrations and new fixes | GPL-3.0 |
 | **[FiveNine](https://github.com/FiveNine/truekeys)**, with research by **Night6767** | TrueKeys: mouse wheel and mouse support in the pause menu | GPL-3.0-only |
 | **[Vausito](https://github.com/Vausito/persistent-makeup)** | Persistent Makeup | MIT |
+| **[0x000NULL](https://github.com/0x000NULL/vicehook)** | ViceHook, whose mods TOJIHook can load | MIT |
 | **[charleskleinman](https://github.com/charleskleinman/OStimGTA)** | OStimGTA, a separate mod that Velvet works alongside | GPL-3.0 |
 | **[recompdev](https://github.com/recompdev/tequila)** | Tequila | See the project |
 
